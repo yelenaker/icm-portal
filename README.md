@@ -1,35 +1,32 @@
-# ICM Portal · STU
+# ICM Portal
 
-Портал (EN / SK) для координаторов Erasmus+ ICM. Единственная база данных – ваши Google Sheets: сайт читает их и записывает правки обратно в те же ячейки. Хостинг бесплатный – Google Apps Script.
+A bilingual (English / Slovak) web portal for managing Erasmus+ International Credit Mobility projects at the Slovak University of Technology in Bratislava.
 
-## Что умеет
-- **Overview / Budget** – бюджет, потрачено, резерв (строки без имени), остаток; регион → университет → план и факт IN/OUT.
-- **Statistics** – 18 графиков, можно добавлять и удалять свои; сводная таблица по любым полям.
-- **Mobilities / Documents** – поиск, фильтры, карточка записи, недостающие документы, экспорт CSV.
-- **Sheets** – все листы как в Google Sheets, правка по клику. Ячейки с формулами защищены.
-- **Admin** – координаторы (добавить, переименовать, удалить, роль) и проекты/годы.
+**[Open the portal](https://yelenaker.github.io/icm-portal/)** (sign-in is limited to approved university accounts)
 
-При входе сайт проверяет Google-аккаунт: открыть его могут только владелец и e-mail из списка в **Admin**.
+## The problem
+Mobility coordinators kept budgets, participants and documents for each project year in separate Google Sheets with slightly different layouts. Comparing years or answering "how much is left?" meant manual work.
 
-Меняется только та ячейка, которую исправили. Если строку тем временем изменили в Google Sheets, запись отклоняется.
+## What I built
+- **Budget dashboard**: contract, used, reserved and remaining funds by region and partner university, with plan vs. actual.
+- **Statistics**: 18 built-in charts, custom charts, a pivot table and filters by project, year, faculty, region, gender and more.
+- **Records**: search, edit, missing-document overview and CSV export.
+- **Two-way Google Sheets sync**: edits go back to the same cells, with formula protection and conflict detection.
+- **Access control**: Google sign-in with admin, coordinator and viewer roles.
+- **Interface**: responsive, light and dark themes, English and Slovak.
 
-## Установка (один раз, около 10 минут)
-Делайте это в **университетском** аккаунте, у которого есть право редактировать все 4 таблицы. Координаторы должны быть в том же домене.
+## How it works
+Google Sheets stay the only database, so coordinators keep their existing workflow. Columns are matched by header name, which lets one codebase read four different yearly layouts.
 
-1. Откройте https://script.google.com → **New project**, назовите `ICM Portal`.
-2. **Project Settings** → включите *Show "appsscript.json" manifest file in editor*.
-3. Перенесите содержимое файлов из `src/`: `Code.gs`, `appsscript.json`, а также HTML-файлы (**+ → HTML**) с именами `index`, `style`, `core`, `app`.
-4. Выберите функцию `setup` → **Run** и подтвердите доступ. Этот аккаунт станет главным админом.
-5. **Deploy → New deployment → Web app**: *Execute as* – **Me**, *Who has access* – **Anyone within** ваш университет. Скопируйте ссылку.
-   - Если кому-то нужен вход с личного **@gmail.com**, выберите вместо этого *Execute as* – **User accessing the web app** и *Who has access* – **Anyone with Google account**. Тогда каждую таблицу нужно ещё расшарить на этого человека, а при первом входе Google попросит его подтвердить доступ.
-6. Откройте ссылку → **Admin** → вставьте ссылки на таблицы (2023, 2024, 2025, 2026) и добавьте координаторов по их Google e-mail. В коде ссылок нет намеренно: репозиторий публичный.
+**Tech:** JavaScript, HTML, CSS, SVG charts, Google Apps Script, Google Sheets, GitHub Pages. No frameworks and no hosting costs.
 
-После изменения кода: **Deploy → Manage deployments → Edit → New version** (ссылка останется прежней).
+## Run locally
+```
+node test/run.mjs             # tests on synthetic data
+node test/dev.mjs data.json   # local preview without Google
+```
 
-## Важно знать
-- Правки через сайт в истории версий Google Sheets подписаны аккаунтом владельца. Кто именно сохранял, видно в Apps Script → **Executions**.
-- Новый год: скопируйте таблицу прошлого года и добавьте ссылку в **Admin**. Колонки ищутся по названиям; если название изменить, сайт покажет предупреждение.
-- Цены грантов меняются в листе `Plán` (блок *Grant - sums*), у каждого проекта свои.
+This repository contains code only. No participant data or spreadsheet links are included.
 
-## Разработка
-`node test/run.mjs` – тесты на выдуманных данных. `node test/dev.mjs data.json` – локальный просмотр без Google.
+## Author
+Olena Mykhailovska · [@yelenaker](https://github.com/yelenaker)

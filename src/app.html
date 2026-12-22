@@ -1,5 +1,7 @@
 <script>
 (function () {
+  // Clickjacking guard: only Google itself and our GitHub Pages address may show the portal in a frame.
+  if ([...(location.ancestorOrigins || [])].some(o => !/^https:\/\/(yelenaker\.github\.io|script\.google\.com|[\w-]+\.googleusercontent\.com)$/.test(o))) return;
   const $ = (s, r = document) => r.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('icm.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('icm.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
   const call = (action, args) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(action, args || {}));

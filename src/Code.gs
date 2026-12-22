@@ -17,6 +17,7 @@ function setup() {
 function doGet() {
   return HtmlService.createTemplateFromFile('index').evaluate()
     .setTitle('ICM Portal · STU')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL) // for GitHub Pages; app.html refuses any other site
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 function include_(name) { return HtmlService.createHtmlOutputFromFile(name).getContent(); }
