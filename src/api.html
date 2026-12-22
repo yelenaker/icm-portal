@@ -166,9 +166,16 @@ var Api = (function () {
     for (const p of clean) if (!known.includes(p.id)) await google(BASE + p.id + '?fields=spreadsheetId'); // fails when it cannot be opened
     set(localStorage, 'projects', clean); return clean;
   }
-  const setupLink = () => HERE + '#setup=' + encodeURIComponent(JSON.stringify(projects().map(p => [p.label, p.id])));
-  /** A setup link was opened: returns the list it carries, or null. The page asks before using it. */
-  function setup() { const m = /^#setup=(.+)$/.exec(location.hash); if (!m) return null; history.replaceState(null, '', location.pathname); try { return cleanProjects(JSON.parse(decodeURIComponent(m[1])).map(([label, id]) => ({ label, id }))); } catch (e) { return null; } }
+  /* Hidden pages and travel prices: kept like the list of projects. A link comes from outside, so every value is checked. */
+  function cleanSettings(s) {
+    const out = { hide: [].concat(s && s.hide || []).filter(v => ['budget', 'stats', 'list', 'docs', 'sheets'].includes(v)), travel: {} };
+    for (const [k, rows] of Object.entries(s && s.travel || {})) { const base = Core.defaultTravel(k), v = base.map((b, i) => [b[0], +(rows[i] || [])[1], +(rows[i] || [])[2]]); if (v.every(r => r[1] >= 0 && r[2] >= 0) && JSON.stringify(v) !== JSON.stringify(base)) out.travel[k] = v; }
+    return out;
+  }
+  const settings = () => cleanSettings(get(localStorage, 'settings')), saveSettings = s => set(localStorage, 'settings', cleanSettings(s));
+  const setupLink = () => HERE + '#setup=' + encodeURIComponent(JSON.stringify({ p: projects().map(p => [p.label, p.id]), s: settings() }));
+  /** A setup link was opened: returns what it carries, or null. The page asks before using it. */
+  function setup() { const m = /^#setup=(.+)$/.exec(location.hash); if (!m) return null; history.replaceState(null, '', location.pathname); try { const d = JSON.parse(decodeURIComponent(m[1])); return { projects: cleanProjects((d.p || d).map(([label, id]) => ({ label, id }))), settings: cleanSettings(d.s) }; } catch (e) { return null; } }
 
   async function boot() {
     let me = get(localStorage, 'me');
@@ -181,6 +188,6 @@ var Api = (function () {
     if (action !== 'copy' && !(action === 'boot' && get(localStorage, 'me')) && !token()) { if (WRITES.includes(action)) await popup(); else throw new Error('EXPIRED'); }
     return ACTIONS[action](args || {});
   }
-  return { call, lean, arrive, signIn, signOut, renew, popup, setup, setupLink, useSetup: l => set(localStorage, 'projects', l), signedIn: () => !!token(), known: () => !!get(localStorage, 'me') };
+  return { call, lean, arrive, signIn, signOut, renew, popup, setup, setupLink, settings, saveSettings, useSetup: d => { set(localStorage, 'projects', d.projects); saveSettings(d.settings); }, signedIn: () => !!token(), known: () => !!get(localStorage, 'me') };
 })();
 </script>

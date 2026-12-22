@@ -15,7 +15,7 @@ const api = {
   clearRow: a => { const s = sheet(a); s.rows[a.row - 1] = s.rows[a.row - 1].map((v, c) => c ? '' : v); },
   saveProjects: a => projects = a.projects,
 };
-const mock = `<script>var Api = { call: (n, a) => fetch('/api', { method: 'POST', body: JSON.stringify([n, n === 'style' || n === 'lists' ? {} : a]) }).then(async r => { if (!r.ok) throw new Error(await r.text()); const d = await r.json(); if (n === 'lists') a.raw.listed = true; return d; }), arrive: () => '', setup: () => null, signedIn: () => true, known: () => true, setupLink: () => location.href, signOut() {}, signIn() {} };</script>`;
+const mock = `<script>var Api = { call: (n, a) => fetch('/api', { method: 'POST', body: JSON.stringify([n, n === 'style' || n === 'lists' ? {} : a]) }).then(async r => { if (!r.ok) throw new Error(await r.text()); const d = await r.json(); if (n === 'lists') a.raw.listed = true; return d; }), arrive: () => '', setup: () => null, signedIn: () => true, known: () => true, settings: () => JSON.parse(localStorage.getItem('dev') || '{"hide":[],"travel":{}}'), saveSettings: s => localStorage.setItem('dev', JSON.stringify({ hide: s.hide || [], travel: s.travel || {} })), setupLink: () => location.href, signOut() {}, signIn() {} };</script>`;
 http.createServer((q, s) => {
   if (q.url !== '/api') return s.end(page({ api: mock }));
   let b = ''; q.on('data', d => b += d).on('end', async () => { try { const [n, a] = JSON.parse(b); s.end(JSON.stringify(await api[n](a) ?? null)); } catch (e) { s.statusCode = 500; s.end(e.message); } });

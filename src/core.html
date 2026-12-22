@@ -44,13 +44,13 @@ var Core = (function () {
   const uniKey = s => norm(String(s || '').replace(/\([^)]*\)?/g, '').replace(/;.*$/s, '')).replace(/[^a-z0-9]/g, '');
   const sameUni = (a, b) => a === b || (Math.min(a.length, b.length) >= 14 && (a.startsWith(b) || b.startsWith(a)));
 
-  const TABS = [['staff', /^vyucba/], ['student', /^studium/], ['docStaff', /^doc.?staff/], ['docStudent', /^doc.?student/], ['plan', /^plan$/], ['cancelled', /^zrusen/]];
+  const TABS = [['staff', /^vyucba/], ['student', /^studium/], ['docStaff', /^doc.?staff/], ['docStudent', /^doc.?student/], ['plan', /^plan$/], ['cancelled', /^zrusen/]], MANAGERS = /^projektovi manazer/;
   const FIELDS = {
     fac: ['fakulta stu'], coord: ['koordinatorka'], flow: ['flow'], kind: ['type', 'trvanie'], first: ['meno'], last: ['priezvisko'], folder: ['folder'],
     country: ['krajina'], uni: ['univerzita'], start: ['zaciatok'], end: ['koniec'], grant: ['grant-i'], travel: ['grant cestovne'], incl: ['grant inkluzia'],
-    total: ['celkovy'], gender: ['pohlavie'], level: ['stupen'], year: ['ak. rok'], nationality: ['nationality'], housing: ['platba ubytovania'], tickets: ['platba leteniek'], paid: ['mesiace/dni'], road: ['dni-c'],
+    total: ['celkovy'], gender: ['pohlavie'], level: ['stupen'], year: ['ak. rok'], nationality: ['nationality'], housing: ['platba ubytovania'], tickets: ['platba leteniek'], paid: ['mesiace/dni'], road: ['dni-c'], pfac: ['fakulta', 'fakulta/oddelenie'],
   };
-  const OPTIONAL = { level: 1, paid: 1, road: 1, folder: 1, housing: 1 };
+  const OPTIONAL = { level: 1, paid: 1, road: 1, folder: 1, housing: 1, pfac: 1 };
 
   const KEEP = Object.keys(FIELDS).filter(f => f !== 'folder').flatMap(f => FIELDS[f]);
   function cols(header) {
@@ -111,7 +111,7 @@ var Core = (function () {
           country: code || cleanCountry(country), region: REGION_OF[code] || '', uni: uni.replace(/\s+/g, ' '), uk: uniKey(uni),
           start, end, days: start && end && end >= start ? Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1 : null,
           grant: n('grant') || 0, travel: n('travel') || 0, incl: n('incl') || 0, total: total || 0, badTotal: total === null && !!last, paid: n('paid') || 0, road: n('road') || 0,
-          gender: g('gender').toUpperCase(), level: g('level').replace(/\D/g, ''), year: /^20\d\d\/20\d\d$/.test(year) ? year : '', nationality: g('nationality'),
+          gender: g('gender').toUpperCase(), pfac: g('pfac').replace(/\s+/g, ' '), level: g('level').replace(/\D/g, ''), year: /^20\d\d\/20\d\d$/.test(year) ? year : '', py: /^20\d\d\/20\d\d$/.test(year) ? label + ' · ' + year : '', nationality: g('nationality'),
           semester: semester(start), month: start.slice(0, 7), calMonth: start.slice(5, 7), stay: months(start.slice(0, 7), end.slice(0, 7)), green: greenOf(dc(D.green)), visa: visa && !/^(-|nepotreb|nie)/.test(visa) ? 'yes' : '', reimb: reimbursed(dc(D.reimb)) || 0,
           len: start && end && end >= start ? lengthOf((Date.parse(end) - Date.parse(start)) / 864e5 + 1) : '',
           status: !last ? 'reserved' : !start || !end ? 'undated' : end < today ? 'completed' : start > today ? 'upcoming' : 'ongoing',
@@ -126,7 +126,16 @@ var Core = (function () {
     const cancelled = T.cancelled ? T.cancelled.rows.filter(r => num(r[0]) !== null && r.filter(String).length > 4).map(r => ({
       project: label, num: r[0], fac: r[1], flow: r.find(x => x === 'IN' || x === 'OUT') || '',
     })) : [];
-    return { label, raw, tabs: T, records, plan, rates: T.plan ? ratesOf(T.plan) : {}, cancelled, warnings, sheetTotals: sheetTotals(raw) };
+    return { label, raw, tabs: T, records, plan, rates: T.plan ? ratesOf(T.plan) : {}, cancelled, warnings, sheetTotals: sheetTotals(raw), managers: managersOf(raw, plan) };
+  }
+
+  /** The "projektoví manažéri" tab: who looks after which partner. Columns differ by year, so they are found by name. */
+  function managersOf(raw, plan) {
+    const sh = raw.sheets.find(s => MANAGERS.test(norm(s.name))); if (!sh || !sh.rows.length) return [];
+    const h = sh.rows[0].map(norm), at = (...n) => h.findIndex(x => n.includes(x)), C = { country: at('krajina'), name: at('univerzita'), stu: at('stu projektovy manazer'), mail: at('stu email'), partner: at('projektovy manazer z partnerskej uni'), partnerMail: at('project manager email'), iro: at('kontakt na iro partnerska uni'), iroMail: at('iro email') };
+    return sh.rows.slice(1).map((_, i) => { const o = {}; for (const k in C) o[k] = String(cell(sh, i + 1, C[k])).replace(/\s+/g, ' ').trim(); return o; }).filter(o => o.name && (o.stu || o.partner || o.iro)).map(o => {
+      const k = uniKey(o.name), p = plan.find(u => u.uk === k) || plan.find(u => sameUni(u.uk, k)); return Object.assign(o, { uk: p ? p.uk : k, country: countryCode(o.country) || o.country });
+    });
   }
 
   /* The "Grant - sums" list at the right of Plán: daily (staff, PhD) and monthly (student) amounts, different every year. */
@@ -143,7 +152,10 @@ var Core = (function () {
   /* Erasmus+ travel support per person: [from km, regular, green]. The Programme Guide raised it for the 2024 call; 2025 and 2026 kept it. */
   const TRAVEL_2023 = [[10, 23, 23], [100, 180, 210], [500, 275, 320], [2000, 360, 410], [3000, 530, 610], [4000, 820, 820], [8000, 1500, 1500]];
   const TRAVEL_2024 = [[10, 28, 56], [100, 211, 285], [500, 309, 417], [2000, 395, 535], [3000, 580, 785], [4000, 1188, 1188], [8000, 1735, 1735]];
-  const travelOf = label => +(String(label).match(/20\d\d/) || [9999])[0] < 2024 ? TRAVEL_2023 : TRAVEL_2024;
+  /* Prices changed on the Admin page: { project: the same table with other amounts }. */
+  let customTravel = {}; const setTravel = m => { customTravel = m || {}; };
+  const travelOf = label => customTravel[label] || defaultTravel(label);
+  const defaultTravel = label => +(String(label).match(/20\d\d/) || [9999])[0] < 2024 ? TRAVEL_2023 : TRAVEL_2024;
   const isGreen = r => !!r.green && r.green !== 'no';
   /** Recalculates one mobility from the rates of its year; returns what does not fit: { type, is, exp }. */
   function check(r, rates) {
@@ -165,12 +177,26 @@ var Core = (function () {
     return out;
   }
 
+  /** What the mobility should cost by the rates; parts that cannot be recalculated stay as they are in the sheet. */
+  function expected(r, rates) {
+    const v = { grant: r.grant, incl: r.incl, travel: r.travel };
+    for (const c of check(r, rates)) if (c.exp !== null && c.type !== 'sum') v[/^green/.test(c.type) ? 'travel' : c.type] = c.exp;
+    if (v.grant !== r.grant && v.grant === r.travel) v.travel = r.grant; // the two amounts were typed into each other's columns
+    return v.grant + v.incl + v.travel;
+  }
+
   /* What the Budget Overview tab itself says, to point out where the two disagree. */
   function sheetTotals(raw) {
     const sh = raw.sheets.find(s => norm(s.name) === 'budget overview'), r = sh ? sh.rows.findIndex(x => x[0] === 'TOTAL') : -1;
     if (r < 0) return null;
     const h = sh.rows[0].map(norm), at = re => { const c = h.findIndex(x => re.test(x)); return c < 0 ? null : num(typed(sh, r, c)); };
-    return { budget: at(/^mobility budget/), used: at(/^total used/) };
+    // One line per country, to say which one makes the difference.
+    const col = re => h.findIndex(x => re.test(x)), v = (i, re) => num(typed(sh, i, col(re)));
+    const lines = sh.rows.slice(1, r).map((x, i) => ({ name: x[0], code: countryCode(x[0]), budget: v(i + 1, /^mobility budget/) || 0, used: v(i + 1, /^total used/) || 0, os: v(i + 1, /^os ga/) || 0 })).filter(x => x.name);
+    // The small table below: "Budget overview | Mobility | OS | Inclusion" and its line "Total in GA".
+    const top = sh.rows.findIndex(x => norm(x[0]) === 'budget overview' && norm(x[1]) === 'mobility'), ga = sh.rows.findIndex(x => norm(x[0]) === 'total in ga');
+    const part = k => { const c = top < 0 ? -1 : sh.rows[top].findIndex(x => norm(x) === k); return c < 0 || ga < 0 ? null : num(typed(sh, ga, c)); };
+    return { budget: at(/^mobility budget/), used: at(/^total used/), lines, contract: { mobility: part('mobility'), os: part('os'), incl: part('inclusion') } };
   }
 
   const PLAN_KINDS = { teaching: 'teaching', training: 'training', studies: 'long', 'phd short': 'short' };
@@ -294,6 +320,36 @@ var Core = (function () {
     });
   }
 
-  return { KEEP, norm, num, date, parse, budget, ratesOf, travelOf, isGreen, check, pivot, money, months, valuesOf, filledRows, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
+  /* ---------- Excel files: a zip archive without compression, written by hand so that no library is needed ---------- */
+  const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  function zip(files) {
+    const enc = new TextEncoder(), parts = [], dir = []; let pos = 0;
+    const push = (list, a) => { list.push(a); return a.length; };
+    const head = (sig, f, extra) => { const b = new DataView(new ArrayBuffer(sig === 0x02014b50 ? 46 : 30)), o = sig === 0x02014b50 ? 2 : 0; b.setUint32(0, sig, true); if (o) b.setUint16(4, 20, true); b.setUint16(4 + o, 20, true); b.setUint16(6 + o, 0x800, true); b.setUint16(12 + o, 0x21, true); b.setUint32(14 + o, f.crc, true); b.setUint32(18 + o, f.data.length, true); b.setUint32(22 + o, f.data.length, true); b.setUint16(26 + o, f.name.length, true); if (o) b.setUint32(42, extra, true); return new Uint8Array(b.buffer); };
+    for (const [n, text] of files) {
+      const f = { name: enc.encode(n), data: enc.encode(text) }; let c = 0xffffffff; for (const x of f.data) c = CRC[(c ^ x) & 255] ^ (c >>> 8); f.crc = (c ^ 0xffffffff) >>> 0;
+      dir.push(head(0x02014b50, f, pos), f.name); pos += push(parts, head(0x04034b50, f)) + push(parts, f.name) + push(parts, f.data);
+    }
+    const size = dir.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, pos, true);
+    const all = [...parts, ...dir, new Uint8Array(e.buffer)], out = new Uint8Array(pos + size + 22); let i = 0; for (const a of all) { out.set(a, i); i += a.length; } return out;
+  }
+  /** sheets: [{ name, rows: [[text or number]], bold: [row numbers] }] -> the bytes of an .xlsx file. Texts are never formulas. */
+  function xlsx(sheets) {
+    const x = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/', used = {};
+    const col = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+    const names = sheets.map(s => { const base = s.name.replace(/[\[\]:*?/\\']/g, ' ').trim().slice(0, 27) || 'Sheet'; let n = base; for (let i = 2; used[n.toLowerCase()]; i++) n = base + ' ' + i; used[n.toLowerCase()] = 1; return n; });
+    const body = s => { const bold = new Set(s.bold || [0]), w = []; const rows = s.rows.map((r, i) => `<row r="${i + 1}">${r.map((v, c) => { if (v === '' || v == null) return ''; w[c] = Math.min(60, Math.max(w[c] || 8, String(v).length + 2)); const at = `r="${col(c)}${i + 1}" s="${bold.has(i) ? 1 : typeof v === 'number' && !Number.isInteger(v) ? 2 : 0}"`; return typeof v === 'number' && isFinite(v) ? `<c ${at}><v>${v}</v></c>` : `<c ${at} t="inlineStr"><is><t xml:space="preserve">${x(String(v).slice(0, 32767))}</t></is></c>`; }).join('')}</row>`).join('');
+      return `${XML}<worksheet xmlns="${NS}spreadsheetml/2006/main">${w.length ? `<cols>${Array.from(w, (n, c) => `<col min="${c + 1}" max="${c + 1}" width="${n || 8}" customWidth="1"/>`).join('')}</cols>` : ''}<sheetData>${rows}</sheetData></worksheet>`; };
+    return zip([
+      ['[Content_Types].xml', `${XML}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+      ['_rels/.rels', `${XML}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', `${XML}<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${x(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `${XML}<Relationships xmlns="${NS}package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', `${XML}<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+      ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, body(s)]),
+    ]);
+  }
+
+  return { expected, setTravel, defaultTravel, xlsx, KEEP, norm, num, date, parse, budget, ratesOf, travelOf, isGreen, check, pivot, money, months, valuesOf, filledRows, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
 })();
 </script>

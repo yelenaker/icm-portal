@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IOBuB5Z39z2xoDO5SsPOliyornrbCi5hwSbIhTWR/fA=' 'sha256-1/kdz5zMGvy3A3yIE4FuVH+uLht51tSVuprzRWVh9MA=' 'sha256-QsWwMEUIcGo1lYs05xipuy/y9kN6tnQdrNi8icCRX8U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-steeX9lWHFOmMZ08Ti0d50ynZkJIaaE9uskbCKoOow8=' 'sha256-0VrmmoldOlTTc/t19n59fEiwoNrskG5m1/bKjDi7wnE=' 'sha256-FarGZrQZ5UvajmYeEFj0dXeQRQAzH/sruWAA7hahPig='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>ICM Portal · STU</title>
@@ -75,6 +75,9 @@ nav button[aria-current]{background:#2370cd;color:#fff}.filters summary{backgrou
 .hb,.ba{font-size:clamp(12px,2.6cqw,15px);gap:clamp(5px,1.5cqw,10px) 10px}.stack,.ba i{height:clamp(15px,4cqw,26px)}.bu,.bu i{height:clamp(14px,3.6cqw,22px)}.bu i+i{top:25%;height:50%}
 .ln{height:clamp(170px,48cqw,360px)}.vb{height:clamp(160px,46cqw,340px)}.vs{max-width:clamp(24px,8cqw,56px)}.dn>div:first-child{width:clamp(140px,36cqw,240px)}.dn{font-size:clamp(13px,2.8cqw,15px)}.ht{font-size:clamp(11px,2.5cqw,14px)}.vl,.ln small{font-size:clamp(10px,2.3cqw,12px)}
 .ch{flex-wrap:wrap}.ch h3{flex:1 1 180px;font-size:clamp(14px,3cqw,16px);line-height:1.35}.hb{grid-template-columns:fit-content(40%) minmax(0,1fr)}.cards>.wide{grid-column:1/-1}.wide td{white-space:nowrap}td.r{white-space:nowrap}td.chg{color:var(--ac);font-weight:700}
+.ck{display:inline-flex;gap:8px;align-items:center;cursor:pointer}.kv{margin:4px 0}.price{width:84px;text-align:right}.years tr.key td{font-weight:700}.years tr.cut td{border-top:2px solid var(--ax)}
+#print{display:none}
+@media print{@page{size:A4 landscape;margin:10mm}body>*:not(#print){display:none!important}#print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:11px}body{background:#fff}#print section+section{break-before:page}#print .scroll{overflow:visible;max-height:none}#print thead th{position:static}#print .cards{display:block;columns:2;column-gap:10px}#print .cards>.wide{column-span:all}#print .card{margin-bottom:10px;box-shadow:none;border:1px solid var(--ln);grid-row-end:auto!important}#print .cards>.card,#print tr{break-inside:avoid}#print button[data-act=tab]{display:none}#print th button{pointer-events:none}#print table{width:100%}#print td,#print th{white-space:normal;padding:3px 5px;font-size:9.5px}#print td.r{white-space:nowrap}#print a{overflow-wrap:anywhere}#print h2,#print h3{break-after:avoid}}
 </style>
 
 </head>
@@ -129,13 +132,13 @@ var Core = (function () {
   const uniKey = s => norm(String(s || '').replace(/\([^)]*\)?/g, '').replace(/;.*$/s, '')).replace(/[^a-z0-9]/g, '');
   const sameUni = (a, b) => a === b || (Math.min(a.length, b.length) >= 14 && (a.startsWith(b) || b.startsWith(a)));
 
-  const TABS = [['staff', /^vyucba/], ['student', /^studium/], ['docStaff', /^doc.?staff/], ['docStudent', /^doc.?student/], ['plan', /^plan$/], ['cancelled', /^zrusen/]];
+  const TABS = [['staff', /^vyucba/], ['student', /^studium/], ['docStaff', /^doc.?staff/], ['docStudent', /^doc.?student/], ['plan', /^plan$/], ['cancelled', /^zrusen/]], MANAGERS = /^projektovi manazer/;
   const FIELDS = {
     fac: ['fakulta stu'], coord: ['koordinatorka'], flow: ['flow'], kind: ['type', 'trvanie'], first: ['meno'], last: ['priezvisko'], folder: ['folder'],
     country: ['krajina'], uni: ['univerzita'], start: ['zaciatok'], end: ['koniec'], grant: ['grant-i'], travel: ['grant cestovne'], incl: ['grant inkluzia'],
-    total: ['celkovy'], gender: ['pohlavie'], level: ['stupen'], year: ['ak. rok'], nationality: ['nationality'], housing: ['platba ubytovania'], tickets: ['platba leteniek'], paid: ['mesiace/dni'], road: ['dni-c'],
+    total: ['celkovy'], gender: ['pohlavie'], level: ['stupen'], year: ['ak. rok'], nationality: ['nationality'], housing: ['platba ubytovania'], tickets: ['platba leteniek'], paid: ['mesiace/dni'], road: ['dni-c'], pfac: ['fakulta', 'fakulta/oddelenie'],
   };
-  const OPTIONAL = { level: 1, paid: 1, road: 1, folder: 1, housing: 1 };
+  const OPTIONAL = { level: 1, paid: 1, road: 1, folder: 1, housing: 1, pfac: 1 };
 
   const KEEP = Object.keys(FIELDS).filter(f => f !== 'folder').flatMap(f => FIELDS[f]);
   function cols(header) {
@@ -196,7 +199,7 @@ var Core = (function () {
           country: code || cleanCountry(country), region: REGION_OF[code] || '', uni: uni.replace(/\s+/g, ' '), uk: uniKey(uni),
           start, end, days: start && end && end >= start ? Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1 : null,
           grant: n('grant') || 0, travel: n('travel') || 0, incl: n('incl') || 0, total: total || 0, badTotal: total === null && !!last, paid: n('paid') || 0, road: n('road') || 0,
-          gender: g('gender').toUpperCase(), level: g('level').replace(/\D/g, ''), year: /^20\d\d\/20\d\d$/.test(year) ? year : '', nationality: g('nationality'),
+          gender: g('gender').toUpperCase(), pfac: g('pfac').replace(/\s+/g, ' '), level: g('level').replace(/\D/g, ''), year: /^20\d\d\/20\d\d$/.test(year) ? year : '', py: /^20\d\d\/20\d\d$/.test(year) ? label + ' · ' + year : '', nationality: g('nationality'),
           semester: semester(start), month: start.slice(0, 7), calMonth: start.slice(5, 7), stay: months(start.slice(0, 7), end.slice(0, 7)), green: greenOf(dc(D.green)), visa: visa && !/^(-|nepotreb|nie)/.test(visa) ? 'yes' : '', reimb: reimbursed(dc(D.reimb)) || 0,
           len: start && end && end >= start ? lengthOf((Date.parse(end) - Date.parse(start)) / 864e5 + 1) : '',
           status: !last ? 'reserved' : !start || !end ? 'undated' : end < today ? 'completed' : start > today ? 'upcoming' : 'ongoing',
@@ -211,7 +214,16 @@ var Core = (function () {
     const cancelled = T.cancelled ? T.cancelled.rows.filter(r => num(r[0]) !== null && r.filter(String).length > 4).map(r => ({
       project: label, num: r[0], fac: r[1], flow: r.find(x => x === 'IN' || x === 'OUT') || '',
     })) : [];
-    return { label, raw, tabs: T, records, plan, rates: T.plan ? ratesOf(T.plan) : {}, cancelled, warnings, sheetTotals: sheetTotals(raw) };
+    return { label, raw, tabs: T, records, plan, rates: T.plan ? ratesOf(T.plan) : {}, cancelled, warnings, sheetTotals: sheetTotals(raw), managers: managersOf(raw, plan) };
+  }
+
+  /** The "projektoví manažéri" tab: who looks after which partner. Columns differ by year, so they are found by name. */
+  function managersOf(raw, plan) {
+    const sh = raw.sheets.find(s => MANAGERS.test(norm(s.name))); if (!sh || !sh.rows.length) return [];
+    const h = sh.rows[0].map(norm), at = (...n) => h.findIndex(x => n.includes(x)), C = { country: at('krajina'), name: at('univerzita'), stu: at('stu projektovy manazer'), mail: at('stu email'), partner: at('projektovy manazer z partnerskej uni'), partnerMail: at('project manager email'), iro: at('kontakt na iro partnerska uni'), iroMail: at('iro email') };
+    return sh.rows.slice(1).map((_, i) => { const o = {}; for (const k in C) o[k] = String(cell(sh, i + 1, C[k])).replace(/\s+/g, ' ').trim(); return o; }).filter(o => o.name && (o.stu || o.partner || o.iro)).map(o => {
+      const k = uniKey(o.name), p = plan.find(u => u.uk === k) || plan.find(u => sameUni(u.uk, k)); return Object.assign(o, { uk: p ? p.uk : k, country: countryCode(o.country) || o.country });
+    });
   }
 
   /* The "Grant - sums" list at the right of Plán: daily (staff, PhD) and monthly (student) amounts, different every year. */
@@ -228,7 +240,10 @@ var Core = (function () {
   /* Erasmus+ travel support per person: [from km, regular, green]. The Programme Guide raised it for the 2024 call; 2025 and 2026 kept it. */
   const TRAVEL_2023 = [[10, 23, 23], [100, 180, 210], [500, 275, 320], [2000, 360, 410], [3000, 530, 610], [4000, 820, 820], [8000, 1500, 1500]];
   const TRAVEL_2024 = [[10, 28, 56], [100, 211, 285], [500, 309, 417], [2000, 395, 535], [3000, 580, 785], [4000, 1188, 1188], [8000, 1735, 1735]];
-  const travelOf = label => +(String(label).match(/20\d\d/) || [9999])[0] < 2024 ? TRAVEL_2023 : TRAVEL_2024;
+  /* Prices changed on the Admin page: { project: the same table with other amounts }. */
+  let customTravel = {}; const setTravel = m => { customTravel = m || {}; };
+  const travelOf = label => customTravel[label] || defaultTravel(label);
+  const defaultTravel = label => +(String(label).match(/20\d\d/) || [9999])[0] < 2024 ? TRAVEL_2023 : TRAVEL_2024;
   const isGreen = r => !!r.green && r.green !== 'no';
   /** Recalculates one mobility from the rates of its year; returns what does not fit: { type, is, exp }. */
   function check(r, rates) {
@@ -250,12 +265,26 @@ var Core = (function () {
     return out;
   }
 
+  /** What the mobility should cost by the rates; parts that cannot be recalculated stay as they are in the sheet. */
+  function expected(r, rates) {
+    const v = { grant: r.grant, incl: r.incl, travel: r.travel };
+    for (const c of check(r, rates)) if (c.exp !== null && c.type !== 'sum') v[/^green/.test(c.type) ? 'travel' : c.type] = c.exp;
+    if (v.grant !== r.grant && v.grant === r.travel) v.travel = r.grant; // the two amounts were typed into each other's columns
+    return v.grant + v.incl + v.travel;
+  }
+
   /* What the Budget Overview tab itself says, to point out where the two disagree. */
   function sheetTotals(raw) {
     const sh = raw.sheets.find(s => norm(s.name) === 'budget overview'), r = sh ? sh.rows.findIndex(x => x[0] === 'TOTAL') : -1;
     if (r < 0) return null;
     const h = sh.rows[0].map(norm), at = re => { const c = h.findIndex(x => re.test(x)); return c < 0 ? null : num(typed(sh, r, c)); };
-    return { budget: at(/^mobility budget/), used: at(/^total used/) };
+    // One line per country, to say which one makes the difference.
+    const col = re => h.findIndex(x => re.test(x)), v = (i, re) => num(typed(sh, i, col(re)));
+    const lines = sh.rows.slice(1, r).map((x, i) => ({ name: x[0], code: countryCode(x[0]), budget: v(i + 1, /^mobility budget/) || 0, used: v(i + 1, /^total used/) || 0, os: v(i + 1, /^os ga/) || 0 })).filter(x => x.name);
+    // The small table below: "Budget overview | Mobility | OS | Inclusion" and its line "Total in GA".
+    const top = sh.rows.findIndex(x => norm(x[0]) === 'budget overview' && norm(x[1]) === 'mobility'), ga = sh.rows.findIndex(x => norm(x[0]) === 'total in ga');
+    const part = k => { const c = top < 0 ? -1 : sh.rows[top].findIndex(x => norm(x) === k); return c < 0 || ga < 0 ? null : num(typed(sh, ga, c)); };
+    return { budget: at(/^mobility budget/), used: at(/^total used/), lines, contract: { mobility: part('mobility'), os: part('os'), incl: part('inclusion') } };
   }
 
   const PLAN_KINDS = { teaching: 'teaching', training: 'training', studies: 'long', 'phd short': 'short' };
@@ -379,7 +408,37 @@ var Core = (function () {
     });
   }
 
-  return { KEEP, norm, num, date, parse, budget, ratesOf, travelOf, isGreen, check, pivot, money, months, valuesOf, filledRows, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
+  /* ---------- Excel files: a zip archive without compression, written by hand so that no library is needed ---------- */
+  const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  function zip(files) {
+    const enc = new TextEncoder(), parts = [], dir = []; let pos = 0;
+    const push = (list, a) => { list.push(a); return a.length; };
+    const head = (sig, f, extra) => { const b = new DataView(new ArrayBuffer(sig === 0x02014b50 ? 46 : 30)), o = sig === 0x02014b50 ? 2 : 0; b.setUint32(0, sig, true); if (o) b.setUint16(4, 20, true); b.setUint16(4 + o, 20, true); b.setUint16(6 + o, 0x800, true); b.setUint16(12 + o, 0x21, true); b.setUint32(14 + o, f.crc, true); b.setUint32(18 + o, f.data.length, true); b.setUint32(22 + o, f.data.length, true); b.setUint16(26 + o, f.name.length, true); if (o) b.setUint32(42, extra, true); return new Uint8Array(b.buffer); };
+    for (const [n, text] of files) {
+      const f = { name: enc.encode(n), data: enc.encode(text) }; let c = 0xffffffff; for (const x of f.data) c = CRC[(c ^ x) & 255] ^ (c >>> 8); f.crc = (c ^ 0xffffffff) >>> 0;
+      dir.push(head(0x02014b50, f, pos), f.name); pos += push(parts, head(0x04034b50, f)) + push(parts, f.name) + push(parts, f.data);
+    }
+    const size = dir.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, pos, true);
+    const all = [...parts, ...dir, new Uint8Array(e.buffer)], out = new Uint8Array(pos + size + 22); let i = 0; for (const a of all) { out.set(a, i); i += a.length; } return out;
+  }
+  /** sheets: [{ name, rows: [[text or number]], bold: [row numbers] }] -> the bytes of an .xlsx file. Texts are never formulas. */
+  function xlsx(sheets) {
+    const x = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/', used = {};
+    const col = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+    const names = sheets.map(s => { const base = s.name.replace(/[\[\]:*?/\\']/g, ' ').trim().slice(0, 27) || 'Sheet'; let n = base; for (let i = 2; used[n.toLowerCase()]; i++) n = base + ' ' + i; used[n.toLowerCase()] = 1; return n; });
+    const body = s => { const bold = new Set(s.bold || [0]), w = []; const rows = s.rows.map((r, i) => `<row r="${i + 1}">${r.map((v, c) => { if (v === '' || v == null) return ''; w[c] = Math.min(60, Math.max(w[c] || 8, String(v).length + 2)); const at = `r="${col(c)}${i + 1}" s="${bold.has(i) ? 1 : typeof v === 'number' && !Number.isInteger(v) ? 2 : 0}"`; return typeof v === 'number' && isFinite(v) ? `<c ${at}><v>${v}</v></c>` : `<c ${at} t="inlineStr"><is><t xml:space="preserve">${x(String(v).slice(0, 32767))}</t></is></c>`; }).join('')}</row>`).join('');
+      return `${XML}<worksheet xmlns="${NS}spreadsheetml/2006/main">${w.length ? `<cols>${Array.from(w, (n, c) => `<col min="${c + 1}" max="${c + 1}" width="${n || 8}" customWidth="1"/>`).join('')}</cols>` : ''}<sheetData>${rows}</sheetData></worksheet>`; };
+    return zip([
+      ['[Content_Types].xml', `${XML}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+      ['_rels/.rels', `${XML}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', `${XML}<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${x(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `${XML}<Relationships xmlns="${NS}package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', `${XML}<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+      ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, body(s)]),
+    ]);
+  }
+
+  return { expected, setTravel, defaultTravel, xlsx, KEEP, norm, num, date, parse, budget, ratesOf, travelOf, isGreen, check, pivot, money, months, valuesOf, filledRows, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
 })();
 </script>
 
@@ -551,9 +610,16 @@ var Api = (function () {
     for (const p of clean) if (!known.includes(p.id)) await google(BASE + p.id + '?fields=spreadsheetId'); // fails when it cannot be opened
     set(localStorage, 'projects', clean); return clean;
   }
-  const setupLink = () => HERE + '#setup=' + encodeURIComponent(JSON.stringify(projects().map(p => [p.label, p.id])));
-  /** A setup link was opened: returns the list it carries, or null. The page asks before using it. */
-  function setup() { const m = /^#setup=(.+)$/.exec(location.hash); if (!m) return null; history.replaceState(null, '', location.pathname); try { return cleanProjects(JSON.parse(decodeURIComponent(m[1])).map(([label, id]) => ({ label, id }))); } catch (e) { return null; } }
+  /* Hidden pages and travel prices: kept like the list of projects. A link comes from outside, so every value is checked. */
+  function cleanSettings(s) {
+    const out = { hide: [].concat(s && s.hide || []).filter(v => ['budget', 'stats', 'list', 'docs', 'sheets'].includes(v)), travel: {} };
+    for (const [k, rows] of Object.entries(s && s.travel || {})) { const base = Core.defaultTravel(k), v = base.map((b, i) => [b[0], +(rows[i] || [])[1], +(rows[i] || [])[2]]); if (v.every(r => r[1] >= 0 && r[2] >= 0) && JSON.stringify(v) !== JSON.stringify(base)) out.travel[k] = v; }
+    return out;
+  }
+  const settings = () => cleanSettings(get(localStorage, 'settings')), saveSettings = s => set(localStorage, 'settings', cleanSettings(s));
+  const setupLink = () => HERE + '#setup=' + encodeURIComponent(JSON.stringify({ p: projects().map(p => [p.label, p.id]), s: settings() }));
+  /** A setup link was opened: returns what it carries, or null. The page asks before using it. */
+  function setup() { const m = /^#setup=(.+)$/.exec(location.hash); if (!m) return null; history.replaceState(null, '', location.pathname); try { const d = JSON.parse(decodeURIComponent(m[1])); return { projects: cleanProjects((d.p || d).map(([label, id]) => ({ label, id }))), settings: cleanSettings(d.s) }; } catch (e) { return null; } }
 
   async function boot() {
     let me = get(localStorage, 'me');
@@ -566,7 +632,7 @@ var Api = (function () {
     if (action !== 'copy' && !(action === 'boot' && get(localStorage, 'me')) && !token()) { if (WRITES.includes(action)) await popup(); else throw new Error('EXPIRED'); }
     return ACTIONS[action](args || {});
   }
-  return { call, lean, arrive, signIn, signOut, renew, popup, setup, setupLink, useSetup: l => set(localStorage, 'projects', l), signedIn: () => !!token(), known: () => !!get(localStorage, 'me') };
+  return { call, lean, arrive, signIn, signOut, renew, popup, setup, setupLink, settings, saveSettings, useSetup: d => { set(localStorage, 'projects', d.projects); saveSettings(d.settings); }, signedIn: () => !!token(), known: () => !!get(localStorage, 'me') };
 })();
 </script>
 
@@ -589,6 +655,14 @@ var Api = (function () {
     bus: ['Bus', 'Autobus'], train: ['Train', 'Vlak'], carpool: ['Shared car', 'Spolujazda'], green_: ['Green (unspecified)', 'Green (neurčené)'], no: ['Not green', 'Nie je green'],
     used: ['Used', 'Použité'], remaining: ['Remaining', 'Zostáva'], contract: ['Contract budget', 'Rozpočet v zmluve'], plannedB: ['Planned budget', 'Plánovaný rozpočet'], partners: ['partners', 'partnerov'], mobs: ['mobilities', 'mobilít'], contracted: ['in contract', 'v zmluve'], cancelled: ['Cancelled', 'Zrušené'], countries: ['Countries', 'Krajiny'], agreed: ['agreed', 'schválené'], shared: ['Budget shared with', 'Spoločný rozpočet s'], notPlan: ['Not in Plán', 'Nie je v Pláne'], details: ['Details', 'Detaily'], planned: ['Planned', 'Plán'], actual: ['Actual', 'Skutočnosť'], over: ['over budget', 'nad rozpočet'], unassigned: ['Region not set', 'Bez regiónu'],
     partial: ['The budget is the full contract amount; “used” counts only the mobilities that match the filters.', 'Rozpočet je celá suma zo zmluvy; „použité“ počíta len mobility podľa filtrov.'],
+    daysW: ['Days', 'Dni'], py: ['Project + academic year', 'Projekt + akademický rok'],
+    c_total: ['the TOTAL row leaves out', 'riadok TOTAL vynecháva'], c_used: ['not counted there', 'nie je tam započítané'], c_os: ['Organisational support in the sheet differs', 'Organizačná podpora v tabuľke sa líši'], overP: ['Partners over their budget', 'Partneri nad svojím rozpočtom'], overNote: ['money may be moved only inside one region', 'peniaze sa dajú presúvať iba v rámci jedného regiónu'],
+    yearsT: ['Budget by project', 'Rozpočet podľa projektov'], yearsHint: ['The contract money includes inclusion support. Organisational support (OS) is separate and is not part of the totals above. Plan rows compare with used and reserved money.', 'Zmluvné peniaze zahŕňajú podporu inklúzie. Organizačná podpora (OS) je samostatná a nie je v súčtoch vyššie. Riadky plánu sa porovnávajú s použitými a rezervovanými peniazmi.'],
+    y_mob: ['Mobility grants', 'Granty na mobility'], y_inc: ['Inclusion support', 'Podpora inklúzie'], y_all: ['Contract together', 'Zmluva spolu'], y_os: ['Organisational support (OS)', 'Organizačná podpora (OS)'], y_incUsed: ['of which inclusion', 'z toho inklúzia'], y_calc: ['Used, recalculated by the rates', 'Použité, prepočítané podľa sadzieb'], y_planned: ['planned', 'plán'], y_real: ['used and reserved', 'použité a rezervované'], y_left: ['left from the plan', 'zostáva z plánu'],
+    email: ['E-mail', 'E-mail'], mgrT: ['Project managers', 'Projektoví manažéri'], mgrStu: ['STU project manager', 'Projektový manažér STU'], mgrPartner: ['Partner contact', 'Kontakt partnera'], mgrIro: ['Partner international office', 'IRO partnera'], pfacs: ['Partner faculties', 'Fakulty partnera'], sfacs: ['STU faculties', 'Fakulty STU'],
+    dl: ['Download', 'Stiahnuť'], dlHint: ['Choose what to download. The current filters apply, except for the complete Google Sheets.', 'Vyberte, čo chcete stiahnuť. Platia aktuálne filtre, okrem kompletných Google Sheets.'], dlAll: ['Select everything', 'Vybrať všetko'], dlExcel: ['Download Excel', 'Stiahnuť Excel'], dlPdf: ['Save as PDF', 'Uložiť ako PDF'], dlPdfHint: ['For PDF, choose “Save as PDF” as the printer in the window that opens.', 'Pre PDF vyberte v otvorenom okne ako tlačiareň „Uložiť ako PDF“.'], dlNone: ['Choose at least one item.', 'Vyberte aspoň jednu položku.'],
+    s_years: ['Budget by project', 'Rozpočet podľa projektov'], s_partners: ['Budget by university', 'Rozpočet podľa univerzít'], s_rates: ['Rates, travel and grants to check', 'Sadzby, cestovné a granty na kontrolu'], s_stats: ['Statistics (all your charts)', 'Štatistiky (všetky vaše grafy)'], s_list: ['List of mobilities', 'Zoznam mobilít'], s_docs: ['Missing documents', 'Chýbajúce dokumenty'], s_mgr: ['Project managers', 'Projektoví manažéri'], s_raw: ['Complete Google Sheets of the chosen projects (Excel only)', 'Kompletné Google Sheets vybraných projektov (iba Excel)'], dlRaw: ['Contains passport numbers, addresses and phones. Keep the file safe.', 'Obsahuje čísla pasov, adresy a telefóny. Súbor bezpečne uložte.'],
+    pagesT: ['Pages shown in the menu', 'Stránky zobrazené v menu'], setNote: ['This setting is kept in this browser and is included in the setup link, so send a new link to the others after a change.', 'Nastavenie je uložené v tomto prehliadači a je súčasťou odkazu na nastavenie. Po zmene pošlite ostatným nový odkaz.'], pricesT: ['Travel prices', 'Ceny cestovného'], pricesNote: ['Used to check the grants. Daily and monthly rates are changed in the Google Sheet, tab Plán.', 'Používajú sa na kontrolu grantov. Denné a mesačné sadzby sa menia v Google Sheet, hárok Plán.'], pricesReset: ['Back to the official prices', 'Späť na oficiálne ceny'],
     mismatch: ['Budget Overview in the sheet shows a different total', 'Budget Overview v tabuľke ukazuje iný súčet'], portal: ['portal', 'portál'], sheet: ['sheet', 'tabuľka'],
     colMissing: ['Column not found', 'Stĺpec sa nenašiel'], tabMissing: ['Sheet not found', 'Hárok sa nenašiel'], planBad: ['The Plán layout was not recognised', 'Rozloženie hárku Plán sa nerozpoznalo'],
     help: ['Help', 'Pomoc'], checks: ['Things to check', 'Na kontrolu'], signIn: ['Sign in to ICM Portal', 'Prihlásenie do ICM portálu'], signInBtn: ['Sign in with Google', 'Prihlásiť sa cez Google'], signInNote: ['Use the account that can open the Google Sheets of the projects.', 'Použite účet, ktorý má prístup ku Google Sheets projektov.'], signOut: ['Sign out', 'Odhlásiť'], signOutQ: ['Sign out and delete the saved copy from this browser?', 'Odhlásiť sa a vymazať uloženú kópiu z tohto prehliadača?'], updating: ['Showing the last saved copy, checking Google Sheets for changes…', 'Zobrazuje sa posledná uložená kópia, overujú sa zmeny v Google Sheets…'],
@@ -626,7 +700,7 @@ var Api = (function () {
 
   /* Chart titles in plain words: what is counted + by what. */
   const WHAT = { count: ['Number of mobilities', 'Počet mobilít'], total: ['Total grant money', 'Celková suma grantov'], grant: ['Individual support money', 'Suma individuálnej podpory'], travel: ['Travel grant money', 'Suma cestovných grantov'], incl: ['Inclusion money', 'Suma na inklúziu'], avg: ['Average grant per person', 'Priemerný grant na osobu'], days: ['Average length of stay in days', 'Priemerná dĺžka pobytu v dňoch'], reimb: ['Reimbursed expenses', 'Preplatené výdavky'], visa: ['Number of people with a visa', 'Počet ľudí s vízom'], perDay: ['Average cost of one day', 'Priemerná cena jedného dňa'], unis: ['Number of partner universities', 'Počet partnerských univerzít'], countries: ['Number of countries', 'Počet krajín'] };
-  const BY = { project: ['project', 'projektu'], year: ['academic year', 'akademického roka'], kind: ['type of mobility', 'typu mobility'], flow: ['direction', 'smeru'], fac: ['STU faculty', 'fakulty STU'], region: ['region', 'regiónu'], country: ['country', 'krajiny'], uk: ['partner university', 'partnerskej univerzity'], gender: ['gender', 'pohlavia'], coord: ['coordinator', 'koordinátorky'], level: ['study level', 'stupňa štúdia'], semester: ['semester', 'semestra'], green: ['way of travelling', 'spôsobu cestovania'], status: ['status', 'stavu'], month: ['starting month', 'mesiaca začiatku'], stay: ['month of stay', 'mesiaca pobytu'], calMonth: ['month of the year', 'mesiaca v roku'], len: ['length of stay', 'dĺžky pobytu'], nationality: ['nationality', 'národnosti'] };
+  const BY = { py: ['project and academic year', 'projektu a akademického roka'], project: ['project', 'projektu'], year: ['academic year', 'akademického roka'], kind: ['type of mobility', 'typu mobility'], flow: ['direction', 'smeru'], fac: ['STU faculty', 'fakulty STU'], region: ['region', 'regiónu'], country: ['country', 'krajiny'], uk: ['partner university', 'partnerskej univerzity'], gender: ['gender', 'pohlavia'], coord: ['coordinator', 'koordinátorky'], level: ['study level', 'stupňa štúdia'], semester: ['semester', 'semestra'], green: ['way of travelling', 'spôsobu cestovania'], status: ['status', 'stavu'], month: ['starting month', 'mesiaca začiatku'], stay: ['month of stay', 'mesiaca pobytu'], calMonth: ['month of the year', 'mesiaca v roku'], len: ['length of stay', 'dĺžky pobytu'], nationality: ['nationality', 'národnosti'] };
 
   let lang = store.get('lang', 'en');
   const t = k => (TXT[k] || [k, k])[lang === 'sk' ? 1 : 0];
@@ -649,7 +723,7 @@ var Api = (function () {
 
   /* ---------- state ---------- */
   let me = null, conf = null, data = {}, view = 'overview', filters = {}, adv = false, query = '', sort = ['', 1], shown = 100, grid = { p: '', gid: null, empty: false }, failed = {};
-  const MAIN = ['project', 'year', 'kind', 'flow', 'fac'], ADV = ['region', 'country', 'uk', 'gender', 'coord', 'level', 'semester', 'green', 'status', 'nationality', 'len', 'calMonth'], DIMS = [...MAIN, ...ADV, 'month', 'stay'];
+  const MAIN = ['project', 'year', 'kind', 'flow', 'fac'], ADV = ['py', 'region', 'country', 'uk', 'gender', 'coord', 'level', 'semester', 'green', 'status', 'nationality', 'len', 'calMonth'], DIMS = [...MAIN, ...ADV, 'month', 'stay'];
   const EUR = ['total', 'grant', 'travel', 'incl', 'avg', 'reimb', 'perDay'], fmtM = (m, v) => EUR.includes(m) ? eur(v) : nf(v, m === 'days' ? 1 : 0);
   // [show by, split by, measure, chart type]
   const DEFAULT_CHARTS = [['project', 'flow', 'count'], ['month', 'project', 'total', 'cumul'], ['stay', 'flow', 'count'], ['region', 'kind', 'count', 'heat'], ['calMonth', 'kind', 'count', 'heat'], ['kind', '', 'total', 'donut'], ['project', 'kind', 'total'], ['year', 'kind', 'count'], ['fac', 'kind', 'count'], ['fac', 'gender', 'count', 'share'], ['len', 'kind', 'count'], ['kind', '', 'perDay'], ['country', '', 'perDay'], ['region', 'project', 'total'], ['country', 'flow', 'count'], ['country', '', 'unis'], ['uk', '', 'total'], ['fac', 'region', 'count', 'heat'], ['fac', '', 'avg'], ['green', '', 'count', 'donut'], ['nationality', '', 'count'], ['semester', 'flow', 'count', 'share'], ['level', 'gender', 'count'], ['coord', 'kind', 'count'], ['status', 'project', 'count'], ['project', '', 'reimb']];
@@ -659,6 +733,7 @@ var Api = (function () {
   const projects = () => conf.projects.map(p => data[p.id]).filter(Boolean), all = () => projects().flatMap(p => p.records);
   const pass = (r, skip) => Object.keys(filters).every(d => d === skip || !filters[d].length || Core.valuesOf(r, d).some(v => filters[d].includes(v)));
   const recs = () => all().filter(r => pass(r)), named = () => recs().filter(r => r.status !== 'reserved');
+  const shownProjects = () => projects().filter(p => !(filters.project || []).length || filters.project.includes(p.label));
   const planNow = () => projects().flatMap(p => p.plan).filter(u => ['project', 'region', 'country', 'uk'].every(d => !(filters[d] || []).length || filters[d].includes(u[d])));
 
   /* ---------- loading ---------- */
@@ -727,7 +802,15 @@ var Api = (function () {
       if ((filters.project || []).length && !filters.project.includes(p.label)) continue;
       p.warnings.forEach(w => out.push(w.type === 'block' ? esc(`${p.label}: ${t('b_block')} (${w.name.split(',').map(countryName).join(', ')}): ${eur(w.sum)} → ${eur(w.total)}`) : esc(`${p.label}: ${w.type === 'plan' ? t('planBad') : t(w.type === 'col' ? 'colMissing' : 'tabMissing') + ' – ' + w.name}${w.sheet ? ' (' + w.sheet + ')' : ''}`)));
       const s = p.sheetTotals, b = Core.budget(p.plan, p.records), mine = { budget: b.reduce((x, r) => x + r.budget, 0), used: b.reduce((x, r) => x + r.used + r.reserved, 0) };
-      if (s) ['budget', 'used'].forEach(k => { if (s[k] !== null && Math.abs(s[k] - mine[k]) > 1) out.push(esc(`${p.label}: ${t('mismatch')} (${t(k === 'budget' ? 'contract' : 'used')}): ${t('sheet')} ${eur(s[k])}, ${t('portal')} ${eur(mine[k])}`)); });
+      const cause = k => { // which country makes the difference
+        const rest = k === 'budget' ? s.lines.reduce((x, l) => x + l.budget, 0) - s.budget : 0, skipped = rest && s.lines.find(l => Math.abs(l.budget - rest) < 1); if (skipped) return `${t('c_total')} ${countryName(skipped.code || skipped.name)} (${eur(rest)})`;
+        if (k !== 'used') return '';
+        const by = {}; p.records.forEach(r => by[r.country] = (by[r.country] || 0) + r.total); s.lines.forEach(l => by[l.code] = (by[l.code] || 0) - l.used);
+        const d = Object.entries(by).filter(([, v]) => Math.abs(v) > 1); return d.length && d.length < 6 ? `${t('c_used')}: ${d.map(([c, v]) => `${countryName(c)} ${eur(v)}`).join(', ')}` : '';
+      };
+      if (s) ['budget', 'used'].forEach(k => { if (s[k] !== null && Math.abs(s[k] - mine[k]) > 1) { const c = cause(k); out.push(esc(`${p.label}: ${t('mismatch')} (${t(k === 'budget' ? 'contract' : 'used')}): ${t('sheet')} ${eur(s[k])}, ${t('portal')} ${eur(mine[k])}${c ? '; ' + c : ''}`)); } });
+      const os = s && s.lines.reduce((x, l) => x + l.os, 0); if (os && s.contract.os && Math.abs(os - s.contract.os) > 1) out.push(esc(`${p.label}: ${t('c_os')}: ${eur(s.contract.os)} / ${eur(os)}`));
+      const over = Core.money(p.plan, p.records).filter(g => g.budget && g.used - g.budget > 1); if (over.length) out.push(esc(`${p.label}: ${t('overP')}: ${over.map(g => `${g.unis[0].name}${g.unis.length > 1 ? ' +' + (g.unis.length - 1) : ''} (+${eur(g.used - g.budget)})`).join('; ')} – ${t('overNote')}`));
     }
     return out;
   }
@@ -742,13 +825,32 @@ var Api = (function () {
       kpi('days', 6, t('days'), nf(M.days(n), 1), `${M.countries(n)} ${t('countries').toLowerCase()}`), kpi('visa', 3, t('visa'), nf(M.visa(n)), pct(M.visa(n), n.length) + ' %'),
       kpi('reimb', 4, t('reimb'), eur(M.reimb(n)), `${n.filter(r => r.reimb).length} ${t('mobs')}`),
       kpi('green', 5, t('green'), nf(n.filter(r => r.green && r.green !== 'no').length), ['bus', 'train', 'carpool'].map(k => `${t(k)} ${n.filter(r => r.green === k).length}`).join(' · ')), kpi('cancelled', 7, t('cancelled'), nf(canc), t('onlyProject')),
-    ].join('')}</div><h2>${t('stats')}</h2><div class="cards two">${[0, 1, 2, 3].map(i => chartCard(DEFAULT_CHARTS[i], n, 'o' + i)).join('')}</div>`;
+    ].join('')}</div><h2>${t('stats')}</h2><div class="cards two">${[0, 1, 2, 3].map(i => chartCard(DEFAULT_CHARTS[i], n, 'o' + i)).join('')}</div>${managers().length ? `<h2>${t('mgrT')}</h2>${mgrTable()}` : ''}`;
   }
+
+  /* ---------- project managers, from the tab "projektoví manažéri" ---------- */
+  const mail = v => esc(v).replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, m => `<a href="mailto:${m}">${m}</a>`);
+  function managers() {
+    return shownProjects().flatMap(p => p.managers.filter(m => { const u = p.plan.find(x => x.uk === m.uk), v = { country: u ? u.country : m.country, region: u ? u.region : Core.REGION_OF[m.country] || '', uk: m.uk }; return Object.keys(v).every(d => !(filters[d] || []).length || filters[d].includes(v[d])); }).map(m => [p.label, m]));
+  }
+  const mgrTable = () => `<div class="scroll card"><table><thead><tr>${['project', 'country', 'uni', 'mgrStu', 'email', 'mgrPartner', 'mgrIro'].map(k => `<th>${t(k)}</th>`).join('')}</tr></thead>${managers().map(([l, m]) => `<tr><td>${esc(l)}</td><td>${esc(countryName(m.country))}</td><td>${esc(m.name)}</td><td>${mail(m.stu)}</td><td>${mail(m.mail)}</td><td>${mail([m.partner, m.partnerMail].filter(Boolean).join(' '))}</td><td>${mail([m.iro, m.iroMail].filter(Boolean).join(' '))}</td></tr>`).join('')}</table></div>`;
+
 
   let open = new Set();
   function vBudget() {
     const R = Core.budget(planNow(), recs());
-    return notices() + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + (R.length ? R.map(r => { const u = r.used + r.reserved, p = pct(u, r.budget); return `<details class="region" data-region="${esc(r.region)}" ${open.has(r.region) ? 'open' : ''}><summary><b>${esc(val('region', r.region))}</b><span class="sp"></span><span>${r.unis.length} ${t('partners')}</span><span><b>${r.count}</b> / ${r.contracted} ${t('mobs')}</span><span class="${p > 100 ? 'bad' : 'ok'}">${p} % ${t('used').toLowerCase()}</span><span>${eur(r.used)}${r.reserved ? ` + ${eur(r.reserved)} ${t('reserved').toLowerCase()}` : ''}</span><b>${eur(r.budget)}</b></summary>${open.has(r.region) ? `<div class="cards">${r.unis.map(uniCard).join('')}</div>` : ''}</details>`; }).join('') : `<p>${t('noData')}</p>`) + vRates();
+    return notices() + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + (R.length ? R.map(r => { const u = r.used + r.reserved, p = pct(u, r.budget); return `<details class="region" data-region="${esc(r.region)}" ${open.has(r.region) ? 'open' : ''}><summary><b>${esc(val('region', r.region))}</b><span class="sp"></span><span>${r.unis.length} ${t('partners')}</span><span><b>${r.count}</b> / ${r.contracted} ${t('mobs')}</span><span class="${p > 100 ? 'bad' : 'ok'}">${p} % ${t('used').toLowerCase()}</span><span>${eur(r.used)}${r.reserved ? ` + ${eur(r.reserved)} ${t('reserved').toLowerCase()}` : ''}</span><b>${eur(r.budget)}</b></summary>${open.has(r.region) ? `<div class="cards">${r.unis.map(uniCard).join('')}</div>` : ''}</details>`; }).join('') : `<p>${t('noData')}</p>`) + `<h2>${t('yearsT')}</h2><div class="card"><p class="mu sm">${t('yearsHint')}</p>${yearTable()}</div>` + vRates();
+  }
+  /** One column per project: what the contract gives, what is used, and the plan by direction. */
+  function yearTable() {
+    const ps = shownProjects().sort((a, b) => byKey(a.label, b.label)), place = ['region', 'country', 'uk'].some(d => (filters[d] || []).length), rs = recs();
+    const cols = ps.map(p => {
+      const mine = rs.filter(r => r.project === p.label), plan = planNow().filter(u => u.project === p.label), B = Core.budget(plan, mine).reduce((s, r) => s + r.budget, 0), s = Core.sums(mine), real = mine.filter(r => r.status !== 'reserved'), c = !place && p.sheetTotals ? p.sheetTotals.contract : {};
+      const dir = f => { const a = plan.reduce((x, u) => x + kinds.reduce((y, k) => y + (u.plan[f][k] ? u.plan[f][k].sum : 0), 0), 0), b = Core.MEASURES.total(mine.filter(r => r.flow === f)); return [a, b, a - b]; };
+      return [c.incl == null ? null : B - c.incl, c.incl, B, c.os, s.used, Core.MEASURES.incl(real), s.reserved, B - s.used - s.reserved, real.reduce((x, r) => x + Core.expected(r, p.rates), 0), ...dir('OUT'), ...dir('IN')];
+    });
+    const names = ['y_mob', 'y_inc', 'y_all', 'y_os', 'used', 'y_incUsed', 'reserved', 'remaining', 'y_calc'].map(k => t(k)).concat(['OUT', 'IN'].flatMap(f => ['y_planned', 'y_real', 'y_left'].map(k => `${t(f)}: ${t(k)}`)));
+    return `<div class="scroll"><table class="years"><thead><tr><th></th>${ps.map(p => `<th class="r">${esc(p.label)}</th>`).join('')}<th class="r">${t('sum')}</th></tr></thead>${names.map((n, i) => { const v = cols.map(c => c[i]), all = v.every(x => x == null) ? null : v.reduce((a, b) => a + (b || 0), 0), td = x => `<td class="r ${x < -1 ? 'bad' : ''}">${x == null ? '–' : eur(x)}</td>`; return `<tr class="${[2, 7].includes(i) ? 'key' : [4, 9, 12].includes(i) ? 'cut' : ''}"><td>${esc(n)}</td>${v.map(td).join('')}${td(all)}</tr>`; }).join('')}</table></div>`;
   }
   /** Years with the same values share one column. */
   function yearCols(ps, get) {
@@ -776,14 +878,16 @@ var Api = (function () {
     const mates = u.group ? u.group.unis.filter(x => x.uk !== u.uk) : [], fromPlan = u.group && u.group.budget === null, B = !u.group ? 0 : fromPlan ? u.group.unis.reduce((s, x) => s + x.planned, 0) : u.group.budget, mine = u.used + u.reserved, use = mates.length ? groupUse(u) : mine;
     return `<div class="card"><h3>${esc(u.name)}</h3><span class="chip">${esc(countryName(u.country))}</span><span class="chip">${esc(u.project)}</span>${u.agreed ? `<span class="chip ok">✓ ${t('agreed')}</span>` : ''}${u.plan ? '' : `<span class="chip warn">${t('notPlan')}</span>`}
       <div class="three"><div class="mu">${t(fromPlan ? 'plannedB' : 'contract')}<b>${eur(B)}</b></div><div class="mu">${t('used')}<b>${eur(mine)}</b></div><div class="mu">${t('remaining')}<b class="${B - use < 0 ? 'bad' : 'ok'}">${eur(B - use)}</b>${B - use < 0 ? t('over') : ''}</div></div>${meter(use, B)}
-      ${mates.length ? `<p class="mu">${t('shared')}: ${esc(mates.map(m => m.name).join('; '))}</p>` : ''}${kinds.map(k => `<span class="chip"><b>${u.recs.filter(r => r.kind === k && r.status !== 'reserved').length}</b> ${t(k)}</span>`).join('')}
+      ${mates.length ? `<p class="mu">${t('shared')}: ${esc(mates.map(m => m.name).join('; '))}</p>` : ''}${kinds.map(k => `<span class="chip"><b>${u.recs.filter(r => r.kind === k && r.status !== 'reserved').length}</b> ${t(k)}</span>`).join('')}${(f => f.length ? `<p class="mu sm">${t('pfacs')}: ${esc(f.slice(0, 4).join('; '))}${f.length > 4 ? ` +${f.length - 4}` : ''}</p>` : '')([...new Set(u.recs.map(r => r.pfac).filter(Boolean))].sort())}
       <p><button data-act="uni" data-p="${esc(u.project)}" data-uk="${esc(u.uk)}">${t('details')}</button></p></div>`;
   }
   function uniDialog(p, uk) {
     const u = projects().flatMap(x => x.plan).find(x => x.project === p && x.uk === uk), rs = recs().filter(r => r.project === p && r.uk === uk);
     const pl = (f, k) => u && u.plan[f][k] || { no: 0, sum: 0 }, ac = (f, k) => { const x = rs.filter(r => (!f || r.flow === f) && (!k || r.kind === k)); return [x.length, Core.MEASURES.total(x)]; };
     const row = (l, f, k) => { const a = ac(f, k), q = k ? pl(f, k) : kinds.reduce((s, x) => ({ no: s.no + pl(f, x).no, sum: s.sum + pl(f, x).sum }), { no: 0, sum: 0 }); return `<tr><td>${l}</td><td class="r">${nf(q.no)}</td><td class="r">${eur(q.sum)}</td><td class="r">${a[0]}</td><td class="r">${eur(a[1])}</td></tr>`; };
-    dialog(`<h2>${esc(val('uk', uk))} · ${esc(p)}</h2>${['OUT', 'IN'].map(f => `<h3>${t(f)}</h3><table><thead><tr><th></th><th class="r">${t('planned')}</th><th class="r">€</th><th class="r">${t('actual')}</th><th class="r">€</th></tr></thead>${kinds.map(k => row(t(k), f, k)).join('')}${row('<b>' + t('sum') + '</b>', f, '')}</table><br>`).join('')}<h3>${t('list')}</h3>${table(rs)}`);
+    const m = (projects().find(x => x.label === p)?.managers || []).filter(x => x.uk === uk), who = [['mgrStu', m.map(x => [x.stu, x.mail])], ['mgrPartner', m.map(x => [x.partner, x.partnerMail])], ['mgrIro', m.map(x => [x.iro, x.iroMail])]].map(([k, v]) => [k, v.map(y => mail(y.filter(Boolean).join(' '))).filter(Boolean).join('; ')]);
+    const facs = k => esc([...new Set(rs.map(r => r[k]).filter(Boolean))].sort().join('; '));
+    dialog(`<h2>${esc(val('uk', uk))} · ${esc(p)}</h2>${[...who, ['sfacs', facs('fac')], ['pfacs', facs('pfac')]].filter(x => x[1]).map(([k, v]) => `<p class="kv"><span class="mu">${t(k)}:</span> ${v}</p>`).join('')}${['OUT', 'IN'].map(f => `<h3>${t(f)}</h3><table><thead><tr><th></th><th class="r">${t('planned')}</th><th class="r">€</th><th class="r">${t('actual')}</th><th class="r">€</th></tr></thead>${kinds.map(k => row(t(k), f, k)).join('')}${row('<b>' + t('sum') + '</b>', f, '')}</table><br>`).join('')}<h3>${t('list')}</h3>${table(rs)}`);
   }
 
   /* ---------- charts ---------- */
@@ -793,7 +897,7 @@ var Api = (function () {
     if (!palette[dim]) { const n = {}; all().forEach(r => Core.valuesOf(r, dim).forEach(v => n[v] = (n[v] || 0) + 1)); palette[dim] = Object.keys(n).filter(Boolean).sort((a, b) => dim === 'project' || dim === 'year' ? a.localeCompare(b) : n[b] - n[a] || a.localeCompare(b)).slice(0, 8); }
     const i = palette[dim].indexOf(v); return i < 0 ? 8 : i;
   }
-  const SORTED = ['project', 'year', 'month', 'stay', 'calMonth', 'len', 'level', 'region'], byKey = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
+  const SORTED = ['project', 'py', 'year', 'month', 'stay', 'calMonth', 'len', 'level', 'region'], byKey = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
   function pivotFor([dim, split, m], rs) {
     const p = Core.pivot(rs, dim, split, m);
     p.rows.sort((a, b) => SORTED.includes(dim) ? byKey(a.key, b.key) : b.total - a.total);
@@ -959,6 +1063,62 @@ var Api = (function () {
     return `<div class="card"><div class="hb">${Object.entries(need).map(([k, [a, b]]) => `<div class="l">${esc(head(k))}</div><div class="t"><div class="meter" style="flex:1;margin:0"><i style="width:${pct(a, b)}%"></i></div><span>${a} / ${b} ${t('complete')}</span></div>`).join('') || t('noData')}</div></div><h2>${t('missingDocs')} (${rows.length})</h2><div class="scroll card"><table><thead><tr><th>${t('project')}</th><th>${t('num')}</th><th>${t('name')}</th><th>${t('coord')}</th><th>${t('missing')}</th></tr></thead>${rows.map(([r, m]) => `<tr class="go" tabindex="0" data-act="rec" data-id="${esc(rid(r))}"><td>${esc(r.project)}</td><td>${esc(r.num)}</td><td>${esc(r.last + ' ' + r.first)}</td><td>${esc(r.coord)}</td><td>${m.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</td></tr>`).join('')}</table></div>`;
   }
 
+  /* ---------- download: every section is a list of [title, html] blocks; Excel reads the tables back out of the html ---------- */
+  function partnerTable() {
+    const R = Core.budget(planNow(), recs()), heads = ['region', 'country', 'uni', 'project', 'contract', 'used', 'reserved', 'remaining', 'planned', 'count'].map(k => t(k)).concat(kinds.map(k => t(k)), t('shared'));
+    return `<div class="scroll card"><table><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>${R.flatMap(r => r.unis.map(u => { const g = u.group, B = !g ? 0 : g.budget === null ? g.unis.reduce((s, x) => s + x.planned, 0) : g.budget, first = !g || g.unis[0].uk === u.uk, left = B - (g ? groupUse(u) : u.used + u.reserved); // shared money is written once, at the first partner
+      return `<tr><td>${esc(val('region', r.region))}</td><td>${esc(countryName(u.country))}</td><td>${esc(u.name)}</td><td>${esc(u.project)}</td><td class="r">${first ? eur(B) : ''}</td><td class="r">${eur(u.used)}</td><td class="r">${eur(u.reserved)}</td><td class="r">${first ? eur(left) : ''}</td><td class="r">${eur(u.planned)}</td><td class="r">${u.count}</td>${kinds.map(k => `<td class="r">${u.recs.filter(x => x.kind === k && x.status !== 'reserved').length}</td>`).join('')}<td>${g && g.unis.length > 1 ? esc(g.unis[0].name) : ''}</td></tr>`; })).join('')}</table></div>`;
+  }
+  const SECTIONS = {
+    years: () => [[t('yearsT'), yearTable()]], partners: () => [[t('s_partners'), partnerTable()]], rates: () => [['', vRates()]],
+    stats: asText => charts.map((c, i) => { const s = c[1] === c[0] ? '' : c[1], spec = [c[0], s, c[2], c[3]]; return asText ? [c[4] || chartTitle(spec), pivotTable(spec, pivotFor(spec, named()))] : ['', chartCard(c, named(), 'x' + i)]; }),
+    list: () => [[t('s_list'), table(listed())]], docs: () => [[t('s_docs'), vDocs()]], mgr: () => [[t('mgrT'), mgrTable()]],
+  };
+  function chooser() {
+    dialog(`<h2>${t('dl')}</h2><p class="mu">${t('dlHint')}</p><p><label class="ck"><input type="checkbox" id="dlall"> <b>${t('dlAll')}</b></label></p>${[...Object.keys(SECTIONS), 'raw'].map(k => `<p><label class="ck"><input type="checkbox" data-sec="${k}" ${['years', 'partners', 'stats'].includes(k) ? 'checked' : ''}> ${t('s_' + k)}</label>${k === 'raw' ? `<br><span class="mu sm">⚠ ${t('dlRaw')}</span>` : ''}</p>`).join('')}<div class="bar"><button class="pri" data-act="xls">${t('dlExcel')}</button><button class="pri" data-act="pdf">${t('dlPdf')}</button></div><p class="mu sm">${t('dlPdfHint')}</p>`);
+  }
+  const chosen = () => { const x = [...document.querySelectorAll('[data-sec]:checked')].map(e => e.dataset.sec); if (!x.length) toast(t('dlNone')); return x; };
+  const fileName = () => 'ICM ' + today();
+  /** The tables of a piece of html as rows; amounts become numbers so that Excel can calculate with them. */
+  function rowsOf(html) {
+    const box = document.createElement('template'); box.innerHTML = html; const out = [], bold = [];
+    for (const tb of box.content.querySelectorAll('table')) {
+      if (out.length) out.push([]);
+      const h = tb.closest('.card')?.querySelector('h3'); if (h) { bold.push(out.length); out.push([h.textContent]); }
+      for (const tr of tb.querySelectorAll('tr')) {
+        if (!tr.querySelector('td')) bold.push(out.length);
+        out.push([...tr.cells].flatMap(c => { const chips = c.querySelectorAll('.chip'), s = (chips.length ? [...chips].map(x => x.textContent).join(', ') : c.textContent).replace(/ [↑↓]$/, '').trim(), n = c.matches('td.r') ? Core.num(s) : null; return [n === null ? s : n, ...Array(c.colSpan - 1).fill('')]; }));
+      }
+    }
+    return { rows: out, bold };
+  }
+  async function excel(btn) {
+    const pickd = chosen(); if (!pickd.length) return; btn.disabled = true; const sheets = [];
+    try {
+      for (const k of pickd.filter(x => x !== 'raw')) {
+        if (k === 'list') { sheets.push({ name: t('list'), rows: [[...COLS.map(c => t(c[0])), t('daysW'), ...['grant', 'travel', 'incl'].map(m => WHAT[m][lang === 'sk' ? 1 : 0]), t('gender'), t('year'), t('pfacs')], ...listed().map(r => [...COLS.map(([c, f]) => c === 'start' || c === 'end' ? fmtDate(f(r)) : f(r)), r.days, r.grant, r.travel, r.incl, r.gender, r.year, r.pfac])] }); continue; }
+        const s = { name: t('s_' + k).replace(/ \(.*/, ''), rows: [], bold: [] };
+        for (const [title, html] of SECTIONS[k](true)) { if (s.rows.length) s.rows.push([]); if (title) { s.bold.push(s.rows.length); s.rows.push([title]); } const x = rowsOf(html); s.bold.push(...x.bold.map(i => i + s.rows.length)); s.rows.push(...x.rows); }
+        sheets.push(s);
+      }
+      if (pickd.includes('raw')) for (const p of shownProjects()) {
+        if (!await fresh(p.id)) return; const q = data[p.id];
+        for (const sh of q.raw.sheets) sheets.push({ name: q.label + ' ' + sh.name.trim(), rows: Core.filledRows(q, sh).map(i => sh.rows[i].map((v, c) => { const n = sh.typed[i + '_' + c]; return typeof n === 'number' && Core.num(v) !== null ? n : v; })) });
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Core.xlsx(sheets)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = fileName() + '.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('#dlg').close();
+    } catch (e) { toast(message(e)); } finally { btn.disabled = false; }
+  }
+  /** The browser itself makes the PDF, so Slovak letters and the charts stay sharp. */
+  function pdf() {
+    const pickd = chosen().filter(k => k !== 'raw'); if (!pickd.length) return toast(t('dlNone'));
+    const root = document.documentElement, was = [document.title, root.dataset.theme], on = Object.keys(filters).filter(d => filters[d].length).map(d => `${label(d)}: ${filters[d].map(v => val(d, v)).join(', ')}`).join(' · '), box = document.createElement('div');
+    box.id = 'print'; root.dataset.theme = 'light'; for (const k in palette) delete palette[k];
+    box.innerHTML = `<h1>ICM · STU <small>${fmtDate(today())}</small></h1>${on ? `<p class="mu">${esc(on)}</p>` : ''}` + pickd.map(k => `<section>${k === 'stats' ? `<h2>${t('stats')}</h2><div class="cards">${SECTIONS[k]().map(x => x[1]).join('')}</div>` : SECTIONS[k]().map(([h, x]) => (h ? `<h2>${esc(h)}</h2>` : '') + x).join('')}</section>`).join('');
+    $('#dlg').close(); document.body.append(box); document.title = fileName();
+    addEventListener('afterprint', () => { box.remove(); document.title = was[0]; root.dataset.theme = was[1]; render(); }, { once: true });
+    setTimeout(() => print(), 50);
+  }
+
   /* ---------- raw sheets ---------- */
   function curSheet() { const p = data[grid.p] || projects()[0]; if (!p) return {}; grid.p = p.id; const sh = p.raw.sheets.find(s => s.gid === grid.gid) || p.raw.sheets[0]; grid.gid = sh.gid; return { p, sh }; }
   function vSheets() {
@@ -982,8 +1142,14 @@ var Api = (function () {
     const inp = (k, v, x = '') => `<input data-k="${k}" value="${esc(v)}" aria-label="${k}" ${x}>`, proj = p => `<tr class="proj"><td>${inp('label', p.label, 'size="10"')}</td><td>${inp('id', p.id, 'size="54"')}</td><td><button class="dan" data-act="rmrow">${t('remove')}</button></td></tr>`;
     vAdmin.proj = proj;
     return `<h2>${t('accounts')}</h2><div class="card"><p>${t('accNote')}</p><div class="bar">${conf.projects.map(p => `<a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/${esc(p.id)}/edit">${esc(p.label)} · ${t('openSheet')}</a>`).join('')}${conf.projects.length ? `<button class="pri" data-act="setuplink">${t('setupLink')}</button>` : ''}</div></div>
-      <h2>${t('projects')}</h2><div class="card"><p class="mu">${t('projNote')}</p><div class="scroll"><table><thead><tr><th>${t('project')}</th><th>${t('sheetLink')}</th><th></th></tr></thead><tbody id="projs">${conf.projects.map(proj).join('')}</tbody></table></div><br><div class="bar"><button data-act="addrow" data-id="proj">+ ${t('addProject')}</button><button class="pri" data-act="saveprojects">${t('saveShort')}</button></div></div>`;
+      <h2>${t('pagesT')}</h2><div class="card"><p class="mu">${t('setNote')}</p><div class="bar">${['budget', 'stats', 'list', 'docs', 'sheets'].map(v => `<label class="ck"><input type="checkbox" data-hide="${v}" ${conf.set.hide.includes(v) ? '' : 'checked'}> ${t(v)}</label>`).join('')}</div></div>
+      ${prices()}<h2>${t('projects')}</h2><div class="card"><p class="mu">${t('projNote')}</p><div class="scroll"><table><thead><tr><th>${t('project')}</th><th>${t('sheetLink')}</th><th></th></tr></thead><tbody id="projs">${conf.projects.map(proj).join('')}</tbody></table></div><br><div class="bar"><button data-act="addrow" data-id="proj">+ ${t('addProject')}</button><button class="pri" data-act="saveprojects">${t('saveShort')}</button></div></div>`;
   }
+  function prices() {
+    const ps = conf.projects.map(p => p.label); if (!ps.length) return '';
+    return `<h2>${t('pricesT')}</h2><div class="card"><p class="mu">${t('pricesNote')} ${t('setNote')}</p><div class="scroll"><table><thead><tr><th>km</th>${ps.map(l => `<th class="r" colspan="2">${esc(l)}</th>`).join('')}</tr><tr><th></th>${ps.map(() => `<th class="r">${t('regularW')}</th><th class="r">${t('greenW')}</th>`).join('')}</tr></thead>${Core.defaultTravel('').map((b, i) => `<tr><td>${nf(b[0])} +</td>${ps.map(l => [1, 2].map(j => `<td class="r"><input class="price" type="number" min="0" step="1" data-price="${esc(l)}" data-i="${i}" data-j="${j}" value="${Core.travelOf(l)[i][j]}" aria-label="${esc(l)}, ${b[0]} km, ${t(j === 1 ? 'regularW' : 'greenW')}"></td>`).join('')).join('')}</tr>`).join('')}</table></div><br><div class="bar"><button class="pri" data-act="saveprices">${t('saveShort')}</button><button data-act="resetprices">${t('pricesReset')}</button></div></div>`;
+  }
+  function useSettings(s) { Api.saveSettings(s); conf.set = Api.settings(); Core.setTravel(conf.set.travel); render(); }
   const readRows = sel => [...document.querySelectorAll(sel)].map(tr => Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(e => [e.dataset.k, e.value.trim()])));
 
   /* ---------- frame ---------- */
@@ -992,7 +1158,7 @@ var Api = (function () {
     if ($('#app .sheet input') || (view === 'admin' && $('#projs') && Object.keys(data).length < conf.projects.length)) return; // never wipe what is being typed
     document.documentElement.lang = lang; document.documentElement.dataset.theme = store.get('theme', 'light'); for (const k in palette) delete palette[k];
     const pop = $('details[data-pop][open]')?.dataset.pop, popY = $('details[data-pop][open] .pop')?.scrollTop, sc = $('main .scroll'), pos = [sc?.scrollTop, sc?.scrollLeft], loading = conf.projects.some(p => !data[p.id] && !failed[p.id]), any = projects().length, f = !['sheets', 'admin'].includes(view), on = Object.values(filters).some(x => x.length);
-    $('#app').innerHTML = `<header><div class="bar"><h1><span class="logo">ICM</span>${t('title').replace('ICM ', '')} <small>STU</small></h1><nav class="bar">${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<button data-act="view" data-id="${v}" ${v === view ? 'aria-current="page"' : ''}>${t(v)}</button>`).join('')}</nav><span class="sp"></span><button data-act="signout" title="${esc(me.email)}">${t('signOut')}</button><button data-act="help">? ${t('help')}</button><button data-act="lang">${lang === 'en' ? 'SK' : 'EN'}</button><button data-act="theme">${store.get('theme', 'light') === 'dark' ? '☀ ' + t('light') : '☾ ' + t('dark')}</button><button data-act="refresh">${t('refresh')}</button></div>
+    $('#app').innerHTML = `<header><div class="bar"><h1><span class="logo">ICM</span>${t('title').replace('ICM ', '')} <small>STU</small></h1><nav class="bar">${Object.keys(VIEWS).filter(v => (v !== 'admin' || isAdmin()) && !conf.set.hide.includes(v)).map(v => `<button data-act="view" data-id="${v}" ${v === view ? 'aria-current="page"' : ''}>${t(v)}</button>`).join('')}</nav><span class="sp"></span>${any ? `<button data-act="download">↓ ${t('dl')}</button>` : ''}<button data-act="signout" title="${esc(me.email)}">${t('signOut')}</button><button data-act="help">? ${t('help')}</button><button data-act="lang">${lang === 'en' ? 'SK' : 'EN'}</button><button data-act="theme">${store.get('theme', 'light') === 'dark' ? '☀ ' + t('light') : '☾ ' + t('dark')}</button><button data-act="refresh">${t('refresh')}</button></div>
       ${f && any ? `<div class="bar filters">${MAIN.map(filterBox).join('')}${DIMS.filter(d => !MAIN.includes(d) && (adv && ADV.includes(d) || (filters[d] || []).length)).map(filterBox).join('')}<button data-act="adv">${t(adv ? 'less' : 'more')}</button>${on ? `<button data-act="reset">${t('reset')}</button>` : ''}</div>` : ''}</header><main>${loading || projects().some(p => p.stale) ? `<p class="mu" role="status">${t(loading ? 'loading' : 'updating')}</p>` : ''}<h2 class="pt">${t(view)}</h2><p class="mu">${t('h_' + view)}</p>${any || view === 'admin' ? VIEWS[view]() : notices()}</main>`;
     if (pop) { const d = $(`details[data-pop="${pop}"]`); if (d) { d.open = true; $('.pop', d).scrollTop = popY; } }
     pack();
@@ -1026,6 +1192,8 @@ var Api = (function () {
     async adddocs(e) { e.disabled = true; const p = cur.parts[0], h = p.sh.rows[0].map(Core.norm), dh = cur.docs.rows[0].map(Core.norm), values = { 0: cur.num }; ['meno', 'priezvisko', 'koordinatorka'].forEach(k => { if (dh.includes(k)) values[dh.indexOf(k)] = p.sh.rows[p.row][h.indexOf(k)]; }); if (await write('addRow', { project: cur.pid, gid: cur.docs.gid, values })) record(cur.id); else e.disabled = false; },
     gid(e) { grid.gid = +e.dataset.id; render(); $('main .scroll').scrollTo(0, 0); }, cell: editCell,
     rmrow(e) { e.closest('tr').remove(); }, addrow(e) { $('#projs').insertAdjacentHTML('beforeend', vAdmin.proj({ label: '', id: '' })); },
+    saveprices() { const travel = {}; document.querySelectorAll('[data-price]').forEach(e => { const l = e.dataset.price, T = travel[l] = travel[l] || Core.defaultTravel(l).map(r => r.slice()); if (e.value !== '') T[+e.dataset.i][+e.dataset.j] = +e.value; }); useSettings({ hide: conf.set.hide, travel }); toast(t('savedPortal')); }, resetprices() { useSettings({ hide: conf.set.hide }); toast(t('savedPortal')); },
+    download() { chooser(); }, xls(e) { excel(e); }, pdf() { pdf(); },
     async setuplink() { await navigator.clipboard.writeText(Api.setupLink()); toast(t('copied')); }, signout() { if (confirm(t('signOutQ'))) Api.signOut(); }, signin() { Api.signIn(); },
     async saveprojects() { const r = await write('saveProjects', { projects: readRows('.proj') }); if (r) { conf.projects = r; data = {}; failed = {}; filters = {}; await loadAll(); } },
   };
@@ -1037,6 +1205,8 @@ var Api = (function () {
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-act][tabindex]')) { e.preventDefault(); ACT[e.target.dataset.act](e.target); } });
   document.addEventListener('change', e => {
     const x = e.target;
+    if (x.dataset.hide) { const s = new Set(conf.set.hide); x.checked ? s.delete(x.dataset.hide) : s.add(x.dataset.hide); return useSettings({ travel: conf.set.travel, hide: [...s] }); }
+    if (x.id === 'dlall') return document.querySelectorAll('[data-sec]').forEach(c => { c.checked = x.checked; });
     if (x.dataset.f) { const s = new Set(filters[x.dataset.f]); x.checked ? s.add(x.value) : s.delete(x.value); filters[x.dataset.f] = [...s]; shown = 100; render(); }
     else if (x.id === 'gp') { grid.p = x.value; grid.gid = null; render(); }
     else if (/^c[0-3]$/.test(x.dataset.s || '')) { draft[+x.dataset.s[1]] = x.value; render(); }
@@ -1058,10 +1228,10 @@ var Api = (function () {
   $('#app').innerHTML = `<div class="load">${t('loading')}</div>`;
   function gate(note) { $('#app').innerHTML = `<div class="load"><div class="card"><h2>${t('signIn')}</h2><p>${esc(note || t('signInNote'))}</p><button class="pri" data-act="signin">${t('signInBtn')}</button></div></div>`; }
   const answer = Api.arrive(); if (answer === 'popup') return;
-  const given = Api.setup(); if (given && confirm(t('setupQ') + '\n\n' + given.map(p => p.label + ': ' + p.id).join('\n'))) Api.useSetup(given);
+  const given = Api.setup(); if (given && confirm(t('setupQ') + '\n\n' + given.projects.map(p => p.label + ': ' + p.id).join('\n'))) Api.useSetup(given);
   if (!Api.signedIn()) return Api.known() && !answer ? Api.renew() : gate();
   call('boot').then(async b => {
-    conf = b; me = b.me; if (!conf.projects.length) view = 'admin';
+    conf = b; me = b.me; conf.set = Api.settings(); Core.setTravel(conf.set.travel); if (!conf.projects.length) view = 'admin';
     conf.projects.forEach(p => call('copy', { project: p.id }).then(d => { if (d && !data[p.id]) { accept(p.id, d.raw, true); render(); } }));
     render(); await loadAll(); projects().filter(p => !p.stale).forEach(withLists);
   }, e => gate(message(e)));

@@ -6,9 +6,9 @@ import { page } from '../build.mjs';
 const read = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 
 /* ---- core.html: reading the different yearly layouts ---- */
-const c = vm.createContext({ Intl });
+const c = vm.createContext({ Intl, TextEncoder });
 vm.runInContext(read('core.html').replace(/<\/?script>/g, '') + ';this.Core = Core', c);
-const { Core } = c;
+const { Core } = c, plainOf = x => JSON.parse(JSON.stringify(x));
 assert.equal(Core.num('1 400,00'), 1400); assert.equal(Core.num('33 892 €'), 33892); assert.equal(Core.num('2.5'), 2.5); assert.equal(Core.num('1,054'), 1054); assert.equal(Core.num('#VALUE!'), null); assert.equal(Core.num('-'), null);
 assert.equal(Core.date('31. 08 1984'), '1984-08-31'); assert.equal(Core.date('30.12.1899'), ''); assert.equal(Core.date('1899-12-30'), '');
 assert.equal(Core.countryCode('Bosna a Hercegovina'), 'BA'); assert.equal(Core.countryCode('Montenegro (FIIT)'), 'ME'); assert.equal(Core.countryCode('Juhoafrická republika'), 'ZA');
@@ -69,8 +69,20 @@ assert.equal(Core.MEASURES.perDay([rec({}), rec({ total: 20 }), rec({ days: null
   assert.equal([...Core.filledRows(p, st)].join(), '0,1'); assert.equal([...Core.filledRows(p, ds)].join(), '0,1');
 }
 
+{ // Budget Overview: contract parts and a line for every country; managers matched to the plan; recalculation by the rates; own travel prices
+  const plan = sheet('Plán', [['', '', '', 'STU (outgoing)', '', '', '', '', '', '', 'Partner (incoming)', '', '', '', '', '', '', '', 'No. Mobility v zmluve', 'Rozpočet v zmluve'], ['R', 'Krajina', 'University', 'typ', 'No.'], ['2', 'Ukraine', 'LVIV POLYTECHNIC (SjF)', 'teaching', '1', '', '', '', '100', '', '', '', '', '', '', '', '', '', '3', '900']]);
+  const over = sheet('Budget Overview', [['Country', 'Mobility budget GA', 'Inclusion GA', 'No Mobility GA', 'OS GA', 'TOTAL Used'], ['Ukraine', '900', '100', '3', '1500', '10'], ['Cuba', '50', '', '1', '500', ''], ['TOTAL', '900', '100', '4', '2000', '10'], [], ['Budget overview', 'Mobility', 'OS', 'Inclusion'], ['Total in GA', '850', '1500', '100']]);
+  const man = sheet('projektoví manažéri', [['Krajina', 'Univerzita', '', 'STU projektový manažér', 'STU email', 'projektový manažér z partnerskej UNI'], ['Ukraine', 'Lviv Polytechnic', 'Anna', 'Test Manager', 'm@x.sk', ''], ['', '', '', '', '', '']]);
+  const p = Core.parse({ sheets: [plan, over, man] }, '2025', '2025-10-01'), st = plainOf(p.sheetTotals);
+  assert.deepEqual(st.contract, { mobility: 850, os: 1500, incl: 100 }); assert.deepEqual(st.lines.map(l => [l.code, l.budget, l.used, l.os]), [['UA', 900, 10, 1500], ['CU', 50, 0, 500]]);
+  assert.deepEqual(p.managers.map(m => [m.uk === p.plan[0].uk, m.stu, m.mail, m.country]).flat(), [true, 'Test Manager', 'm@x.sk', 'UA']);
+  const r = { project: '2025', status: 'completed', kind: 'teaching', flow: 'OUT', paid: 5, road: 2, grant: 100, travel: 309, incl: 0, total: 409, green: 'bus' }, rates = { OUT_staff14: 180, OUT_staff15: 126 };
+  assert.equal(Core.expected(r, rates), 7 * 180 + 417); assert.equal(Core.expected({ ...r, paid: 0, green: '' }, rates), 409);
+  assert.equal(Core.expected({ ...r, grant: 309, travel: 1260, green: '' }, rates), 1569); // swapped columns are not counted twice
+  Core.setTravel({ 2025: [[10, 1, 2]] }); assert.equal(Core.travelOf('2025')[0][1], 1); assert.notEqual(Core.travelOf('2024')[0][1], 1); Core.setTravel({});
+}
 /* ---- api.html: sign-in, reading, the local copy and writes, against a fake Google ---- */
-const ID = 'P'.repeat(30), plainOf = x => JSON.parse(JSON.stringify(x));
+const ID = 'P'.repeat(30);
 const box = (o = {}) => ({ o, getItem: k => o[k] ?? null, setItem: (k, v) => o[k] = v, removeItem: k => delete o[k], clear() { for (const k in o) delete o[k]; } });
 function browser({ cells = [], hash = '', token = true, status = 200, ses = box(), loc = box() } = {}) {
   const sent = [], kept = {}, went = [];
@@ -122,7 +134,11 @@ b = browser({ cells: grid }); await b.Api.call('load', { project: ID }); await n
   assert.equal(browser({ token: false, hash: '#state=page.fake&access_token=EVIL&expires_in=3599' }).Api.arrive(), 'failed');
   a = browser({ token: false, ses, hash: '#state=' + u.get('state') + '&access_token=T&expires_in=3599' }); assert.equal(a.Api.arrive(), ''); assert.ok(a.Api.signedIn());
 }
-{ const link = b.Api.setupLink(); assert.deepEqual(plainOf(browser({ hash: link.slice(link.indexOf('#')) }).Api.setup()), [{ label: '2025', id: ID }]); assert.equal(browser({ hash: '#setup=%5B%5B%22a%22%2C%22b%22%5D%5D' }).Api.setup(), null); }
+{ const link = b.Api.setupLink(); assert.deepEqual(plainOf(browser({ hash: link.slice(link.indexOf('#')) }).Api.setup()), { projects: [{ label: '2025', id: ID }], settings: { hide: [], travel: {} } }); assert.equal(browser({ hash: '#setup=%5B%5B%22a%22%2C%22b%22%5D%5D' }).Api.setup(), null); }
+{ // settings from a link are checked: unknown pages, texts and unchanged prices are dropped
+  const a = browser(), T = Core.defaultTravel('2025').map(x => x.slice()); T[0][1] = 99; a.Api.saveSettings({ hide: ['docs', 'admin', '<b>'], travel: { 2025: T, 2024: Core.defaultTravel('2024'), 2026: [['x', '<b>', 1]] } });
+  const l = a.Api.setupLink(), got = plainOf(browser({ hash: l.slice(l.indexOf('#')) }).Api.setup()).settings; assert.deepEqual(got.hide, ['docs']); assert.deepEqual(Object.keys(got.travel), ['2025']); assert.equal(got.travel[2025][0][1], 99);
+}
 await assert.rejects(b.Api.call('saveProjects', { projects: [{ label: '2027', id: 'bad' }] }), /BAD_PROJECT/);
 for (const [, code] of page().matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(code); // the built page has no syntax errors, such as a name used twice
 console.log('all tests passed');

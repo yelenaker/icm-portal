@@ -12,6 +12,7 @@ Mobility coordinators kept budgets, participants and documents for each project 
 - **Grant rules**: daily rates per project year, regular vs. green travel, and a check of every grant against them.
 - **Statistics**: 26 built-in charts, a chart builder with live preview (bars, lines, donuts, heatmaps), plan-vs-actual insights, a pivot table and filters by project, year, faculty, region, gender and more.
 - **Records**: search, edit, missing-document overview and CSV export.
+- **Reports**: any part or everything as an Excel file or a PDF, with the current filters.
 - **Two-way Google Sheets sync**: edits go back to the same cells, with formula protection and conflict detection.
 - **Access control**: Google sign-in; the sharing of each Google Sheet decides who can view or edit. Nothing is loaded before sign-in.
 - **Fast start**: the last saved copy opens at once while changes are checked in the background. The copy leaves out passport numbers, addresses, phones and e-mails.
