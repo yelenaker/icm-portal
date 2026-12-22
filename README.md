@@ -9,7 +9,8 @@ Mobility coordinators kept budgets, participants and documents for each project 
 
 ## What I built
 - **Budget dashboard**: contract, used, reserved and remaining funds by region and partner university, with plan vs. actual.
-- **Statistics**: 18 built-in charts, custom charts, a pivot table and filters by project, year, faculty, region, gender and more.
+- **Grant rules**: daily rates per project year, regular vs. green travel, and a check of every grant against them.
+- **Statistics**: 26 built-in charts, a chart builder with live preview (bars, lines, donuts, heatmaps), plan-vs-actual insights, a pivot table and filters by project, year, faculty, region, gender and more.
 - **Records**: search, edit, missing-document overview and CSV export.
 - **Two-way Google Sheets sync**: edits go back to the same cells, with formula protection and conflict detection.
 - **Access control**: Google sign-in with admin, coordinator and viewer roles.

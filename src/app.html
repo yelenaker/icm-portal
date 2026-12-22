@@ -9,26 +9,39 @@
   /* ---------- texts: [English, Slovak] ---------- */
   const TXT = {
     title: ['ICM Portal', 'ICM portál'], overview: ['Overview', 'Prehľad'], budget: ['Budget', 'Rozpočet'], stats: ['Statistics', 'Štatistiky'], list: ['Mobilities', 'Mobility'], docs: ['Documents', 'Dokumenty'], sheets: ['Sheets', 'Tabuľky'], admin: ['Admin', 'Administrácia'],
-    refresh: ['Refresh', 'Obnoviť'], light: ['Light', 'Svetlý'], dark: ['Dark', 'Tmavý'], loading: ['Loading data from Google Sheets…', 'Načítavam údaje z Google Sheets…'], more: ['Advanced filters', 'Rozšírené filtre'], less: ['Hide advanced', 'Skryť rozšírené'], reset: ['Clear filters', 'Zrušiť filtre'], all: ['all', 'všetko'], none: ['(empty)', '(prázdne)'],
-    project: ['Project', 'Projekt'], year: ['Academic year', 'Akademický rok'], kind: ['Type', 'Typ'], flow: ['Direction', 'Smer'], fac: ['STU faculty', 'Fakulta STU'], region: ['Region', 'Región'], country: ['Country', 'Krajina'], uni: ['University', 'Univerzita'], gender: ['Gender', 'Pohlavie'], coord: ['Coordinator', 'Koordinátorka'], level: ['Study level', 'Stupeň'], semester: ['Semester', 'Semester'], green: ['Green travel', 'Green travel'], status: ['Status', 'Stav'], month: ['Start month', 'Mesiac začiatku'], nationality: ['Nationality', 'Národnosť'],
-    count: ['Mobilities', 'Počet mobilít'], total: ['Total grant (€)', 'Celkový grant (€)'], grant: ['Individual support (€)', 'Individuálna podpora (€)'], travel: ['Travel (€)', 'Cestovné (€)'], incl: ['Inclusion (€)', 'Inklúzia (€)'], avg: ['Average grant (€)', 'Priemerný grant (€)'], days: ['Average days', 'Priemer dní'], reimb: ['Reimbursements (€)', 'Preplatené výdavky (€)'], visa: ['With visa', 'S vízom'],
+    refresh: ['Refresh', 'Obnoviť'], light: ['Light', 'Svetlý'], dark: ['Dark', 'Tmavý'], loading: ['Loading data from Google Sheets…', 'Načítavam údaje z Google Sheets…'], more: ['Advanced filters', 'Rozšírené filtre'], less: ['Hide advanced', 'Skryť rozšírené'], reset: ['Clear filters', 'Zrušiť filtre'], all: ['all', 'všetko'],
+    project: ['Project', 'Projekt'], year: ['Academic year', 'Akademický rok'], kind: ['Type', 'Typ'], flow: ['Direction', 'Smer'], fac: ['STU faculty', 'Fakulta STU'], region: ['Region', 'Región'], country: ['Country', 'Krajina'], uni: ['University', 'Univerzita'], gender: ['Gender', 'Pohlavie'], coord: ['Coordinator', 'Koordinátorka'], level: ['Study level', 'Stupeň'], semester: ['Semester', 'Semester'], green: ['Green travel', 'Green travel'], status: ['Status', 'Stav'], month: ['Start month', 'Mesiac začiatku'], nationality: ['Nationality', 'Národnosť'], calMonth: ['Month of the year', 'Mesiac v roku'], stay: ['Month of stay', 'Mesiac pobytu'], len: ['Length of stay (days)', 'Dĺžka pobytu (dni)'],
+    count: ['Mobilities', 'Počet mobilít'], total: ['Total grant (€)', 'Celkový grant (€)'], grant: ['Individual support (€)', 'Individuálna podpora (€)'], travel: ['Travel (€)', 'Cestovné (€)'], incl: ['Inclusion (€)', 'Inklúzia (€)'], avg: ['Average grant (€)', 'Priemerný grant (€)'], days: ['Average days', 'Priemer dní'], reimb: ['Reimbursements (€)', 'Preplatené výdavky (€)'], visa: ['With visa', 'S vízom'], perDay: ['Cost per day (€)', 'Cena za deň (€)'], unis: ['Partner universities', 'Partnerské univerzity'],
     completed: ['Completed', 'Ukončená'], ongoing: ['Ongoing', 'Prebieha'], upcoming: ['Upcoming', 'Plánovaná'], undated: ['No dates yet', 'Bez dátumov'], reserved: ['Reserved (no name)', 'Rezervované (bez mena)'],
     teaching: ['Teaching', 'Výučba'], training: ['Training', 'Tréning'], long: ['Studies (long)', 'Štúdium (dlhodobé)'], short: ['PhD short', 'PhD krátkodobé'], IN: ['Incoming', 'Prichádzajúci'], OUT: ['Outgoing', 'Odchádzajúci'], M: ['Men', 'Muži'], F: ['Women', 'Ženy'], winter: ['Winter (1 Sep – 15 Feb)', 'Zimný (1. 9. – 15. 2.)'], summer: ['Summer (to 31 Aug)', 'Letný (do 31. 8.)'],
     bus: ['Bus', 'Autobus'], train: ['Train', 'Vlak'], carpool: ['Shared car', 'Spolujazda'], green_: ['Green (unspecified)', 'Green (neurčené)'], no: ['Not green', 'Nie je green'],
-    used: ['Used', 'Použité'], remaining: ['Remaining', 'Zostáva'], contract: ['Contract budget', 'Rozpočet v zmluve'], plannedB: ['Planned budget', 'Plánovaný rozpočet'], partners: ['partners', 'partnerov'], mobs: ['mobilities', 'mobilít'], contracted: ['in contract', 'v zmluve'], cancelled: ['Cancelled', 'Zrušené'], countries: ['countries', 'krajín'], agreed: ['agreed', 'schválené'], shared: ['Budget shared with', 'Spoločný rozpočet s'], notPlan: ['Not in Plán', 'Nie je v Pláne'], details: ['Details', 'Detaily'], planned: ['Planned', 'Plán'], actual: ['Actual', 'Skutočnosť'], over: ['over budget', 'nad rozpočet'], unassigned: ['Region not set', 'Bez regiónu'],
+    used: ['Used', 'Použité'], remaining: ['Remaining', 'Zostáva'], contract: ['Contract budget', 'Rozpočet v zmluve'], plannedB: ['Planned budget', 'Plánovaný rozpočet'], partners: ['partners', 'partnerov'], mobs: ['mobilities', 'mobilít'], contracted: ['in contract', 'v zmluve'], cancelled: ['Cancelled', 'Zrušené'], countries: ['Countries', 'Krajiny'], agreed: ['agreed', 'schválené'], shared: ['Budget shared with', 'Spoločný rozpočet s'], notPlan: ['Not in Plán', 'Nie je v Pláne'], details: ['Details', 'Detaily'], planned: ['Planned', 'Plán'], actual: ['Actual', 'Skutočnosť'], over: ['over budget', 'nad rozpočet'], unassigned: ['Region not set', 'Bez regiónu'],
     partial: ['The budget is the full contract amount; “used” counts only the mobilities that match the filters.', 'Rozpočet je celá suma zo zmluvy; „použité“ počíta len mobility podľa filtrov.'],
     mismatch: ['Budget Overview in the sheet shows a different total', 'Budget Overview v tabuľke ukazuje iný súčet'], portal: ['portal', 'portál'], sheet: ['sheet', 'tabuľka'],
     colMissing: ['Column not found', 'Stĺpec sa nenašiel'], tabMissing: ['Sheet not found', 'Hárok sa nenašiel'], planBad: ['The Plán layout was not recognised', 'Rozloženie hárku Plán sa nerozpoznalo'],
     help: ['Help', 'Pomoc'], checks: ['Things to check', 'Na kontrolu'], signIn: ['Sign in to ICM Portal', 'Prihlásenie do ICM portálu'], switchAcc: ['Use another Google account', 'Použiť iný Google účet'],
     h_overview: ['The main numbers. Use the filters above to choose projects, years or faculties – everything updates at once.', 'Hlavné čísla. Filtrami hore vyberiete projekty, roky alebo fakulty – všetko sa hneď prepočíta.'],
-    h_budget: ['Click a region to see its universities. “Details” compares the plan with what really happened.', 'Kliknutím na región zobrazíte univerzity. „Detaily“ porovnajú plán so skutočnosťou.'],
-    h_stats: ['Choose what to count and how to group it. Add your own charts or remove the ones you do not need.', 'Vyberte, čo počítať a podľa čoho. Pridajte vlastné grafy alebo odstráňte nepotrebné.'],
+    h_budget: ['Click a region to see its universities. “Details” compares the plan with what really happened. Below are the rates of every year, regular and green travel, and grants to check.', 'Kliknutím na región zobrazíte univerzity. „Detaily“ porovnajú plán so skutočnosťou. Nižšie sú sadzby každého roka, bežné a green cestovné a granty na kontrolu.'],
+    h_stats: ['Click a bar to filter everything by it, click again to undo. “Edit” changes what a chart shows and how it looks. Your charts are remembered in this browser.', 'Kliknutím na stĺpec sa všetko vyfiltruje, ďalším kliknutím sa filter zruší. „Upraviť“ zmení obsah aj vzhľad grafu. Grafy sa pamätajú v tomto prehliadači.'],
+    facts: ['Highlights', 'Zaujímavosti'], insights: ['Insights', 'Prehľady'], charts: ['Charts', 'Grafy'], edit: ['Edit', 'Upraviť'], done: ['Done', 'Hotovo'], type: ['Chart type', 'Typ grafu'], left: ['Move left', 'Posunúť doľava'], right: ['Move right', 'Posunúť doprava'],
+    y_auto: ['Automatic', 'Automaticky'], y_bar: ['Bars', 'Pruhy'], y_share: ['Shares (100 %)', 'Podiely (100 %)'], y_column: ['Columns', 'Stĺpce'], y_line: ['Line', 'Čiara'], y_cumul: ['Running total', 'Kumulatívne'], y_donut: ['Donut', 'Prstenec'], y_heat: ['Heatmap', 'Teplotná mapa'], cumulT: ['running total', 'narastajúco'], chartName: ['Your own title', 'Vlastný názov'], build: ['Make your own chart', 'Vytvorte si vlastný graf'], buildHint: ['Choose what you want to see. The preview changes at once; the filters above apply too.', 'Vyberte, čo chcete vidieť. Ukážka sa mení hneď, platia aj filtre hore.'], added: ['Chart added', 'Graf pridaný'],    b_block: ['Plán: the partner amounts do not add up to the country total; the total is used', 'Plán: sumy partnerov nedávajú súčet za krajinu, použil sa súčet'],
+    ratesH: ['How the money is calculated', 'Ako sa počítajú peniaze'], k_empty: ['Individual support is not filled in yet', 'Individuálna podpora ešte nie je vyplnená'], ratesT: ['Rates by project year', 'Sadzby podľa roku projektu'], ratesHint: ['Daily and monthly amounts are read from the “Grant - sums” list in each Plán. Changed amounts are highlighted.', 'Denné a mesačné sumy sú zo zoznamu „Grant - sums“ v každom Pláne. Zmenené sumy sú zvýraznené.'],
+    perDayW: ['per day', 'na deň'], perMonthW: ['per month', 'na mesiac'], onceW: ['once', 'jednorazovo'], x_staff14: ['Staff, days 1–14', 'Zamestnanci, 1. – 14. deň'], x_staff15: ['Staff, from day 15', 'Zamestnanci, od 15. dňa'], x_long: ['Students', 'Študenti'], x_short14: ['PhD short, days 1–14', 'PhD krátkodobé, 1. – 14. deň'], x_short15: ['PhD short, from day 15', 'PhD krátkodobé, od 15. dňa'], x_incl_month: ['Inclusion, long stay', 'Inklúzia, dlhodobý pobyt'], x_incl_14: ['Inclusion, 5–14 days', 'Inklúzia, 5 – 14 dní'], x_incl_30: ['Inclusion, 15–30 days', 'Inklúzia, 15 – 30 dní'],
+    travelT: ['Travel: regular and green', 'Cestovné: bežné a green'], travelHint: ['Amount per person for the whole return trip, by distance (Erasmus+ Programme Guide). From 4,000 km both are the same. Green travel = bus, train or shared car.', 'Suma na osobu za celú spiatočnú cestu podľa vzdialenosti (Erasmus+ Programme Guide). Od 4 000 km sú rovnaké. Green = autobus, vlak alebo spolujazda.'], distance: ['Distance', 'Vzdialenosť'], regularW: ['Regular', 'Bežné'], greenW: ['Green', 'Green'], diffW: ['Difference', 'Rozdiel'],
+    useT: ['How people really travelled', 'Ako ľudia naozaj cestovali'], peopleW: ['people', 'ľudí'], paidW: ['Travel paid', 'Vyplatené cestovné'], avgW: ['Average', 'Priemer'], unknownW: ['Not filled in', 'Nevyplnené'], extraW: ['Extra paid for green', 'Navyše za green'],
+    checkT: ['Grants that do not match the rates', 'Granty, ktoré nesedia so sadzbami'], checkHint: ['Every mobility with dates is recalculated: days × rate + travel + inclusion. The portal shows the amounts from the sheet and changes nothing. Click a row to correct it.', 'Každá mobilita s dátumami sa prepočíta: dni × sadzba + cestovné + inklúzia. Portál ukazuje sumy z tabuľky a nič nemení. Kliknutím riadok opravíte.'], allFit: ['All grants match the rates.', 'Všetky granty sedia so sadzbami.'], problem: ['What does not fit', 'Čo nesedí'], inSheet: ['In the sheet', 'V tabuľke'], byRates: ['By the rates', 'Podľa sadzieb'],
+    k_grant: ['Individual support', 'Individuálna podpora'], k_incl: ['Inclusion', 'Inklúzia'], k_sum: ['Total is not the sum of its parts', 'Celková suma nie je súčtom častí'], k_travelOdd: ['Travel amount is not in the table of rates', 'Cestovné nie je v tabuľke sadzieb'], k_greenLow: ['Green travel, but the regular amount', 'Green travel, ale bežná suma'], k_greenHigh: ['Not green, but the green amount', 'Nie je green, ale suma za green'],
+    greyBlue: ['Grey = budget in the contract, blue = used and reserved, red = over the budget.', 'Sivá = rozpočet v zmluve, modrá = použité a rezervované, červená = nad rozpočet.'], greyPlan: ['Grey = plan, blue = what really happened, red = more than planned.', 'Sivá = plán, modrá = skutočnosť, červená = viac ako plán.'],
+    basis: ['Counted from', 'Počítané z'], of: ['of', 'z'],
+    f_busy: ['Busiest month', 'Najrušnejší mesiac'], f_country: ['Top country', 'Najčastejšia krajina'], f_uni: ['Top partner', 'Najčastejší partner'], f_long: ['Longest stay', 'Najdlhší pobyt'], f_women: ['Share of women', 'Podiel žien'], f_soon: ['Starting in the next 60 days', 'Začína do 60 dní'], daysW: ['days', 'dní'], atOnce: ['people at once in the month', 'ľudí v mesiaci'],
+    i_plan: ['How much of the plan is done', 'Koľko z plánu je splnené'], i_money: ['Where money is still left', 'Kde ešte zostávajú peniaze'], i_bal: ['Who comes and who leaves', 'Kto prichádza a kto odchádza'], i_scat: ['How the grant depends on the length of stay', 'Ako grant závisí od dĺžky pobytu'], byNo: ['Mobilities', 'Mobility'], byEur: ['Money (€)', 'Peniaze (€)'], leftW: ['left', 'zostáva'], shortStay: ['Up to 31 days', 'Do 31 dní'], longStay: ['Over 31 days', 'Nad 31 dní'], scatHint: ['Bigger dot = more people. Click a dot to see them.', 'Väčší bod = viac ľudí. Kliknutím ich zobrazíte.'], planNote: ['The plan reacts only to project, region, country, university, type and direction filters.', 'Plán reaguje len na filtre projektu, regiónu, krajiny, univerzity, typu a smeru.'],
+    showEmpty: ['Show empty rows', 'Zobraziť prázdne riadky'], hideEmpty: ['Hide empty rows', 'Skryť prázdne riadky'],
     h_list: ['Click a person to open and edit the record. Changes are saved to Google Sheets.', 'Kliknutím na osobu otvoríte a upravíte záznam. Zmeny sa uložia do Google Sheets.'],
     h_docs: ['Who is still missing a document. Click a row to fill it in.', 'Komu ešte chýba dokument. Kliknutím na riadok ho doplníte.'],
     h_sheets: ['The Google Sheets exactly as they are, with the same colours.', 'Google Sheets presne tak, ako sú, s rovnakými farbami.'],
     h_admin: ['Only the Google accounts listed here can open the portal.', 'Portál otvoria iba Google účty uvedené v tomto zozname.'],
     onlyProject: ['only the project filter applies', 'platí iba filter projektu'], savedPortal: ['Saved', 'Uložené'],
-    addChart: ['Add chart', 'Pridať graf'], resetCharts: ['Restore default charts', 'Obnoviť pôvodné grafy'], rowsBy: ['Show by', 'Zobraziť podľa'], splitBy: ['Split by', 'Rozdeliť podľa'], measure: ['Measure', 'Ukazovateľ'], remove: ['Remove', 'Odstrániť'], table: ['Table', 'Tabuľka'], chart: ['Chart', 'Graf'], pivot: ['Pivot table', 'Kontingenčná tabuľka'], other: ['Other', 'Ostatné'], sum: ['Total', 'Spolu'], noData: ['Nothing matches the filters.', 'Filtrom nič nezodpovedá.'], reservedOut: ['Reserved places without a name are not counted in statistics.', 'Rezervované miesta bez mena sa do štatistík nepočítajú.'],
+    addChart: ['Add this chart', 'Pridať tento graf'], resetCharts: ['Restore default charts', 'Obnoviť pôvodné grafy'], rowsBy: ['Group by', 'Zoskupiť podľa'], splitBy: ['Colours by (optional)', 'Farby podľa (nepovinné)'], measure: ['What to count', 'Čo počítať'], remove: ['Remove', 'Odstrániť'], table: ['Table', 'Tabuľka'], chart: ['Chart', 'Graf'], pivot: ['Pivot table', 'Kontingenčná tabuľka'], other: ['Other', 'Ostatné'], sum: ['Total', 'Spolu'], noData: ['Nothing matches the filters.', 'Filtrom nič nezodpovedá.'], reservedOut: ['Reserved places without a name are not counted in statistics.', 'Rezervované miesta bez mena sa do štatistík nepočítajú.'],
     search: ['Search name, university, number…', 'Hľadať meno, univerzitu, číslo…'], add: ['Add record', 'Pridať záznam'], staff: ['Staff', 'Zamestnanec'], student: ['Student', 'Študent'], exportCsv: ['Export CSV', 'Export CSV'], num: ['No.', 'Č.'], name: ['Name', 'Meno'], start: ['Start', 'Začiatok'], end: ['End', 'Koniec'], showMore: ['Show more', 'Zobraziť viac'],
     save: ['Save to Google Sheets', 'Uložiť do Google Sheets'], saveShort: ['Save', 'Uložiť'], cancel: ['Cancel', 'Zrušiť'], close: ['Close', 'Zavrieť'], saving: ['Saving…', 'Ukladám…'], saved: ['Saved in Google Sheets', 'Uložené v Google Sheets'], clear: ['Clear record', 'Vymazať záznam'], clearQ: ['Clear all data of this record in Google Sheets? The contract number and formulas stay. It can be brought back only from the version history of the sheet.', 'Vymazať všetky údaje záznamu v Google Sheets? Číslo zmluvy a vzorce zostanú. Obnoviť sa dajú iba z histórie verzií tabuľky.'], formula: ['formula – calculated by the sheet', 'vzorec – počíta tabuľka'], folder: ['Open folder', 'Otvoriť priečinok'], openSheet: ['Open in Google Sheets', 'Otvoriť v Google Sheets'], docsOf: ['Documents', 'Dokumenty'], addDocs: ['Add documents row', 'Pridať riadok dokumentov'], noDocs: ['This record has no row in the documents sheet.', 'Záznam nemá riadok v hárku dokumentov.'],
     missing: ['Missing', 'Chýba'], missingDocs: ['Records with empty document cells', 'Záznamy s prázdnymi dokumentmi'], complete: ['filled in', 'vyplnené'], clickEdit: ['Click a cell to edit it. Cells with formulas are read-only.', 'Kliknutím bunku upravíte. Bunky so vzorcami sú iba na čítanie.'], readOnly: ['Read-only access.', 'Prístup len na čítanie.'],
@@ -39,6 +52,10 @@
   /* English captions for the Slovak column names; the sheet itself is never renamed. */
   const HEAD = { 'c. zmluvy': 'Contract no.', 'c.zmluvy': 'Contract no.', 'fakulta stu': 'STU faculty', 'fakulta stu sj': 'STU faculty (SK)', 'fakulta stu aj': 'STU faculty (EN)', koordinatorka: 'Coordinator', trvanie: 'Duration type', meno: 'First name', priezvisko: 'Surname', 'datum narodenia': 'Date of birth', krajina: 'Country', univerzita: 'University', fakulta: 'Partner faculty', 'fakulta/oddelenie': 'Partner faculty / department', zaciatok: 'Start', koniec: 'End', 'dnesny datum': "Today's date", 'mesiace/dni': 'Months / days', 'dni-c': 'Travel days', 'grant-i': 'Individual support', 'grant cestovne': 'Travel grant', 'grant inkluzia': 'Inclusion grant', celkovy: 'Total', 'platba ubytovania': 'Accommodation payment', 'platba leteniek': 'Flight payment', 'celkovy grant minus letenky': 'Total minus flights', 'statna prislusnost': 'Nationality (SK)', pohlavie: 'Gender', adresa: 'Address', 'miesto narodenia': 'Place of birth', 'cislo pasu': 'Passport no.', telefon: 'Phone', stupen: 'Study level', 'ak. rok': 'Academic year', 'studijny odbor': 'Study field (SK)', 'isced kod': 'ISCED code', 'titul pred': 'Title before', 'titul za': 'Title after', pas: 'Passport', letenka: 'Ticket', platba: 'Payment', 'vypis z uctu': 'Bank statement', 'vyuctovanie cesty': 'Travel settlement', 'kontrola zlozky': 'Folder check', 'domaci ucet': 'Home account', 'ais ukoncenie': 'AIS closing', 'zaciatok pripomienka format': 'Start (reminder format)', 'koniec pripomienka format': 'End (reminder format)', 'kontaktne udaje (pri uraze)': 'Emergency contact' };
 
+  /* Chart titles in plain words: what is counted + by what. */
+  const WHAT = { count: ['Number of mobilities', 'Počet mobilít'], total: ['Total grant money', 'Celková suma grantov'], grant: ['Individual support money', 'Suma individuálnej podpory'], travel: ['Travel grant money', 'Suma cestovných grantov'], incl: ['Inclusion money', 'Suma na inklúziu'], avg: ['Average grant per person', 'Priemerný grant na osobu'], days: ['Average length of stay in days', 'Priemerná dĺžka pobytu v dňoch'], reimb: ['Reimbursed expenses', 'Preplatené výdavky'], visa: ['Number of people with a visa', 'Počet ľudí s vízom'], perDay: ['Average cost of one day', 'Priemerná cena jedného dňa'], unis: ['Number of partner universities', 'Počet partnerských univerzít'], countries: ['Number of countries', 'Počet krajín'] };
+  const BY = { project: ['project', 'projektu'], year: ['academic year', 'akademického roka'], kind: ['type of mobility', 'typu mobility'], flow: ['direction', 'smeru'], fac: ['STU faculty', 'fakulty STU'], region: ['region', 'regiónu'], country: ['country', 'krajiny'], uk: ['partner university', 'partnerskej univerzity'], gender: ['gender', 'pohlavia'], coord: ['coordinator', 'koordinátorky'], level: ['study level', 'stupňa štúdia'], semester: ['semester', 'semestra'], green: ['way of travelling', 'spôsobu cestovania'], status: ['status', 'stavu'], month: ['starting month', 'mesiaca začiatku'], stay: ['month of stay', 'mesiaca pobytu'], calMonth: ['month of the year', 'mesiaca v roku'], len: ['length of stay', 'dĺžky pobytu'], nationality: ['nationality', 'národnosti'] };
+
   let lang = store.get('lang', 'en');
   const t = k => (TXT[k] || [k, k])[lang === 'sk' ? 1 : 0];
   const head = h => { const e = HEAD[Core.norm(h)]; return lang === 'en' && e ? `${e} · ${h}` : h; };
@@ -47,9 +64,11 @@
   const countryName = c => /^[A-Z]{2}$/.test(c) ? new Intl.DisplayNames([lang], { type: 'region' }).of(c) : c;
   const uniNames = {};
   function val(dim, v) {
-    if (v === '' || v == null) return dim === 'region' ? t('unassigned') : t('none');
+    if (v === '' || v == null) return dim === 'region' ? t('unassigned') : '';
     if (dim === 'region') return `R${v} ${REG[v] ? REG[v][lang === 'sk' ? 1 : 0] : ''}`;
     if (dim === 'country') return countryName(v);
+    if (dim === 'calMonth') return new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' }).format(new Date(`2024-${v}-01`));
+    if (dim === 'month' || dim === 'stay') return new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(v + '-01'));
     if (dim === 'uk') return uniNames[v] || v;
     if (dim === 'green' && v === 'green') return t('green_');
     return ['kind', 'flow', 'gender', 'semester', 'green', 'status'].includes(dim) ? t(v) : v;
@@ -57,14 +76,16 @@
   const label = d => t(d === 'uk' ? 'uni' : d);
 
   /* ---------- state ---------- */
-  let me = null, conf = null, data = {}, view = 'overview', filters = {}, adv = false, query = '', sort = ['', 1], shown = 100, grid = { p: '', gid: null }, failed = {};
-  const MAIN = ['project', 'year', 'kind', 'flow', 'fac'], ADV = ['region', 'country', 'uk', 'gender', 'coord', 'level', 'semester', 'green', 'status'], DIMS = [...MAIN, ...ADV, 'month', 'nationality'];
-  const EUR = ['total', 'grant', 'travel', 'incl', 'avg', 'reimb'], fmtM = (m, v) => EUR.includes(m) ? eur(v) : nf(v, m === 'days' ? 1 : 0);
-  const DEFAULT_CHARTS = [['project', 'flow', 'count'], ['project', 'kind', 'total'], ['year', 'project', 'count'], ['kind', 'flow', 'count'], ['fac', 'kind', 'count'], ['fac', '', 'total'], ['region', 'project', 'total'], ['country', 'flow', 'count'], ['uk', '', 'total'], ['gender', 'kind', 'count'], ['semester', 'project', 'count'], ['green', 'flow', 'count'], ['month', '', 'count'], ['kind', '', 'avg'], ['coord', 'kind', 'count'], ['status', 'project', 'count'], ['level', 'gender', 'count'], ['project', '', 'reimb']];
-  let charts = store.get('charts', DEFAULT_CHARTS).filter(c => DIMS.includes(c[0]) && Core.MEASURES[c[2]]), asTable = {}, pv = store.get('pivot', ['fac', 'kind', 'count']);
+  let me = null, conf = null, data = {}, view = 'overview', filters = {}, adv = false, query = '', sort = ['', 1], shown = 100, grid = { p: '', gid: null, empty: false }, failed = {};
+  const MAIN = ['project', 'year', 'kind', 'flow', 'fac'], ADV = ['region', 'country', 'uk', 'gender', 'coord', 'level', 'semester', 'green', 'status', 'nationality', 'len', 'calMonth'], DIMS = [...MAIN, ...ADV, 'month', 'stay'];
+  const EUR = ['total', 'grant', 'travel', 'incl', 'avg', 'reimb', 'perDay'], fmtM = (m, v) => EUR.includes(m) ? eur(v) : nf(v, m === 'days' ? 1 : 0);
+  // [show by, split by, measure, chart type]
+  const DEFAULT_CHARTS = [['project', 'flow', 'count'], ['month', 'project', 'total', 'cumul'], ['stay', 'flow', 'count'], ['region', 'kind', 'count', 'heat'], ['calMonth', 'kind', 'count', 'heat'], ['kind', '', 'total', 'donut'], ['project', 'kind', 'total'], ['year', 'kind', 'count'], ['fac', 'kind', 'count'], ['fac', 'gender', 'count', 'share'], ['len', 'kind', 'count'], ['kind', '', 'perDay'], ['country', '', 'perDay'], ['region', 'project', 'total'], ['country', 'flow', 'count'], ['country', '', 'unis'], ['uk', '', 'total'], ['fac', 'region', 'count', 'heat'], ['fac', '', 'avg'], ['green', '', 'count', 'donut'], ['nationality', '', 'count'], ['semester', 'flow', 'count', 'share'], ['level', 'gender', 'count'], ['coord', 'kind', 'count'], ['status', 'project', 'count'], ['project', '', 'reimb']];
+  const TYPES = ['auto', 'bar', 'share', 'column', 'line', 'cumul', 'donut', 'heat'], RATIO = ['avg', 'days', 'perDay', 'unis', 'countries']; // RATIO: parts do not add up to the whole
+  let charts = store.get('charts', DEFAULT_CHARTS).filter(c => DIMS.includes(c[0]) && Core.MEASURES[c[2]]), asTable = {}, editing = null, draft = ['fac', 'gender', 'count', 'auto', ''], pv = store.get('pivot', ['fac', 'kind', 'count']), ins = store.get('ins', { plan: 'no', money: 'region', bal: 'country', scat: 'short' });
   const canEdit = () => me.role !== 'viewer', isAdmin = () => me.role === 'admin';
   const projects = () => conf.projects.map(p => data[p.id]).filter(Boolean), all = () => projects().flatMap(p => p.records);
-  const pass = (r, skip) => Object.keys(filters).every(d => d === skip || !filters[d].length || filters[d].includes(r[d]));
+  const pass = (r, skip) => Object.keys(filters).every(d => d === skip || !filters[d].length || Core.valuesOf(r, d).some(v => filters[d].includes(v)));
   const recs = () => all().filter(r => pass(r)), named = () => recs().filter(r => r.status !== 'reserved');
   const planNow = () => projects().flatMap(p => p.plan).filter(u => ['project', 'region', 'country', 'uk'].every(d => !(filters[d] || []).length || filters[d].includes(u[d])));
 
@@ -92,9 +113,9 @@
   /* ---------- filters ---------- */
   function filterBox(d) {
     const pool = d === 'project' ? conf.projects.map(p => p.label) : [], n = {};
-    for (const r of all()) if (pass(r, d)) n[r[d]] = (n[r[d]] || 0) + 1;
+    for (const r of all()) if (pass(r, d)) for (const v of Core.valuesOf(r, d)) n[v] = (n[v] || 0) + 1;
     if (d === 'region' || d === 'country' || d === 'uk') projects().forEach(p => p.plan.forEach(u => pool.push(u[d])));
-    const opts = [...new Set([...pool, ...Object.keys(n), ...(filters[d] || [])])].sort((a, b) => d === 'region' ? (+a || 99) - (+b || 99) : val(d, a).localeCompare(val(d, b), lang)), on = filters[d] || [];
+    const opts = [...new Set([...pool, ...Object.keys(n), ...(filters[d] || [])])].filter(Boolean).sort((a, b) => SORTED.includes(d) ? String(a).localeCompare(String(b), 'en', { numeric: true }) : val(d, a).localeCompare(val(d, b), lang)), on = filters[d] || [];
     return `<details data-pop="${d}"><summary class="${on.length ? 'on' : ''}">${esc(label(d))}: <b>${on.length ? on.length === 1 ? esc(val(d, on[0]).slice(0, 28)) : on.length : esc(t('all'))}</b></summary><div class="pop">${opts.map(o => `<label><input type="checkbox" data-f="${d}" value="${esc(o)}" ${on.includes(o) ? 'checked' : ''}>${esc(val(d, o))}<small>${n[o] || 0}</small></label>`).join('')}</div></details>`;
   }
 
@@ -114,7 +135,7 @@
     const out = Object.keys(failed).map(id => esc(conf.projects.find(p => p.id === id)?.label + ': ' + failed[id]));
     for (const p of projects()) {
       if ((filters.project || []).length && !filters.project.includes(p.label)) continue;
-      p.warnings.forEach(w => out.push(esc(`${p.label}: ${w.type === 'plan' ? t('planBad') : t(w.type === 'col' ? 'colMissing' : 'tabMissing') + ' – ' + w.name}${w.sheet ? ' (' + w.sheet + ')' : ''}`)));
+      p.warnings.forEach(w => out.push(w.type === 'block' ? esc(`${p.label}: ${t('b_block')} (${w.name.split(',').map(countryName).join(', ')}): ${eur(w.sum)} → ${eur(w.total)}`) : esc(`${p.label}: ${w.type === 'plan' ? t('planBad') : t(w.type === 'col' ? 'colMissing' : 'tabMissing') + ' – ' + w.name}${w.sheet ? ' (' + w.sheet + ')' : ''}`)));
       const s = p.sheetTotals, b = Core.budget(p.plan, p.records), mine = { budget: b.reduce((x, r) => x + r.budget, 0), used: b.reduce((x, r) => x + r.used + r.reserved, 0) };
       if (s) ['budget', 'used'].forEach(k => { if (s[k] !== null && Math.abs(s[k] - mine[k]) > 1) out.push(esc(`${p.label}: ${t('mismatch')} (${t(k === 'budget' ? 'contract' : 'used')}): ${t('sheet')} ${eur(s[k])}, ${t('portal')} ${eur(mine[k])}`)); });
     }
@@ -128,22 +149,42 @@
     return notices() + hero(B, s, left, R.reduce((x, r) => x + r.unis.length, 0)) + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + `<div class="grid">${[
       kpi('count', 0, t('count'), nf(n.length), ['completed', 'ongoing', 'upcoming', 'undated'].map(k => `${cnt(k)} ${t(k).toLowerCase()}`).join(' · ')),
       kpi('IN', 2, t('IN'), nf(inn.length), eur(M.total(inn))), kpi('OUT', 1, t('OUT'), nf(out.length), eur(M.total(out))),
-      kpi('days', 6, t('days'), nf(M.days(n), 1), `${new Set(n.map(r => r.country)).size} ${t('countries')}`), kpi('visa', 3, t('visa'), nf(M.visa(n)), pct(M.visa(n), n.length) + ' %'),
+      kpi('days', 6, t('days'), nf(M.days(n), 1), `${M.countries(n)} ${t('countries').toLowerCase()}`), kpi('visa', 3, t('visa'), nf(M.visa(n)), pct(M.visa(n), n.length) + ' %'),
       kpi('reimb', 4, t('reimb'), eur(M.reimb(n)), `${n.filter(r => r.reimb).length} ${t('mobs')}`),
       kpi('green', 5, t('green'), nf(n.filter(r => r.green && r.green !== 'no').length), ['bus', 'train', 'carpool'].map(k => `${t(k)} ${n.filter(r => r.green === k).length}`).join(' · ')), kpi('cancelled', 7, t('cancelled'), nf(canc), t('onlyProject')),
-    ].join('')}</div><h2>${t('stats')}</h2><div class="cards two">${[0, 1, 2, 4].map(i => chartCard(DEFAULT_CHARTS[i], n, 'o' + i)).join('')}</div>`;
+    ].join('')}</div><h2>${t('stats')}</h2><div class="cards two">${[0, 1, 2, 3].map(i => chartCard(DEFAULT_CHARTS[i], n, 'o' + i)).join('')}</div>`;
   }
 
   let open = new Set();
   function vBudget() {
     const R = Core.budget(planNow(), recs());
-    return notices() + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + (R.length ? R.map(r => { const u = r.used + r.reserved, p = pct(u, r.budget); return `<details class="region" data-region="${esc(r.region)}" ${open.has(r.region) ? 'open' : ''}><summary><b>${esc(val('region', r.region))}</b><span class="sp"></span><span>${r.unis.length} ${t('partners')}</span><span><b>${r.count}</b> / ${r.contracted} ${t('mobs')}</span><span class="${p > 100 ? 'bad' : 'ok'}">${p} % ${t('used').toLowerCase()}</span><span>${eur(r.used)}${r.reserved ? ` + ${eur(r.reserved)} ${t('reserved').toLowerCase()}` : ''}</span><b>${eur(r.budget)}</b></summary>${open.has(r.region) ? `<div class="cards">${r.unis.map(uniCard).join('')}</div>` : ''}</details>`; }).join('') : `<p>${t('noData')}</p>`);
+    return notices() + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + (R.length ? R.map(r => { const u = r.used + r.reserved, p = pct(u, r.budget); return `<details class="region" data-region="${esc(r.region)}" ${open.has(r.region) ? 'open' : ''}><summary><b>${esc(val('region', r.region))}</b><span class="sp"></span><span>${r.unis.length} ${t('partners')}</span><span><b>${r.count}</b> / ${r.contracted} ${t('mobs')}</span><span class="${p > 100 ? 'bad' : 'ok'}">${p} % ${t('used').toLowerCase()}</span><span>${eur(r.used)}${r.reserved ? ` + ${eur(r.reserved)} ${t('reserved').toLowerCase()}` : ''}</span><b>${eur(r.budget)}</b></summary>${open.has(r.region) ? `<div class="cards">${r.unis.map(uniCard).join('')}</div>` : ''}</details>`; }).join('') : `<p>${t('noData')}</p>`) + vRates();
+  }
+  /** Years with the same values share one column. */
+  function yearCols(ps, get) {
+    const out = []; for (const p of ps) { const v = get(p), k = JSON.stringify(v), last = out[out.length - 1]; if (last && last.k === k) last.names.push(p.label); else out.push({ k, v, names: [p.label] }); }
+    return out.map(c => ({ v: c.v, name: c.names.length > 2 ? c.names[0] + ' – ' + c.names[c.names.length - 1] : c.names.join(', ') }));
+  }
+  function vRates() {
+    const ps = projects().filter(p => !(filters.project || []).length || filters.project.includes(p.label)).sort((a, b) => byKey(a.label, b.label)), rs = recs().filter(r => r.status !== 'reserved');
+    const R = yearCols(ps, p => p.rates), T = yearCols(ps, p => Core.travelOf(p.label)), cell = (v, old) => `<td class="r ${old !== undefined && old !== v ? 'chg' : ''}">${v === undefined ? '–' : eur(v)}</td>`;
+    const row = (l, unit, k) => `<tr><td>${esc(l)} <span class="mu sm">${t(unit)}</span></td>${R.map((c, i) => cell(c.v[k], i ? R[i - 1].v[k] : undefined)).join('')}</tr>`;
+    const flowRows = f => `<tr><th colspan="${R.length + 1}">${t(f)}</th></tr>` + ['staff14', 'staff15', 'long', 'short14', 'short15'].map(k => row(t('x_' + k), k === 'long' ? 'perMonthW' : 'perDayW', f + '_' + k)).join('');
+    const rates = `<div class="card"><h3>${t('ratesT')}</h3><p class="mu sm">${t('ratesHint')}</p><div class="scroll"><table><thead><tr><th></th>${R.map(c => `<th class="r">${esc(c.name)}</th>`).join('')}</tr></thead>${flowRows('OUT')}${flowRows('IN')}<tr><th colspan="${R.length + 1}">${t('k_incl')}</th></tr>${row(t('x_incl_month'), 'perMonthW', 'incl_month')}${row(t('x_incl_14'), 'onceW', 'incl_14')}${row(t('x_incl_30'), 'onceW', 'incl_30')}</table></div></div>`;
+    const travel = `<div class="card"><h3>${t('travelT')}</h3><p class="mu sm">${t('travelHint')}</p><div class="scroll"><table><thead><tr><th>${t('distance')}</th>${T.map(c => `<th class="r" colspan="3">${esc(c.name)}</th>`).join('')}</tr><tr><th>km</th>${T.map(() => `<th class="r">${t('regularW')}</th><th class="r">${t('greenW')}</th><th class="r">${t('diffW')}</th>`).join('')}</tr></thead>${Core.travelOf('').map((b, i, all) => `<tr><td>${all[i + 1] ? nf(b[0]) + ' – ' + nf(all[i + 1][0] - 1) : nf(b[0]) + ' +'}</td>${T.map(c => { const [, a, g] = c.v[i]; return `<td class="r">${eur(a)}</td><td class="r">${eur(g)}</td><td class="r mu">${g > a ? '+' + eur(g - a) : '–'}</td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
+    const use = ps.map(p => { const x = rs.filter(r => r.project === p.label), g = x.filter(Core.isGreen), n = x.filter(r => r.green === 'no'), u = x.length - g.length - n.length, S = a => a.reduce((s, r) => s + r.travel, 0), W = a => { const w = a.filter(r => r.travel); return w.length ? eur(S(w) / w.length) : '–'; };
+      const extra = g.reduce((s, r) => { const b = Core.travelOf(p.label).find(q => q[2] === r.travel); return s + (b ? b[2] - b[1] : 0); }, 0);
+      return `<tr><td><b>${esc(p.label)}</b></td><td class="r">${n.length}</td><td class="r">${eur(S(n))}</td><td class="r">${W(n)}</td><td class="r">${g.length} <span class="mu">(${pct(g.length, g.length + n.length)} %)</span></td><td class="r">${eur(S(g))}</td><td class="r">${W(g)}</td><td class="r">${eur(extra)}</td><td class="r mu">${u}</td></tr>`; }).join('');
+    const usage = `<div class="card wide"><h3>${t('useT')}</h3><div class="scroll"><table><thead><tr><th></th><th class="r" colspan="3">${t('regularW')}</th><th class="r" colspan="4">${t('greenW')}</th><th></th></tr><tr><th>${t('project')}</th>${[0, 1].map(() => `<th class="r">${t('peopleW')}</th><th class="r">${t('paidW')}</th><th class="r">${t('avgW')}</th>`).join('')}<th class="r">${t('extraW')}</th><th class="r">${t('unknownW')}</th></tr></thead>${use}</table></div></div>`;
+    const bad = rs.flatMap(r => Core.check(r, ps.find(p => p.label === r.project)?.rates || {}).map(c => [r, c])).sort((a, b) => Math.abs(b[1].is - b[1].exp) - Math.abs(a[1].is - a[1].exp));
+    const checks = `<h2>${t('checkT')} (${bad.length})</h2><p class="mu">${t('checkHint')}</p>${bad.length ? `<div class="scroll card"><table><thead><tr><th>${t('project')}</th><th>${t('num')}</th><th>${t('name')}</th><th>${t('kind')}</th><th>${t('problem')}</th><th class="r">${t('inSheet')}</th><th class="r">${t('byRates')}</th><th class="r">${t('diffW')}</th></tr></thead>${bad.map(([r, c]) => `<tr class="go" tabindex="0" data-act="rec" data-id="${esc(rid(r))}"><td>${esc(r.project)}</td><td>${esc(r.num)}</td><td>${esc(r.last + ' ' + r.first)}</td><td>${esc(val('kind', r.kind))} · ${t(r.flow)}</td><td>${t('k_' + (c.type === 'grant' && !c.is ? 'empty' : c.type))}</td><td class="r">${eur(c.is)}</td><td class="r">${c.exp === null ? '–' : eur(c.exp)}</td><td class="r bad">${c.exp === null ? '' : (c.is > c.exp ? '+' : '') + eur(c.is - c.exp)}</td></tr>`).join('')}</table></div>` : `<p class="ok">✓ ${t('allFit')}</p>`}`;
+    return `<h2>${t('ratesH')}</h2><div class="cards two">${rates}${travel}${usage}</div>${checks}`;
   }
   function groupUse(u) { const rs = recs().filter(r => r.project === u.project && u.group.unis.some(x => x.uk === r.uk)), s = Core.sums(rs); return s.used + s.reserved; }
   const kinds = ['teaching', 'training', 'long', 'short'];
   function uniCard(u) {
     const mates = u.group ? u.group.unis.filter(x => x.uk !== u.uk) : [], fromPlan = u.group && u.group.budget === null, B = !u.group ? 0 : fromPlan ? u.group.unis.reduce((s, x) => s + x.planned, 0) : u.group.budget, mine = u.used + u.reserved, use = mates.length ? groupUse(u) : mine;
-    return `<div class="card"><h3>${esc(u.name || t('none'))}</h3><span class="chip">${esc(countryName(u.country))}</span><span class="chip">${esc(u.project)}</span>${u.agreed ? `<span class="chip ok">✓ ${t('agreed')}</span>` : ''}${u.plan ? '' : `<span class="chip warn">${t('notPlan')}</span>`}
+    return `<div class="card"><h3>${esc(u.name)}</h3><span class="chip">${esc(countryName(u.country))}</span><span class="chip">${esc(u.project)}</span>${u.agreed ? `<span class="chip ok">✓ ${t('agreed')}</span>` : ''}${u.plan ? '' : `<span class="chip warn">${t('notPlan')}</span>`}
       <div class="three"><div class="mu">${t(fromPlan ? 'plannedB' : 'contract')}<b>${eur(B)}</b></div><div class="mu">${t('used')}<b>${eur(mine)}</b></div><div class="mu">${t('remaining')}<b class="${B - use < 0 ? 'bad' : 'ok'}">${eur(B - use)}</b>${B - use < 0 ? t('over') : ''}</div></div>${meter(use, B)}
       ${mates.length ? `<p class="mu">${t('shared')}: ${esc(mates.map(m => m.name).join('; '))}</p>` : ''}${kinds.map(k => `<span class="chip"><b>${u.recs.filter(r => r.kind === k && r.status !== 'reserved').length}</b> ${t(k)}</span>`).join('')}
       <p><button data-act="uni" data-p="${esc(u.project)}" data-uk="${esc(u.uk)}">${t('details')}</button></p></div>`;
@@ -159,44 +200,111 @@
   const palette = {};
   /** The colour belongs to the value, not to its rank, so filters never repaint a series. */
   function colour(dim, v) {
-    if (!palette[dim]) { const n = {}; all().forEach(r => n[r[dim]] = (n[r[dim]] || 0) + 1); palette[dim] = Object.keys(n).filter(Boolean).sort((a, b) => dim === 'project' || dim === 'year' ? a.localeCompare(b) : n[b] - n[a] || a.localeCompare(b)).slice(0, 8); }
+    if (!palette[dim]) { const n = {}; all().forEach(r => Core.valuesOf(r, dim).forEach(v => n[v] = (n[v] || 0) + 1)); palette[dim] = Object.keys(n).filter(Boolean).sort((a, b) => dim === 'project' || dim === 'year' ? a.localeCompare(b) : n[b] - n[a] || a.localeCompare(b)).slice(0, 8); }
     const i = palette[dim].indexOf(v); return i < 0 ? 8 : i;
   }
-  const SORTED = ['project', 'year', 'month', 'level', 'region'];
+  const SORTED = ['project', 'year', 'month', 'stay', 'calMonth', 'len', 'level', 'region'], byKey = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
   function pivotFor([dim, split, m], rs) {
     const p = Core.pivot(rs, dim, split, m);
-    p.rows.sort((a, b) => SORTED.includes(dim) ? (a.key === '') - (b.key === '') || String(a.key).localeCompare(String(b.key), 'en', { numeric: true }) : b.total - a.total);
-    p.keys.sort((a, b) => colour(split, a) - colour(split, b) || String(a).localeCompare(String(b)));
+    p.rows.sort((a, b) => SORTED.includes(dim) ? byKey(a.key, b.key) : b.total - a.total);
+    p.keys.sort((a, b) => SORTED.includes(split) ? byKey(a, b) : colour(split, a) - colour(split, b) || String(a).localeCompare(String(b)));
     return p;
   }
-  const chartTitle = ([d, s, m]) => `${t(m)} · ${label(d)}${s ? ' × ' + label(s) : ''}`;
+  const chartTitle = ([d, s, m, y]) => { const l = lang === 'sk' ? 1 : 0; return `${WHAT[m][l]} ${['by', 'podľa'][l]} ${BY[d][l]}${s ? [' and ', ' a '][l] + BY[s][l] : ''}${y === 'cumul' ? ` – ${t('cumulT')}` : ''}`; };
   function pivotTable([d, s, m], p) {
     return `<div class="scroll"><table><thead><tr><th>${esc(label(d))}</th>${s ? p.keys.map(k => `<th class="r">${esc(val(s, k))}</th>`).join('') : ''}<th class="r">${t('sum')}</th></tr></thead>${p.rows.map(r => `<tr><td>${esc(val(d, r.key))}</td>${s ? p.keys.map(k => `<td class="r">${k in r.cells ? fmtM(m, r.cells[k]) : '–'}</td>`).join('') : ''}<td class="r"><b>${fmtM(m, r.total)}</b></td></tr>`).join('')}<tr><td><b>${t('sum')}</b></td>${s ? p.keys.map(k => `<td></td>`).join('') : ''}<td class="r"><b>${fmtM(m, p.total)}</b></td></tr></table></div>`;
   }
-  function chartCard(c, rs, id, removable) {
-    let [d, s, m] = c; if (m === 'avg' || m === 'days') s = ''; // averages do not stack
-    const spec = [d, s, m], p = pivotFor(spec, rs), tab = asTable[id];
-    const body = !p.rows.length ? `<p class="mu">${t('noData')}</p>` : tab ? pivotTable(spec, p) : (d === 'year' || d === 'month' ? columns : bars)(spec, p);
-    return `<div class="card"><div class="ch"><h3>${esc(chartTitle(spec))}</h3><button data-act="tab" data-id="${id}">${t(tab ? 'chart' : 'table')}</button>${removable ? `<button data-act="rmchart" data-id="${id}" aria-label="${t('remove')}" title="${t('remove')}">✕</button>` : ''}</div>${body}</div>`;
+  const options = (o, v) => o.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const select = (name, opts, v, empty) => `<select data-s="${name}">${empty ? '<option value="">–</option>' : ''}${options(opts.map(o => [o, label(o)]), v)}</select>`;
+  const picks = (p, v) => `<label class="fl">${t('measure')}${select(p + 2, Object.keys(Core.MEASURES), v[2])}</label><label class="fl">${t('rowsBy')}${select(p + 0, DIMS, v[0])}</label><label class="fl">${t('splitBy')}${select(p + 1, DIMS, v[1], true)}</label>`;
+  const typePick = (p, v) => `<label class="fl">${t('type')}<select data-s="${p}3">${options(TYPES.map(y => [y, t('y_' + y)]), v[3] || 'auto')}</select></label><label class="fl">${t('chartName')}<input data-s="${p}4" maxlength="90" value="${esc(v[4])}" placeholder="${esc(chartTitle(v))}"></label>`;
+  function chartCard(c, rs, id, own) {
+    let [d, s, m, y = 'auto'] = c; const ratio = RATIO.includes(m); if (s === d) s = '';
+    if (y === 'auto') y = ['year', 'month', 'stay', 'calMonth'].includes(d) ? 'column' : 'bar';
+    if (y === 'cumul' && ratio) y = 'line';
+    if ((y === 'donut' && (ratio || d === 'stay')) || (['share', 'heat'].includes(y) && !s) || (y === 'share' && ratio)) y = 'bar';
+    if (y === 'donut' || (ratio && !['line', 'heat'].includes(y))) s = '';
+    const spec = [d, s, m, y], p = pivotFor(spec, rs), tab = asTable[id], ed = own && editing === id;
+    const body = !p.rows.length ? `<p class="mu">${t('noData')}</p>` : tab ? pivotTable(spec, p) : { bar: bars, share: bars, column: columns, line: lines, cumul: lines, donut, heat }[y](spec, p);
+    const btn = (a, l, txt) => `<button data-act="${a}" data-id="${id}" aria-label="${l}" title="${l}">${txt}</button>`;
+    return `<div class="card"><div class="ch"><h3>${esc(c[4] || chartTitle(spec))}</h3>${own ? btn('editchart', t('edit'), ed ? t('done') : '✎ ' + t('edit')) : ''}<button data-act="tab" data-id="${id}">${t(tab ? 'chart' : 'table')}</button>${own ? btn('rmchart', t('remove'), '✕') : ''}</div>${ed ? `<div class="bar edit">${picks('e', c)}${typePick('e', c)}${btn('chleft', t('left'), '←')}${btn('chright', t('right'), '→')}</div>` : ''}${body}${p.used < rs.length && p.used ? `<p class="mu sm">${t('basis')} ${p.used} ${t('of')} ${rs.length} ${t('mobs')}</p>` : ''}</div>`;
   }
+  const pick = (d, v) => `data-act="pick" data-d="${d}" data-v="${esc(v)}"`;
   function parts([d, s, m], p, r) { // values beyond the eight colours share one grey segment
-    const seg = {}; for (const k of s ? p.keys : ['']) if (r.cells[k]) { const i = s ? colour(s, k) : 0, x = seg[i] = seg[i] || { i, v: 0, n: [] }; x.v += r.cells[k]; x.n.push(`${s ? val(s, k) + ': ' : ''}${fmtM(m, r.cells[k])}`); }
+    const seg = {}; for (const k of s ? p.keys : ['']) if (r.cells[k]) { const i = s ? colour(s, k) : 0, x = seg[i] = seg[i] || { i, v: 0, n: [] }; x.v += r.cells[k]; x.n.push(`${s ? val(s, k) + ': ' : ''}${fmtM(m, r.cells[k])}${s && !RATIO.includes(m) ? ` (${pct(r.cells[k], r.total)} %)` : ''}`); }
     return Object.values(seg).map(x => ({ i: x.i, v: x.v, tip: `${val(d, r.key)} – ${x.n.join(', ')}` }));
   }
+  const segs = (c, p, r) => parts(c, p, r).map(x => `<i tabindex="0" role="button" ${pick(c[0], r.key)} style="flex:${x.v} 0 0;background:var(--c${x.i})" data-tip="${esc(x.tip)}" aria-label="${esc(x.tip)}"></i>`).join('');
   const legend = ([d, s], p) => s && p.keys.length > 1 ? `<div class="leg">${p.keys.filter(k => colour(s, k) < 8).map(k => `<span><i style="background:var(--c${colour(s, k)})"></i>${esc(val(s, k))}</span>`).join('')}${p.keys.some(k => colour(s, k) === 8) ? `<span><i style="background:var(--c8)"></i>${t('other')}</span>` : ''}</div>` : '';
+  const moreRows = n => n > 0 ? `<p class="mu">+ ${n} → ${t('table')}</p>` : '';
   function bars(c, p) {
-    const max = Math.max(...p.rows.map(r => r.total), 1), top = p.rows.slice(0, 12), rest = p.rows.length - top.length;
-    return `<div class="hb">${top.map(r => `<div class="l">${esc(val(c[0], r.key).slice(0, 60))}</div><div class="t"><div class="stack" style="width:${r.total / max * 68}%">${parts(c, p, r).map(x => `<i tabindex="0" style="flex:${x.v} 0 0;background:var(--c${x.i})" data-tip="${esc(x.tip)}" aria-label="${esc(x.tip)}"></i>`).join('')}</div><span>${fmtM(c[2], r.total)}</span></div>`).join('')}</div>${rest > 0 ? `<p class="mu">+ ${rest} → ${t('table')}</p>` : ''}${legend(c, p)}`;
+    const max = Math.max(...p.rows.map(r => r.total)) || 1, top = p.rows.slice(0, 12);
+    return `<div class="hb">${top.map(r => `<button class="l" ${pick(c[0], r.key)}>${esc(val(c[0], r.key).slice(0, 60))}</button><div class="t"><div class="stack" style="width:${c[3] === 'share' ? 68 : r.total / max * 68}%">${segs(c, p, r)}</div><span>${fmtM(c[2], r.total)}</span></div>`).join('')}</div>${moreRows(p.rows.length - top.length)}${legend(c, p)}`;
   }
+  /** Months without any mobility stay on the time axis, otherwise its scale would lie. */
+  function timeline([d], p) {
+    if (d !== 'month' && d !== 'stay') return p.rows;
+    const all = Core.months(p.rows[0].key, p.rows[p.rows.length - 1].key); if (all.length < p.rows.length) return p.rows;
+    return all.map(key => p.rows.find(r => r.key === key) || { key, cells: {}, total: 0 });
+  }
+  const axis = (c, rows) => { const step = Math.ceil(rows.length / 7); return `<div class="vl">${rows.map((r, i) => rows.length <= 14 ? `<span>${esc(val(c[0], r.key))}</span>` : i % step ? '' : `<span style="flex:${Math.min(step, rows.length - i)};text-align:left">${esc(val(c[0], r.key))}</span>`).join('')}</div>`; };
   function columns(c, p) {
-    const max = Math.max(...p.rows.map(r => r.total), 1), many = p.rows.length > 14;
-    return `<div class="vb">${p.rows.map(r => `<div>${many ? '' : `<small>${fmtM(c[2], r.total)}</small>`}<div class="vs" style="height:${r.total / max * 84}%">${parts(c, p, r).map(x => `<i tabindex="0" style="flex:${x.v} 0 0;background:var(--c${x.i})" data-tip="${esc(x.tip)}" aria-label="${esc(x.tip)}"></i>`).join('')}</div></div>`).join('')}</div><div class="vl">${p.rows.map((r, i) => `<span>${many && i % Math.ceil(p.rows.length / 8) ? '' : esc(val(c[0], r.key))}</span>`).join('')}</div>${legend(c, p)}`;
+    const rows = timeline(c, p), max = Math.max(...rows.map(r => r.total)) || 1, many = rows.length > 14;
+    return `<div class="vb" ${many ? 'style="gap:2px"' : ''}>${rows.map(r => `<div>${many ? '' : `<small>${fmtM(c[2], r.total)}</small>`}<div class="vs" style="height:${r.total / max * 84}%">${segs(c, p, r)}</div></div>`).join('')}</div>${axis(c, rows)}${legend(c, p)}`;
   }
-  const select = (name, opts, v, empty) => `<select data-s="${name}" aria-label="${name}">${empty ? '<option value="">–</option>' : ''}${opts.map(o => `<option value="${o}" ${o === v ? 'selected' : ''}>${esc(label(o))}</option>`).join('')}</select>`;
+  function lines(c, p) {
+    const [d, s, m, y] = c, rows = timeline(c, p), keys = s ? p.keys.filter(k => colour(s, k) < 8) : [''], n = rows.length;
+    const series = keys.map(k => { let sum = 0, on = false; return { k, i: s ? colour(s, k) : 0, pts: rows.map((r, x) => { const v = r.cells[k]; on = on || v !== undefined; if (y === 'cumul') { sum += v || 0; return on ? { x, v: sum } : null; } return v === undefined ? RATIO.includes(m) || !on ? null : { x, v: 0 } : { x, v }; }).filter(Boolean) }; });
+    const max = Math.max(...series.flatMap(q => q.pts.map(a => a.v))) || 1, X = a => (a.x + .5) / n * 100, Y = a => 100 - a.v / max * 94;
+    return `<div class="ln"><small style="top:6%">${fmtM(m, max)}</small><small style="top:53%">${fmtM(m, max / 2)}</small><small style="top:100%">0</small><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 6H100M0 53H100M0 100H100"/>${series.map(q => `<path style="stroke:var(--c${q.i})" d="M${q.pts.map(a => X(a).toFixed(2) + ' ' + Y(a).toFixed(2)).join('L')}"/>`).join('')}</svg>${series.map(q => q.pts.map(a => { const l = `${s ? val(s, q.k) + ' · ' : ''}${val(d, rows[a.x].key)}: ${fmtM(m, a.v)}`; return `<i tabindex="0" role="button" ${pick(d, rows[a.x].key)} class="${n > 14 ? 'q' : ''}" style="left:${X(a)}%;top:${Y(a)}%;--k:var(--c${q.i})" data-tip="${esc(l)}" aria-label="${esc(l)}"></i>`; }).join('')).join('')}</div></div><div style="margin-left:62px">${axis(c, rows)}</div>${legend(c, { keys })}`;
+  }
+  const arc = (from, share, tail) => { const len = 2 * Math.PI * 40; return `<circle cx="50" cy="50" r="40" stroke-dasharray="${Math.max(share * len - 1.2, .5)} ${len}" stroke-dashoffset="${-from * len}" ${tail}/>`; };
+  function donut([d, , m], p) {
+    const sum = p.rows.reduce((x, r) => x + r.total, 0) || 1, seg = p.rows.filter(r => colour(d, r.key) < 8).map(r => ({ i: colour(d, r.key), l: val(d, r.key), k: r.key, v: r.total })), rest = p.rows.filter(r => colour(d, r.key) === 8);
+    if (rest.length) seg.push({ i: 8, l: t('other'), k: rest.map(r => r.key).join('|'), v: rest.reduce((x, r) => x + r.total, 0) });
+    let at = 0; const ring = seg.map(x => { const l = `${x.l}: ${fmtM(m, x.v)} (${pct(x.v, sum)} %)`, a = arc(at, x.v / sum, `style="stroke:var(--c${x.i})" ${pick(d, x.k)} data-tip="${esc(l)}"`); at += x.v / sum; return a; }).join('');
+    return `<div class="dn"><div><svg viewBox="0 0 100 100" role="img" aria-label="${esc(chartTitle([d, '', m]))}">${ring}</svg><b>${fmtM(m, p.total)}</b></div><div>${seg.map(x => `<button class="l" ${pick(d, x.k)}><i style="background:var(--c${x.i})"></i>${esc(x.l)} <b>${pct(x.v, sum)} %</b> <span class="mu">${fmtM(m, x.v)}</span></button>`).join('')}</div></div>`;
+  }
+  function heat([d, s, m], p) {
+    const rows = p.rows.slice(0, 14), keys = p.keys.slice(0, 14), max = Math.max(...rows.flatMap(r => keys.map(k => r.cells[k] || 0))) || 1;
+    return `<div class="scroll"><table class="ht"><thead><tr><th></th>${keys.map(k => `<th>${esc(val(s, k))}</th>`).join('')}</tr></thead>${rows.map(r => `<tr><td><button class="l" ${pick(d, r.key)}>${esc(val(d, r.key).slice(0, 50))}</button></td>${keys.map(k => { const v = r.cells[k]; return v ? `<td class="h" style="background:color-mix(in srgb,var(--c0) ${8 + Math.round(v / max * 62)}%,var(--sf))" data-tip="${esc(`${val(d, r.key)} · ${val(s, k)}: ${fmtM(m, v)}`)}">${fmtM(m, v)}</td>` : '<td class="h"></td>'; }).join('')}</tr>`).join('')}</table></div>${moreRows(Math.max(p.rows.length - rows.length, p.keys.length - keys.length))}`;
+  }
+
+  /* ---------- insights ---------- */
+  function facts(n) {
+    const best = (d, m = 'count') => Core.pivot(n, d, '', m).rows.sort((a, b) => b.total - a.total)[0], M = Core.MEASURES, now = today(), soon = new Date(Date.parse(now) + 60 * 864e5).toISOString().slice(0, 10);
+    const busy = best('stay'), c = best('country'), u = best('uk'), long = n.reduce((a, r) => r.days > (a ? a.days : 0) ? r : a, null), g = n.filter(r => r.gender), w = g.filter(r => r.gender === 'F').length, s = n.filter(r => r.start > now && r.start <= soon);
+    return [busy && kpi('days', 6, t('f_busy'), esc(val('stay', busy.key)), `${busy.total} ${t('atOnce')}`), c && kpi('OUT', 0, t('f_country'), esc(val('country', c.key)), `${c.total} ${t('mobs')}`), u && kpi('IN', 2, t('f_uni'), `<span class="fit">${esc(val('uk', u.key))}</span>`, `${u.total} ${t('mobs')}`),
+      n.length && kpi('reimb', 4, t('perDay'), eur(M.perDay(n)), `${t('avg')}: ${eur(M.avg(n))}`), long && kpi('days', 3, t('f_long'), `${long.days} ${t('daysW')}`, esc([val('kind', long.kind), val('country', long.country)].filter(Boolean).join(' · '))), g.length && kpi('count', 1, t('f_women'), pct(w, g.length) + ' %', `${w} ${t('of')} ${g.length}`), kpi('days', 5, t('f_soon'), s.length, s.length ? esc(fmtDate(s.map(r => r.start).sort()[0]) + ' →') : '')].filter(Boolean).join('');
+  }
+  const insight = (k, opts, body, note) => `<div class="card"><div class="ch"><h3>${t('i_' + k)}</h3><select data-s="i_${k}" aria-label="${t('i_' + k)}">${options(opts, ins[k])}</select></div>${body}${note ? `<p class="mu sm">${t(note)}</p>` : ''}</div>`;
+  /** Grey track = plan or contract, blue = what really happened. */
+  function bullets(rows) {
+    const max = Math.max(...rows.map(r => Math.max(r.plan, r.real))) || 1;
+    return rows.length ? `<div class="hb">${rows.map(r => `<${r.pick ? `button ${r.pick}` : 'div'} class="l">${esc(r.l.slice(0, 70))}</${r.pick ? 'button' : 'div'}><div class="t"><div class="bu" tabindex="0" data-tip="${esc(r.tip)}" aria-label="${esc(r.tip)}"><i style="width:${r.plan / max * 100}%"></i><i class="${r.real > r.plan ? 'over' : ''}" style="width:${r.real / max * 100}%"></i></div><span>${r.txt}</span></div>`).join('')}</div>` : `<p class="mu">${t('noData')}</p>`;
+  }
+  function vInsights(n) {
+    const plan = planNow(), ok = (d, v) => !(filters[d] || []).length || filters[d].includes(v), money = ins.plan === 'eur', f = money ? eur : nf;
+    const pr = ['IN', 'OUT'].flatMap(w => kinds.filter(k => ok('flow', w) && ok('kind', k)).map(k => { const a = n.filter(r => r.flow === w && r.kind === k), real = money ? Core.MEASURES.total(a) : a.length, pl = plan.reduce((x, u) => x + ((u.plan[w][k] || {})[money ? 'sum' : 'no'] || 0), 0), l = `${t(w)} · ${t(k)}`; return { l, real, plan: pl, txt: `<b>${pct(real, pl)} %</b>`, tip: `${l}: ${t('actual')} ${f(real)}, ${t('planned')} ${f(pl)}` }; })).filter(r => r.plan || r.real);
+    let ms = Core.money(plan, recs()).map(g => ({ l: g.unis.map(u => u.name).join(' + ') + ' · ' + g.project, plan: g.budget, real: g.used, pick: pick('uk', g.unis.map(u => u.uk).join('|')), region: g.region, project: g.project }));
+    if (ins.money !== 'uk') { const by = {}; for (const g of ms) { const k = g[ins.money], x = by[k] = by[k] || { l: val(ins.money, k), plan: 0, real: 0, pick: pick(ins.money, k) }; x.plan += g.plan; x.real += g.real; } ms = Object.values(by); }
+    ms = ms.sort((a, b) => (b.plan - b.real) - (a.plan - a.real)).slice(0, 12).map(g => Object.assign(g, { txt: g.plan < g.real ? `<b class="bad">${eur(g.plan - g.real)}</b>` : `<b>${eur(g.plan - g.real)}</b> ${t('leftW')}`, tip: `${g.l}: ${t('contract')} ${eur(g.plan)}, ${t('used')} ${eur(g.real)} (${pct(g.real, g.plan)} %)` }));
+    const b = pivotFor([ins.bal, 'flow', 'count'], n), rows = b.rows.slice(0, 12), mx = Math.max(...rows.flatMap(r => [r.cells.IN || 0, r.cells.OUT || 0])) || 1, side = (r, w, i) => { const v = r.cells[w] || 0, l = `${val(ins.bal, r.key)} · ${t(w)}: ${v}`; return `<div class="${w}">${v ? `<i tabindex="0" role="button" ${pick(ins.bal, r.key)} style="width:${v / mx * 80}%;background:var(--c${i})" data-tip="${esc(l)}" aria-label="${esc(l)}"></i>` : ''}<span>${v}</span></div>`; }, cO = colour('flow', 'OUT'), cI = colour('flow', 'IN');
+    const bal = rows.length ? `<div class="ba"><b class="r">${t('OUT')}</b><b></b><b>${t('IN')}</b>${rows.map(r => side(r, 'OUT', cO) + `<button class="l" ${pick(ins.bal, r.key)}>${esc(val(ins.bal, r.key).slice(0, 50))}</button>` + side(r, 'IN', cI)).join('')}</div>${moreRows(b.rows.length - rows.length).replace(` → ${t('table')}`, '')}` : `<p class="mu">${t('noData')}</p>`;
+    return `<div class="cards two">${insight('money', [['region', t('region')], ['uk', t('uni')], ['project', t('project')]], bullets(ms), 'greyBlue')}${insight('plan', [['no', t('byNo')], ['eur', t('byEur')]], bullets(pr), otherFilters() ? 'planNote' : 'greyPlan')}${insight('bal', ['country', 'fac', 'region', 'uk', 'project', 'year', 'kind'].map(d => [d, label(d)]), bal)}${insight('scat', [['short', t('shortStay')], ['long', t('longStay')]], scatter(n), 'scatHint')}</div>`;
+  }
+  const inScat = r => r.days && r.total && (ins.scat === 'long') === (r.days > 31);
+  function scatter(n) {
+    const dots = {}; for (const r of n) if (inScat(r)) { const k = [r.days, Math.round(r.total), r.flow].join('|'); dots[k] = (dots[k] || 0) + 1; }
+    const D = Object.entries(dots).map(([k, c]) => { const [d, e, w] = k.split('|'); return { k, c, d: +d, e: +e, w }; }).sort((a, b) => b.c - a.c); if (!D.length) return `<p class="mu">${t('noData')}</p>`;
+    const mx = Math.max(...D.map(x => x.d)), my = Math.max(...D.map(x => x.e)), x0 = ins.scat === 'long' ? 31 : 0;
+    return `<div class="ln sc"><small style="top:6%">${eur(my)}</small><small style="top:53%">${eur(my / 2)}</small><small style="top:100%">0</small><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 6H100M0 53H100M0 100H100"/></svg>${D.map(x => { const l = `${t(x.w)} · ${x.d} ${t('daysW')} · ${eur(x.e)} · ${x.c} ${t('mobs')}`, z = Math.min(34, 7 + Math.sqrt(x.c) * 3.5); return `<i tabindex="0" role="button" data-act="dot" data-id="${x.k}" style="left:${2 + (x.d - x0) / (mx - x0 || 1) * 95}%;top:${100 - x.e / my * 94}%;width:${z}px;height:${z}px;--k:var(--c${colour('flow', x.w)})" data-tip="${esc(l)}" aria-label="${esc(l)}"></i>`; }).join('')}</div></div><div class="vl" style="margin-left:62px"><span style="text-align:left">${x0} ${t('daysW')}</span><span style="text-align:right">${mx} ${t('daysW')}</span></div><div class="leg">${['IN', 'OUT'].map(w => `<span><i style="background:var(--c${colour('flow', w)})"></i>${t(w)}</span>`).join('')}</div>`;
+  }
   function vStats() {
-    const n = named(), M = Object.keys(Core.MEASURES), picks = (p, v) => `${t('rowsBy')} ${select(p + 0, DIMS, v[0])} ${t('splitBy')} ${select(p + 1, DIMS, v[1], true)} ${t('measure')} ${select(p + 2, M, v[2])}`;
-    return `<p class="mu">${t('reservedOut')}</p><h2>${t('pivot')}</h2><div class="card"><div class="bar">${picks('p', pv)}</div><br>${pivotTable(pv, pivotFor(pv, n))}</div>
-      <h2>${t('stats')}</h2><div class="bar" id="newchart">${picks('c', ['fac', 'gender', 'count'])}<button class="pri" data-act="addchart">${t('addChart')}</button><button data-act="resetcharts">${t('resetCharts')}</button></div><br><div class="cards">${charts.map((c, i) => chartCard(c, n, i, true)).join('')}</div>`;
+    const n = named();
+    return `<h2>${t('facts')}</h2><div class="grid">${facts(n)}</div><h2>${t('insights')}</h2>${vInsights(n)}
+      <h2>${t('charts')}</h2><div class="card"><h3>${t('build')}</h3><p class="mu">${t('buildHint')}</p><div class="build"><div class="edit">${picks('c', draft)}${typePick('c', draft)}<button class="pri" data-act="addchart">+ ${t('addChart')}</button></div>${chartCard(draft, n, 'new')}</div></div><p><button data-act="resetcharts">${t('resetCharts')}</button></p><div class="cards" id="charts">${charts.map((c, i) => chartCard(c, n, i, true)).join('')}</div>
+      <h2>${t('pivot')}</h2><div class="card"><div class="bar">${picks('p', pv)}</div><br>${pivotTable(pv, pivotFor(pv, n))}</div><p class="mu">${t('reservedOut')}</p>`;
   }
 
   /* ---------- records ---------- */
@@ -262,9 +370,10 @@
   function curSheet() { const p = data[grid.p] || projects()[0]; if (!p) return {}; grid.p = p.id; const sh = p.raw.sheets.find(s => s.gid === grid.gid) || p.raw.sheets[0]; grid.gid = sh.gid; return { p, sh }; }
   function vSheets() {
     const { p, sh } = curSheet(); if (!p) return '';
-    const w = Math.max(...sh.rows.map(r => { let n = r.length; while (n && !r[n - 1]) n--; return n; }), 1);
-    return `<div class="bar"><select id="gp" aria-label="${t('project')}">${projects().map(x => `<option value="${esc(x.id)}" ${x === p ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>${p.raw.sheets.map(s => `<button data-act="gid" data-id="${s.gid}" ${s === sh ? 'class="pri"' : ''}>${esc(s.name)}</button>`).join('')}<span class="sp"></span><a class="btn" target="_blank" rel="noopener" href="${esc(p.raw.url)}">${t('openSheet')}</a></div><p class="mu">${t(canEdit() ? 'clickEdit' : 'readOnly')}</p>
-      <div class="scroll sheet"><table><tr><td class="n"></td>${Array.from({ length: w }, (_, c) => `<td class="n" style="position:static">${colName(c)}</td>`).join('')}</tr>${sh.rows.map((r, i) => `<tr><td class="n">${i + 1}</td>${r.slice(0, w).map((v, c) => { const k = i + '_' + c, f = sh.formulas[i].includes(c); return `<td ${f ? 'class="f"' : `data-act="cell" tabindex="0"`} data-r="${i}" data-c="${c}" title="${esc(f ? t('formula') : v)}" style="${sh.bg[k] ? 'background:' + sh.bg[k] + ';' : ''}${sh.fg[k] ? 'color:' + sh.fg[k] : ''}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
+    const filled = Core.filledRows(p, sh), hidden = sh.rows.length - filled.length, rows = grid.empty ? sh.rows.map((_, i) => i) : filled;
+    const cols = (sh.rows[0] || []).map((_, c) => c).filter(c => rows.some(i => sh.rows[i][c]));
+    return `<div class="bar"><select id="gp" aria-label="${t('project')}">${projects().map(x => `<option value="${esc(x.id)}" ${x === p ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>${p.raw.sheets.map(s => `<button data-act="gid" data-id="${s.gid}" ${s === sh ? 'class="pri"' : ''}>${esc(s.name)}</button>`).join('')}<span class="sp"></span>${hidden ? `<button data-act="empty">${t(grid.empty ? 'hideEmpty' : 'showEmpty')} (${hidden})</button>` : ''}<a class="btn" target="_blank" rel="noopener" href="${esc(p.raw.url)}">${t('openSheet')}</a></div><p class="mu">${t(canEdit() ? 'clickEdit' : 'readOnly')}</p>
+      <div class="scroll sheet"><table><tr><td class="n"></td>${cols.map(c => `<td class="n" style="position:static">${colName(c)}</td>`).join('')}</tr>${rows.map(i => `<tr><td class="n">${i + 1}</td>${cols.map(c => { const v = sh.rows[i][c], k = i + '_' + c, f = sh.formulas[i].includes(c); return `<td ${f ? 'class="f"' : `data-act="cell" tabindex="0"`} data-r="${i}" data-c="${c}" title="${esc(f ? t('formula') : v)}" style="${sh.bg[k] ? 'background:' + sh.bg[k] + ';' : ''}${sh.fg[k] ? 'color:' + sh.fg[k] : ''}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
   }
   function editCell(td) {
     if (!canEdit() || td.querySelector('input')) return;
@@ -292,19 +401,28 @@
     document.documentElement.lang = lang; document.documentElement.dataset.theme = store.get('theme', 'light'); for (const k in palette) delete palette[k];
     const pop = $('details[data-pop][open]')?.dataset.pop, popY = $('details[data-pop][open] .pop')?.scrollTop, sc = $('main .scroll'), pos = [sc?.scrollTop, sc?.scrollLeft], loading = conf.projects.some(p => !data[p.id] && !failed[p.id]), any = projects().length, f = !['sheets', 'admin'].includes(view), on = Object.values(filters).some(x => x.length);
     $('#app').innerHTML = `<header><div class="bar"><h1><span class="logo">ICM</span>${t('title').replace('ICM ', '')} <small>STU</small></h1><nav class="bar">${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<button data-act="view" data-id="${v}" ${v === view ? 'aria-current="page"' : ''}>${t(v)}</button>`).join('')}</nav><span class="sp"></span><span class="mu" title="${esc(me.email)}">${esc(me.name)}</span><button data-act="help">? ${t('help')}</button><button data-act="lang">${lang === 'en' ? 'SK' : 'EN'}</button><button data-act="theme">${store.get('theme', 'light') === 'dark' ? '☀ ' + t('light') : '☾ ' + t('dark')}</button><button data-act="refresh">${t('refresh')}</button></div>
-      ${f && any ? `<div class="bar filters">${MAIN.map(filterBox).join('')}${adv ? ADV.map(filterBox).join('') : ''}<button data-act="adv">${t(adv ? 'less' : 'more')}</button>${on ? `<button data-act="reset">${t('reset')}</button>` : ''}</div>` : ''}</header><main>${loading ? `<p class="mu" role="status">${t('loading')}</p>` : ''}<h2 class="pt">${t(view)}</h2><p class="mu">${t('h_' + view)}</p>${any || view === 'admin' ? VIEWS[view]() : notices()}</main>`;
+      ${f && any ? `<div class="bar filters">${MAIN.map(filterBox).join('')}${DIMS.filter(d => !MAIN.includes(d) && (adv && ADV.includes(d) || (filters[d] || []).length)).map(filterBox).join('')}<button data-act="adv">${t(adv ? 'less' : 'more')}</button>${on ? `<button data-act="reset">${t('reset')}</button>` : ''}</div>` : ''}</header><main>${loading ? `<p class="mu" role="status">${t('loading')}</p>` : ''}<h2 class="pt">${t(view)}</h2><p class="mu">${t('h_' + view)}</p>${any || view === 'admin' ? VIEWS[view]() : notices()}</main>`;
     if (pop) { const d = $(`details[data-pop="${pop}"]`); if (d) { d.open = true; $('.pop', d).scrollTop = popY; } }
+    pack();
     const n = $('main .scroll'); if (n) { n.scrollTop = pos[0] || 0; n.scrollLeft = pos[1] || 0; }
   }
 
+  /** Cards keep the same gap on every side whatever their height: each one spans as many 1px rows as it needs. */
+  function pack() { const all = [...document.querySelectorAll('.cards>.card')], h = all.map(c => c.getBoundingClientRect().height); all.forEach((c, i) => { c.style.gridRowEnd = 'span ' + Math.ceil(h[i] + 16); }); }
+  addEventListener('resize', () => requestAnimationFrame(pack)); document.fonts?.ready.then(pack);
+  function moveChart(i, by) { const j = i + by; if (j < 0 || j >= charts.length) return; [charts[i], charts[j]] = [charts[j], charts[i]]; asTable = {}; editing = j; store.set('charts', charts); render(); }
   const ACT = {
     view(e) { view = e.dataset.id; render(); $('main .scroll')?.scrollTo(0, 0); }, lang() { lang = lang === 'en' ? 'sk' : 'en'; store.set('lang', lang); render(); }, theme() { store.set('theme', store.get('theme', 'light') === 'dark' ? 'light' : 'dark'); render(); },
     async refresh(e) { e.disabled = true; toast(t('loading'), true); await loadAll(); $('#toast').hidden = true; }, adv() { adv = !adv; render(); }, reset() { filters = {}; render(); },
     help() { dialog(`<h2>${t('help')}</h2>${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<p><b>${t(v)}</b><br>${t('h_' + v)}</p>`).join('')}<p>${t('clickEdit')}</p>`); },
     uni(e) { uniDialog(e.dataset.p, e.dataset.uk); }, close() { $('#dlg').close(); }, more() { shown += 200; render(); }, rec(e) { record(e.dataset.id); },
     sort(e) { sort = [e.dataset.id, sort[0] === e.dataset.id ? -sort[1] : 1]; if (view === 'list') $('#lb').innerHTML = listBody(); }, csv, tab(e) { asTable[e.dataset.id] = !asTable[e.dataset.id]; render(); },
-    rmchart(e) { charts.splice(+e.dataset.id, 1); asTable = {}; store.set('charts', charts); render(); }, resetcharts() { charts = DEFAULT_CHARTS.slice(); asTable = {}; store.set('charts', charts); render(); },
-    addchart() { charts.unshift([0, 1, 2].map(i => $(`#newchart [data-s=c${i}]`).value)); asTable = {}; store.set('charts', charts); render(); },
+    empty() { grid.empty = !grid.empty; render(); },
+    pick(e) { const { d, v } = e.dataset, vs = v.split('|'); if ((filters[d] || []).join('|') === v) delete filters[d]; else filters[d] = vs; $('#tip').hidden = true; shown = 100; render(); },
+    dot(e) { dialog(`<h2>${t('i_scat')}</h2>${table(named().filter(r => inScat(r) && [r.days, Math.round(r.total), r.flow].join('|') === e.dataset.id))}`); },
+    editchart(e) { editing = editing === +e.dataset.id ? null : +e.dataset.id; render(); }, chleft(e) { moveChart(+e.dataset.id, -1); }, chright(e) { moveChart(+e.dataset.id, 1); },
+    rmchart(e) { charts.splice(+e.dataset.id, 1); asTable = {}; editing = null; store.set('charts', charts); render(); }, resetcharts() { charts = DEFAULT_CHARTS.slice(); asTable = {}; editing = null; store.set('charts', charts); render(); },
+    addchart() { charts.unshift(draft.slice()); draft[4] = ''; asTable = {}; editing = null; store.set('charts', charts); render(); toast(t('added')); $('#charts .card').scrollIntoView({ block: 'center' }); },
     async add(e) {
       const pid = $('#addp').value, tab = e.dataset.id, sh = data[pid].tabs[tab];
       // The sheets hold numbered empty rows prepared in advance: use the first one without any typed value.
@@ -323,12 +441,21 @@
     const a = e.target.closest('[data-act]'); if (a && !e.target.closest('input')) ACT[a.dataset.act](a);
     const s = e.target.closest('.region>summary'); if (s) { e.preventDefault(); const k = s.parentNode.dataset.region; open.has(k) ? open.delete(k) : open.add(k); render(); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-act],td[data-act]')) { e.preventDefault(); ACT[e.target.dataset.act](e.target); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-act][tabindex]')) { e.preventDefault(); ACT[e.target.dataset.act](e.target); } });
   document.addEventListener('change', e => {
     const x = e.target;
     if (x.dataset.f) { const s = new Set(filters[x.dataset.f]); x.checked ? s.add(x.value) : s.delete(x.value); filters[x.dataset.f] = [...s]; shown = 100; render(); }
     else if (x.id === 'gp') { grid.p = x.value; grid.gid = null; render(); }
+    else if (/^c[0-3]$/.test(x.dataset.s || '')) { draft[+x.dataset.s[1]] = x.value; render(); }
+    else if (/^e[0-3]$/.test(x.dataset.s || '')) { const c = charts[editing] = charts[editing].slice(); c[+x.dataset.s[1]] = x.value; store.set('charts', charts); render(); }
+    else if (/^i_/.test(x.dataset.s || '')) { ins[x.dataset.s.slice(2)] = x.value; store.set('ins', ins); render(); }
     else if (/^p\d$/.test(x.dataset.s || '')) { pv[+x.dataset.s[1]] = x.value; store.set('pivot', pv); render(); }
+  });
+  // The title is saved while typing, without a redraw: a redraw on leaving the field would swallow the click on "Add".
+  document.addEventListener('input', e => {
+    const s = e.target.dataset.s; if (s !== 'c4' && s !== 'e4') return;
+    const c = s === 'c4' ? draft : charts[editing] = charts[editing].slice(); while (c.length < 4) c.push('auto'); c[4] = e.target.value.trim(); if (s === 'e4') store.set('charts', charts);
+    $('h3', s === 'c4' ? $('.build>.card') : e.target.closest('.card')).textContent = c[4] || e.target.placeholder;
   });
   document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; shown = 100; $('#lb').innerHTML = listBody(); } });
   const tip = e => { const el = e.target.closest?.('[data-tip]'), b = $('#tip'); b.hidden = !el; if (el) { b.textContent = el.dataset.tip; const r = el.getBoundingClientRect(); b.style.left = Math.max(4, Math.min(r.left, innerWidth - b.offsetWidth - 8)) + 'px'; b.style.top = Math.max(4, r.top - b.offsetHeight - 6) + 'px'; } };

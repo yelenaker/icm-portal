@@ -48,9 +48,9 @@ var Core = (function () {
   const FIELDS = {
     fac: ['fakulta stu'], coord: ['koordinatorka'], flow: ['flow'], kind: ['type', 'trvanie'], first: ['meno'], last: ['priezvisko'], folder: ['folder'],
     country: ['krajina'], uni: ['univerzita'], start: ['zaciatok'], end: ['koniec'], grant: ['grant-i'], travel: ['grant cestovne'], incl: ['grant inkluzia'],
-    total: ['celkovy'], gender: ['pohlavie'], level: ['stupen'], year: ['ak. rok'], nationality: ['nationality'], housing: ['platba ubytovania'], tickets: ['platba leteniek'],
+    total: ['celkovy'], gender: ['pohlavie'], level: ['stupen'], year: ['ak. rok'], nationality: ['nationality'], housing: ['platba ubytovania'], tickets: ['platba leteniek'], paid: ['mesiace/dni'], road: ['dni-c'],
   };
-  const OPTIONAL = { level: 1, folder: 1, housing: 1 };
+  const OPTIONAL = { level: 1, paid: 1, road: 1, folder: 1, housing: 1 };
 
   function cols(header) {
     const h = header.map(norm), out = {};
@@ -77,6 +77,14 @@ var Core = (function () {
   // 1 Sep to 15 Feb = winter semester, the rest up to 31 Aug = summer
   const semester = d => !d ? '' : d.slice(5) >= '09-01' || d.slice(5) <= '02-15' ? 'winter' : 'summer';
 
+  const lengthOf = d => !d ? '' : d <= 5 ? '1–5' : d <= 7 ? '6–7' : d <= 14 ? '8–14' : d <= 30 ? '15–30' : d <= 90 ? '31–90' : '91+';
+  /** Every month from a to b (YYYY-MM), both included; capped so that a mistyped year cannot flood a chart. */
+  function months(a, b) {
+    const out = [];
+    for (let y = +a.slice(0, 4), m = +a.slice(5, 7); a && b && out.length < 72; m === 12 ? (y++, m = 1) : m++) { const k = y + '-' + String(m).padStart(2, '0'); if (k > b) break; out.push(k); }
+    return out;
+  }
+
   /** raw = one project as sent by load_(); returns records, plan and warnings. */
   function parse(raw, label, today) {
     const T = {}, warnings = [];
@@ -101,9 +109,10 @@ var Core = (function () {
           first: g('first'), last, folder: g('folder'), fac: g('fac'), coord: g('coord'), flow: g('flow').toUpperCase(), kind: kindOf(tab, g('kind')),
           country: code || cleanCountry(country), region: REGION_OF[code] || '', uni: uni.replace(/\s+/g, ' '), uk: uniKey(uni),
           start, end, days: start && end && end >= start ? Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1 : null,
-          grant: n('grant') || 0, travel: n('travel') || 0, incl: n('incl') || 0, total: total || 0, badTotal: total === null && !!last,
+          grant: n('grant') || 0, travel: n('travel') || 0, incl: n('incl') || 0, total: total || 0, badTotal: total === null && !!last, paid: n('paid') || 0, road: n('road') || 0,
           gender: g('gender').toUpperCase(), level: g('level').replace(/\D/g, ''), year: /^20\d\d\/20\d\d$/.test(year) ? year : '', nationality: g('nationality'),
-          semester: semester(start), month: start.slice(0, 7), green: greenOf(dc(D.green)), visa: visa && !/^(-|nepotreb|nie)/.test(visa) ? 'yes' : '', reimb: reimbursed(dc(D.reimb)) || 0,
+          semester: semester(start), month: start.slice(0, 7), calMonth: start.slice(5, 7), stay: months(start.slice(0, 7), end.slice(0, 7)), green: greenOf(dc(D.green)), visa: visa && !/^(-|nepotreb|nie)/.test(visa) ? 'yes' : '', reimb: reimbursed(dc(D.reimb)) || 0,
+          len: start && end && end >= start ? lengthOf((Date.parse(end) - Date.parse(start)) / 864e5 + 1) : '',
           status: !last ? 'reserved' : !start || !end ? 'undated' : end < today ? 'completed' : start > today ? 'upcoming' : 'ongoing',
         });
       }
@@ -116,7 +125,43 @@ var Core = (function () {
     const cancelled = T.cancelled ? T.cancelled.rows.filter(r => num(r[0]) !== null && r.filter(String).length > 4).map(r => ({
       project: label, num: r[0], fac: r[1], flow: r.find(x => x === 'IN' || x === 'OUT') || '',
     })) : [];
-    return { label, raw, tabs: T, records, plan, cancelled, warnings, sheetTotals: sheetTotals(raw) };
+    return { label, raw, tabs: T, records, plan, rates: T.plan ? ratesOf(T.plan) : {}, cancelled, warnings, sheetTotals: sheetTotals(raw) };
+  }
+
+  /* The "Grant - sums" list at the right of Plán: daily (staff, PhD) and monthly (student) amounts, different every year. */
+  function ratesOf(sh) {
+    const out = {}, h = (sh.rows[0] || []).findIndex(x => /^grant ?- ?sums/.test(norm(x))); if (h < 0) return out;
+    for (let r = 1; r < sh.rows.length; r++) {
+      const k = norm(cell(sh, r, h)), v = num(typed(sh, r, h + 1)); if (v === null) continue;
+      const f = /^out /.test(k) ? 'OUT' : /^in /.test(k) ? 'IN' : '', late = /od 15/.test(k) ? '15' : '14';
+      const key = f ? f + (/student/.test(k) ? '_long' : /phd/.test(k) ? '_short' + late : /staff/.test(k) ? '_staff' + late : '') : /^monthly/.test(k) ? 'incl_month' : /^short 5/.test(k) ? 'incl_14' : /^short 15/.test(k) ? 'incl_30' : '';
+      if (key && key !== f && !(key in out)) out[key] = v;
+    }
+    return out;
+  }
+  /* Erasmus+ travel support per person: [from km, regular, green]. The Programme Guide raised it for the 2024 call; 2025 and 2026 kept it. */
+  const TRAVEL_2023 = [[10, 23, 23], [100, 180, 210], [500, 275, 320], [2000, 360, 410], [3000, 530, 610], [4000, 820, 820], [8000, 1500, 1500]];
+  const TRAVEL_2024 = [[10, 28, 56], [100, 211, 285], [500, 309, 417], [2000, 395, 535], [3000, 580, 785], [4000, 1188, 1188], [8000, 1735, 1735]];
+  const travelOf = label => +(String(label).match(/20\d\d/) || [9999])[0] < 2024 ? TRAVEL_2023 : TRAVEL_2024;
+  const isGreen = r => !!r.green && r.green !== 'no';
+  /** Recalculates one mobility from the rates of its year; returns what does not fit: { type, is, exp }. */
+  function check(r, rates) {
+    const out = [], add = (type, is, exp) => { if (Math.abs(is - exp) > 1) out.push({ type, is, exp }); };
+    if (r.status === 'reserved' || r.status === 'undated') return out;
+    if (r.paid && r.kind && r.flow) {
+      const k = r.flow + (r.kind === 'long' ? '_long' : r.kind === 'short' ? '_short' : '_staff'), d = r.paid + r.road;
+      const exp = r.kind === 'long' ? r.paid * rates[k] : Math.min(d, 14) * rates[k + '14'] + Math.max(0, d - 14) * rates[k + '15'];
+      if (exp) add('grant', r.grant, exp);
+      const inc = r.kind === 'long' ? r.paid * rates.incl_month : r.kind === 'short' ? rates[d - r.road <= 14 ? 'incl_14' : 'incl_30'] : 0;
+      if (r.incl && inc) add('incl', r.incl, inc);
+    }
+    if (r.travel) {
+      const T = travelOf(r.project), row = T.find(x => x[1] === r.travel || x[2] === r.travel);
+      if (!row) out.push({ type: 'travelOdd', is: r.travel, exp: null });
+      else if (r.green) add(isGreen(r) ? 'greenLow' : 'greenHigh', r.travel, row[isGreen(r) ? 2 : 1]);
+    }
+    add('sum', r.total, r.grant + r.travel + r.incl);
+    return out;
   }
 
   /* What the Budget Overview tab itself says, to point out where the two disagree. */
@@ -136,7 +181,7 @@ var Core = (function () {
     const B = h1.findIndex(x => x.startsWith('rozpocet v zmluve')), M = h1.findIndex(x => x.startsWith('no. mobility v zmluve'));
     if (typ < 0 || U < 0 || out < 0 || inn < 0 || B < 0) { warnings.push({ type: 'plan', sheet: sh.name }); if (typ < 0 || U < 0) return []; }
     const o0 = typ + 1, i0 = o0 + 6, V = (r, c) => num(typed(sh, r, c)) || 0;
-    const unis = []; let u = null, region = '', country = '', group = null;
+    const unis = []; let u = null, region = '', country = '', group = null, block = null; const blocks = [];
     for (let r = 2; r < sh.rows.length; r++) {
       const type = PLAN_KINDS[norm(cell(sh, r, typ))];
       const reg = num(typed(sh, r, R)), c = cleanCountry(cell(sh, r, K)), name = String(cell(sh, r, U)).replace(/\s+/g, ' ').trim();
@@ -144,23 +189,24 @@ var Core = (function () {
         const newRegion = reg !== null && String(reg) !== region;
         if (reg !== null) region = String(reg);
         if (c) country = c;
-        // Some rows only have the country total, in the column to the right (2026, Barbados).
-        let b = num(typed(sh, r, B));
-        if (b === null && c && !cell(sh, r, B)) b = num(typed(sh, r, B + 1));
+        const b = num(typed(sh, r, B)), whole = num(typed(sh, r, B + 1));
+        // The column to the right holds the contract total of the region or country that starts on this row.
+        if (whole !== null) blocks.push(block = { total: whole, groups: new Set() }); else if (newRegion) block = null;
         // An empty budget cell belongs to the merged cell above it: those universities share one budget.
-        if (b !== null || !group || newRegion) group = { budget: b, contracted: num(typed(sh, r, M)), unis: [], region };
+        if (b !== null || !group || newRegion) group = { budget: b, contracted: 0, unis: [], region };
         const uk = uniKey(name), old = unis.find(x => x.uk === uk);
         if (old) { // the same university planned twice, e.g. for two faculties
           u = old;
           if (old.group !== group) {
             if (group.budget !== null) old.group.budget = (old.group.budget || 0) + group.budget;
-            old.group.contracted = (old.group.contracted || 0) + (group.contracted || 0);
             group = old.group;
           }
         } else {
           u = { project: label, uk, name, country: countryCode(country) || country, region, group, agreed: false, plan: { OUT: {}, IN: {} }, planned: 0, plannedNo: 0 };
           unis.push(u); group.unis.push(u);
         }
+        group.contracted += num(typed(sh, r, M)) || 0; // every partner has its own number, even when the money is shared
+        if (block) block.groups.add(group);
       }
       if (!u || !type) continue;
       for (const [f, c0] of [['OUT', o0], ['IN', i0]]) {
@@ -169,6 +215,13 @@ var Core = (function () {
         u.plannedNo += V(r, c0); u.planned += V(r, c0 + 4);
       }
       if (sh.rows[r].some(x => /^(agreed|schvalene)$/.test(norm(x)))) u.agreed = true;
+    }
+    // When the partner amounts do not add up to that total they are leftovers of the previous year (2026): the total is right, so the partners share it.
+    for (const { total, groups } of blocks) {
+      const gs = [...groups], sum = gs.reduce((s, g) => s + (g.budget || 0), 0); if (Math.abs(sum - total) <= 1) continue;
+      const g = { budget: total, contracted: gs.reduce((s, x) => s + (x.contracted || 0), 0), region: gs[0].region, unis: [...new Set(gs.flatMap(x => x.unis))] };
+      g.unis.forEach(x => { x.group = g; });
+      if (sum) warnings.push({ type: 'block', name: [...new Set(g.unis.map(x => x.country))].join(','), sum, total });
     }
     return unis;
   }
@@ -205,21 +258,41 @@ var Core = (function () {
     count: r => r.length, total: r => add(r, 'total'), grant: r => add(r, 'grant'), travel: r => add(r, 'travel'), incl: r => add(r, 'incl'),
     avg: r => r.length ? add(r, 'total') / r.length : 0, reimb: r => add(r, 'reimb'), visa: r => r.filter(x => x.visa).length,
     days: r => { const d = r.filter(x => x.days); return d.length ? add(d, 'days') / d.length : 0; },
+    perDay: r => { const d = r.filter(x => x.days && x.total); return d.length ? add(d, 'total') / add(d, 'days') : 0; },
+    unis: r => new Set(r.map(x => x.uk).filter(Boolean)).size, countries: r => new Set(r.map(x => x.country).filter(Boolean)).size,
   };
   const add = (r, f) => r.reduce((s, x) => s + x[f], 0);
 
-  /** Pivot: rows by `dim`, columns by `split` (optional), one measure. */
+  const valuesOf = (r, dim) => [].concat(r[dim]).filter(v => v !== '' && v != null);
+  /** Pivot: rows by `dim`, columns by `split` (optional), one measure. Records with an empty value are left out; `used` says how many were counted. */
   function pivot(records, dim, split, measure) {
-    const rows = new Map(), keys = new Set(), M = MEASURES[measure];
-    for (const r of records) {
-      const a = r[dim], b = split ? r[split] : '';
+    const rows = new Map(), keys = new Set(), M = MEASURES[measure], used = records.filter(r => valuesOf(r, dim).length && (!split || valuesOf(r, split).length));
+    for (const r of used) for (const a of valuesOf(r, dim)) for (const b of split ? valuesOf(r, split) : ['']) {
       if (!rows.has(a)) rows.set(a, new Map());
       const m = rows.get(a); if (!m.has(b)) m.set(b, []); m.get(b).push(r); keys.add(b);
     }
-    const out = [...rows].map(([key, m]) => ({ key, cells: Object.fromEntries([...m].map(([k, v]) => [k, M(v)])), total: M([].concat(...m.values())) }));
-    return { rows: out, keys: [...keys], total: M(records) };
+    const out = [...rows].map(([key, m]) => ({ key, cells: Object.fromEntries([...m].map(([k, v]) => [k, M(v)])), total: M([...new Set([].concat(...m.values()))]) }));
+    return { rows: out, keys: [...keys], total: M(used), used: used.length };
   }
 
-  return { norm, num, date, parse, budget, pivot, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
+  /** Contract money and its use per shared budget (one partner, or several that share it). */
+  function money(plan, records) {
+    return [...new Set(plan.map(u => u.group))].map(g => {
+      const s = sums(records.filter(r => r.project === g.unis[0].project && g.unis.some(u => u.uk === r.uk)));
+      return { project: g.unis[0].project, region: g.region, unis: g.unis, budget: g.budget === null ? g.unis.reduce((x, u) => x + u.planned, 0) : g.budget, used: s.used + s.reserved };
+    });
+  }
+
+  /** Rows of a sheet that hold data. Numbered rows prepared for later and blank lines are left out. */
+  function filledRows(p, sh) {
+    const tab = Object.keys(p.tabs).find(k => p.tabs[k] === sh), side = { docStaff: 'staff', docStudent: 'student' }[tab], nums = side && new Set(p.records.filter(r => r.tab === side).map(r => r.num));
+    return sh.rows.map((_, i) => i).filter(i => {
+      const typedIn = sh.rows[i].some((v, c) => c && v && !sh.formulas[i].includes(c));
+      if (!i || typedIn) return true;
+      return side ? nums.has(sh.rows[i][0]) : tab === 'staff' || tab === 'student' ? false : sh.rows[i].some(Boolean);
+    });
+  }
+
+  return { norm, num, date, parse, budget, ratesOf, travelOf, isGreen, check, pivot, money, months, valuesOf, filledRows, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
 })();
 </script>

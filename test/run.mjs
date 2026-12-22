@@ -41,6 +41,33 @@ for (const extra of [[], ['']]) { // 2024 has one more column before "typ"
   assert.equal(b.reduce((s, x) => s + x.used + x.reserved, 0), 1507); // nothing lost, even outside Plán
 }
 
+{ // Budget rules: rates per year, a stale partner amount, regular and green travel
+  const row = (o) => Array.from({ length: 24 }, (_, i) => o[i] === undefined ? '' : String(o[i])), W = [];
+  const plan = sheet('Plán', [row({ 3: 'STU (outgoing)', 10: 'Partner (incoming)', 18: 'No. Mobility v zmluve', 19: 'Rozpočet v zmluve', 21: 'Grant - sums' }), row({ 0: 'R', 1: 'Krajina', 2: 'University', 3: 'typ' }),
+    row({ 0: 1, 1: 'Albania', 2: 'One', 3: 'teaching', 18: 4, 19: 700, 20: 900, 21: 'OUT Staff do 14.', 22: 190 }), row({ 1: 'Kosovo', 2: 'Two', 3: 'teaching', 18: 3, 19: 100, 21: 'OUT Staff od 15.', 22: 133 }),
+    row({ 0: 2, 1: 'Ukraine', 2: 'Three', 3: 'teaching', 19: 50, 20: 50, 21: 'IN Student', 22: 850 }), row({ 1: 'Georgia', 3: 'training', 21: 'monthly', 22: 250 })]);
+  const p = Core.parse({ sheets: [plan] }, '2026', '2026-01-01');
+  assert.equal(Core.budget(p.plan, []).reduce((s, r) => s + r.budget, 0), 950); // the country total 900 wins over 700 + 100
+  assert.equal(Core.budget(p.plan, []).reduce((s, r) => s + r.contracted, 0), 7);
+  assert.equal(p.warnings.filter(w => w.type === 'block').length, 1); assert.equal(JSON.stringify(p.rates), '{"OUT_staff14":190,"OUT_staff15":133,"IN_long":850,"incl_month":250}');
+  const r = (x) => ({ project: '2026', status: 'completed', flow: 'OUT', kind: 'teaching', paid: 14, road: 2, grant: 14 * 190 + 2 * 133, travel: 417, incl: 0, total: 14 * 190 + 2 * 133 + 417, green: 'bus', ...x }), types = x => Core.check(r(x), p.rates).map(c => c.type).join();
+  assert.equal(types({}), ''); assert.equal(types({ green: 'no' }), 'greenHigh'); assert.equal(types({ travel: 309, total: 2926 + 309 }), 'greenLow'); assert.equal(types({ project: '2023' }), 'travelOdd'); assert.equal(types({ grant: 2900 }), 'grant,sum');
+  assert.equal(types({ flow: 'IN', kind: 'long', paid: 3, road: 0, grant: 2550, incl: 750, total: 2550 + 750 + 417 }), ''); assert.equal(types({ status: 'undated', grant: 1 }), '');
+}
+// Empty values never become a group of their own, and the count says how many records were used.
+const rec = (x) => ({ fac: 'UM', flow: 'IN', stay: [], total: 10, days: 5, uk: 'u', country: 'UA', ...x });
+let pv = Core.pivot([rec({}), rec({ fac: '' }), rec({ fac: 'SvF', flow: '' })], 'fac', 'flow', 'count');
+assert.deepEqual([pv.rows.map(r => r.key).join(), pv.used, pv.total], ['UM', 1, 1]);
+assert.equal([...Core.months('2024-11', '2025-02')].join(), '2024-11,2024-12,2025-01,2025-02'); assert.equal(Core.months('', '').length, 0); assert.equal(Core.months('2024-01', '2924-01').length, 72);
+pv = Core.pivot([rec({ stay: ['2024-01', '2024-02'] }), rec({ stay: ['2024-02'] })], 'stay', '', 'count');
+assert.deepEqual([...pv.rows].map(r => r.key + '=' + r.total).join(), '2024-01=1,2024-02=2'); assert.equal(pv.total, 2); // a person is counted once in the total
+assert.equal(Core.MEASURES.perDay([rec({}), rec({ total: 20 }), rec({ days: null })]), 3);
+{ // prepared numbered rows are hidden, a person without documents is not
+  const st = sheet('štúdium', [['No', 'Name', 'F'], ['1', 'Ann', '5'], ['2', '', '0'], ['', '', '']]), ds = sheet('doc_student', [['No', 'Visa'], ['1', ''], ['2', '']]); st.formulas[2] = [2];
+  const p = { tabs: { student: st, docStudent: ds }, records: [{ tab: 'student', num: '1' }] };
+  assert.equal([...Core.filledRows(p, st)].join(), '0,1'); assert.equal([...Core.filledRows(p, ds)].join(), '0,1');
+}
+
 /* ---- Code.gs: access rules and writes ---- */
 function server({ user, people = [], cells = [], formulas = {} }) {
   const log = [], props = { OWNER: 'owner@x.sk', PEOPLE: JSON.stringify(people), PROJECTS: JSON.stringify([{ label: '2023', id: 'P' }]) };
