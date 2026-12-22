@@ -1,0 +1,6 @@
+# Real participant data must never get into the repository
+*.xlsx
+*.docx
+*.csv
+*.json
+!src/appsscript.json

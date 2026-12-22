@@ -1,0 +1,341 @@
+<script>
+(function () {
+  const $ = (s, r = document) => r.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('icm.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('icm.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
+  const call = (action, args) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(action, args || {}));
+
+  /* ---------- texts: [English, Slovak] ---------- */
+  const TXT = {
+    title: ['ICM Portal', 'ICM portál'], overview: ['Overview', 'Prehľad'], budget: ['Budget', 'Rozpočet'], stats: ['Statistics', 'Štatistiky'], list: ['Mobilities', 'Mobility'], docs: ['Documents', 'Dokumenty'], sheets: ['Sheets', 'Tabuľky'], admin: ['Admin', 'Administrácia'],
+    refresh: ['Refresh', 'Obnoviť'], light: ['Light', 'Svetlý'], dark: ['Dark', 'Tmavý'], loading: ['Loading data from Google Sheets…', 'Načítavam údaje z Google Sheets…'], more: ['Advanced filters', 'Rozšírené filtre'], less: ['Hide advanced', 'Skryť rozšírené'], reset: ['Clear filters', 'Zrušiť filtre'], all: ['all', 'všetko'], none: ['(empty)', '(prázdne)'],
+    project: ['Project', 'Projekt'], year: ['Academic year', 'Akademický rok'], kind: ['Type', 'Typ'], flow: ['Direction', 'Smer'], fac: ['STU faculty', 'Fakulta STU'], region: ['Region', 'Región'], country: ['Country', 'Krajina'], uni: ['University', 'Univerzita'], gender: ['Gender', 'Pohlavie'], coord: ['Coordinator', 'Koordinátorka'], level: ['Study level', 'Stupeň'], semester: ['Semester', 'Semester'], green: ['Green travel', 'Green travel'], status: ['Status', 'Stav'], month: ['Start month', 'Mesiac začiatku'], nationality: ['Nationality', 'Národnosť'],
+    count: ['Mobilities', 'Počet mobilít'], total: ['Total grant (€)', 'Celkový grant (€)'], grant: ['Individual support (€)', 'Individuálna podpora (€)'], travel: ['Travel (€)', 'Cestovné (€)'], incl: ['Inclusion (€)', 'Inklúzia (€)'], avg: ['Average grant (€)', 'Priemerný grant (€)'], days: ['Average days', 'Priemer dní'], reimb: ['Reimbursements (€)', 'Preplatené výdavky (€)'], visa: ['With visa', 'S vízom'],
+    completed: ['Completed', 'Ukončená'], ongoing: ['Ongoing', 'Prebieha'], upcoming: ['Upcoming', 'Plánovaná'], undated: ['No dates yet', 'Bez dátumov'], reserved: ['Reserved (no name)', 'Rezervované (bez mena)'],
+    teaching: ['Teaching', 'Výučba'], training: ['Training', 'Tréning'], long: ['Studies (long)', 'Štúdium (dlhodobé)'], short: ['PhD short', 'PhD krátkodobé'], IN: ['Incoming', 'Prichádzajúci'], OUT: ['Outgoing', 'Odchádzajúci'], M: ['Men', 'Muži'], F: ['Women', 'Ženy'], winter: ['Winter (1 Sep – 15 Feb)', 'Zimný (1. 9. – 15. 2.)'], summer: ['Summer (to 31 Aug)', 'Letný (do 31. 8.)'],
+    bus: ['Bus', 'Autobus'], train: ['Train', 'Vlak'], carpool: ['Shared car', 'Spolujazda'], green_: ['Green (unspecified)', 'Green (neurčené)'], no: ['Not green', 'Nie je green'],
+    used: ['Used', 'Použité'], remaining: ['Remaining', 'Zostáva'], contract: ['Contract budget', 'Rozpočet v zmluve'], plannedB: ['Planned budget', 'Plánovaný rozpočet'], partners: ['partners', 'partnerov'], mobs: ['mobilities', 'mobilít'], contracted: ['in contract', 'v zmluve'], cancelled: ['Cancelled', 'Zrušené'], countries: ['countries', 'krajín'], agreed: ['agreed', 'schválené'], shared: ['Budget shared with', 'Spoločný rozpočet s'], notPlan: ['Not in Plán', 'Nie je v Pláne'], details: ['Details', 'Detaily'], planned: ['Planned', 'Plán'], actual: ['Actual', 'Skutočnosť'], over: ['over budget', 'nad rozpočet'], unassigned: ['Region not set', 'Bez regiónu'],
+    partial: ['The budget is the full contract amount; “used” counts only the mobilities that match the filters.', 'Rozpočet je celá suma zo zmluvy; „použité“ počíta len mobility podľa filtrov.'],
+    mismatch: ['Budget Overview in the sheet shows a different total', 'Budget Overview v tabuľke ukazuje iný súčet'], portal: ['portal', 'portál'], sheet: ['sheet', 'tabuľka'],
+    colMissing: ['Column not found', 'Stĺpec sa nenašiel'], tabMissing: ['Sheet not found', 'Hárok sa nenašiel'], planBad: ['The Plán layout was not recognised', 'Rozloženie hárku Plán sa nerozpoznalo'],
+    help: ['Help', 'Pomoc'], checks: ['Things to check', 'Na kontrolu'], signIn: ['Sign in to ICM Portal', 'Prihlásenie do ICM portálu'], switchAcc: ['Use another Google account', 'Použiť iný Google účet'],
+    h_overview: ['The main numbers. Use the filters above to choose projects, years or faculties – everything updates at once.', 'Hlavné čísla. Filtrami hore vyberiete projekty, roky alebo fakulty – všetko sa hneď prepočíta.'],
+    h_budget: ['Click a region to see its universities. “Details” compares the plan with what really happened.', 'Kliknutím na región zobrazíte univerzity. „Detaily“ porovnajú plán so skutočnosťou.'],
+    h_stats: ['Choose what to count and how to group it. Add your own charts or remove the ones you do not need.', 'Vyberte, čo počítať a podľa čoho. Pridajte vlastné grafy alebo odstráňte nepotrebné.'],
+    h_list: ['Click a person to open and edit the record. Changes are saved to Google Sheets.', 'Kliknutím na osobu otvoríte a upravíte záznam. Zmeny sa uložia do Google Sheets.'],
+    h_docs: ['Who is still missing a document. Click a row to fill it in.', 'Komu ešte chýba dokument. Kliknutím na riadok ho doplníte.'],
+    h_sheets: ['The Google Sheets exactly as they are, with the same colours.', 'Google Sheets presne tak, ako sú, s rovnakými farbami.'],
+    h_admin: ['Only the Google accounts listed here can open the portal.', 'Portál otvoria iba Google účty uvedené v tomto zozname.'],
+    onlyProject: ['only the project filter applies', 'platí iba filter projektu'], savedPortal: ['Saved', 'Uložené'],
+    addChart: ['Add chart', 'Pridať graf'], resetCharts: ['Restore default charts', 'Obnoviť pôvodné grafy'], rowsBy: ['Show by', 'Zobraziť podľa'], splitBy: ['Split by', 'Rozdeliť podľa'], measure: ['Measure', 'Ukazovateľ'], remove: ['Remove', 'Odstrániť'], table: ['Table', 'Tabuľka'], chart: ['Chart', 'Graf'], pivot: ['Pivot table', 'Kontingenčná tabuľka'], other: ['Other', 'Ostatné'], sum: ['Total', 'Spolu'], noData: ['Nothing matches the filters.', 'Filtrom nič nezodpovedá.'], reservedOut: ['Reserved places without a name are not counted in statistics.', 'Rezervované miesta bez mena sa do štatistík nepočítajú.'],
+    search: ['Search name, university, number…', 'Hľadať meno, univerzitu, číslo…'], add: ['Add record', 'Pridať záznam'], staff: ['Staff', 'Zamestnanec'], student: ['Student', 'Študent'], exportCsv: ['Export CSV', 'Export CSV'], num: ['No.', 'Č.'], name: ['Name', 'Meno'], start: ['Start', 'Začiatok'], end: ['End', 'Koniec'], showMore: ['Show more', 'Zobraziť viac'],
+    save: ['Save to Google Sheets', 'Uložiť do Google Sheets'], saveShort: ['Save', 'Uložiť'], cancel: ['Cancel', 'Zrušiť'], close: ['Close', 'Zavrieť'], saving: ['Saving…', 'Ukladám…'], saved: ['Saved in Google Sheets', 'Uložené v Google Sheets'], clear: ['Clear record', 'Vymazať záznam'], clearQ: ['Clear all data of this record in Google Sheets? The contract number and formulas stay. It can be brought back only from the version history of the sheet.', 'Vymazať všetky údaje záznamu v Google Sheets? Číslo zmluvy a vzorce zostanú. Obnoviť sa dajú iba z histórie verzií tabuľky.'], formula: ['formula – calculated by the sheet', 'vzorec – počíta tabuľka'], folder: ['Open folder', 'Otvoriť priečinok'], openSheet: ['Open in Google Sheets', 'Otvoriť v Google Sheets'], docsOf: ['Documents', 'Dokumenty'], addDocs: ['Add documents row', 'Pridať riadok dokumentov'], noDocs: ['This record has no row in the documents sheet.', 'Záznam nemá riadok v hárku dokumentov.'],
+    missing: ['Missing', 'Chýba'], missingDocs: ['Records with empty document cells', 'Záznamy s prázdnymi dokumentmi'], complete: ['filled in', 'vyplnené'], clickEdit: ['Click a cell to edit it. Cells with formulas are read-only.', 'Kliknutím bunku upravíte. Bunky so vzorcami sú iba na čítanie.'], readOnly: ['Read-only access.', 'Prístup len na čítanie.'],
+    accounts: ['Coordinators and access', 'Koordinátori a prístup'], email: ['Google e-mail', 'Google e-mail'], role: ['Role', 'Rola'], r_admin: ['Admin', 'Admin'], r_coordinator: ['Coordinator', 'Koordinátor'], r_viewer: ['View only', 'Iba prezeranie'], addPerson: ['Add coordinator', 'Pridať koordinátora'], projects: ['Projects (one Google Sheet each)', 'Projekty (každý má jednu tabuľku)'], sheetLink: ['Link to the Google Sheet', 'Odkaz na Google Sheet'], addProject: ['Add project', 'Pridať projekt'], projNote: ['Removing a project only hides it in the portal. The Google Sheet is not touched.', 'Odstránenie projektu ho iba skryje v portáli. Google Sheet sa nezmení.'], owner: ['Owner (always admin)', 'Vlastník (vždy admin)'],
+    e_CONFLICT: ['Someone changed this row in Google Sheets in the meantime. Nothing was saved; the data was reloaded.', 'Niekto medzitým zmenil tento riadok v Google Sheets. Nič sa neuložilo, údaje sa načítali znova.'], e_FORMULA: ['Formulas can be changed only in Google Sheets.', 'Vzorce sa dajú meniť iba v Google Sheets.'], e_NO_ACCESS: ['This account has no access. Ask the administrator to add it:', 'Tento účet nemá prístup. Požiadajte administrátora o pridanie:'], e_NO_EMAIL: ['Google did not share your e-mail. Sign in with your university account.', 'Google neposkytol váš e-mail. Prihláste sa univerzitným účtom.'], e_NOT_SET_UP: ['The portal is not set up yet: run “setup” in the Apps Script editor.', 'Portál ešte nie je nastavený: spustite „setup“ v editore Apps Script.'], e_BUSY: ['Someone else is saving right now. Try again.', 'Práve ukladá niekto iný. Skúste znova.'], e_FORBIDDEN: ['You do not have permission for this.', 'Na toto nemáte oprávnenie.'], e_BAD_PERSON: ['Check the name and e-mail (each e-mail only once):', 'Skontrolujte meno a e-mail (každý e-mail len raz):'], e_BAD_PROJECT: ['Check the project name and link (each only once):', 'Skontrolujte názov a odkaz projektu (každý len raz):'],
+  };
+  const REG = { 1: ['Western Balkans', 'Západný Balkán'], 2: ['Neighbourhood East', 'Východné susedstvo'], 3: ['Southern Mediterranean', 'Južné Stredomorie'], 4: ['Russian Federation', 'Ruská federácia'], 5: ['Asia', 'Ázia'], 6: ['Central Asia', 'Stredná Ázia'], 7: ['Middle East', 'Blízky východ'], 8: ['Pacific', 'Tichomorie'], 9: ['Sub-Saharan Africa', 'Subsaharská Afrika'], 10: ['Latin America', 'Latinská Amerika'], 11: ['Caribbean', 'Karibik'], 12: ['USA and Canada', 'USA a Kanada'] };
+  /* English captions for the Slovak column names; the sheet itself is never renamed. */
+  const HEAD = { 'c. zmluvy': 'Contract no.', 'c.zmluvy': 'Contract no.', 'fakulta stu': 'STU faculty', 'fakulta stu sj': 'STU faculty (SK)', 'fakulta stu aj': 'STU faculty (EN)', koordinatorka: 'Coordinator', trvanie: 'Duration type', meno: 'First name', priezvisko: 'Surname', 'datum narodenia': 'Date of birth', krajina: 'Country', univerzita: 'University', fakulta: 'Partner faculty', 'fakulta/oddelenie': 'Partner faculty / department', zaciatok: 'Start', koniec: 'End', 'dnesny datum': "Today's date", 'mesiace/dni': 'Months / days', 'dni-c': 'Travel days', 'grant-i': 'Individual support', 'grant cestovne': 'Travel grant', 'grant inkluzia': 'Inclusion grant', celkovy: 'Total', 'platba ubytovania': 'Accommodation payment', 'platba leteniek': 'Flight payment', 'celkovy grant minus letenky': 'Total minus flights', 'statna prislusnost': 'Nationality (SK)', pohlavie: 'Gender', adresa: 'Address', 'miesto narodenia': 'Place of birth', 'cislo pasu': 'Passport no.', telefon: 'Phone', stupen: 'Study level', 'ak. rok': 'Academic year', 'studijny odbor': 'Study field (SK)', 'isced kod': 'ISCED code', 'titul pred': 'Title before', 'titul za': 'Title after', pas: 'Passport', letenka: 'Ticket', platba: 'Payment', 'vypis z uctu': 'Bank statement', 'vyuctovanie cesty': 'Travel settlement', 'kontrola zlozky': 'Folder check', 'domaci ucet': 'Home account', 'ais ukoncenie': 'AIS closing', 'zaciatok pripomienka format': 'Start (reminder format)', 'koniec pripomienka format': 'End (reminder format)', 'kontaktne udaje (pri uraze)': 'Emergency contact' };
+
+  let lang = store.get('lang', 'en');
+  const t = k => (TXT[k] || [k, k])[lang === 'sk' ? 1 : 0];
+  const head = h => { const e = HEAD[Core.norm(h)]; return lang === 'en' && e ? `${e} · ${h}` : h; };
+  const nf = (n, d = 0) => new Intl.NumberFormat(lang === 'sk' ? 'sk-SK' : 'en-GB', { maximumFractionDigits: d }).format(n), eur = n => nf(Math.round(n)) + ' €';
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0, fmtDate = d => d ? d.slice(8) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '';
+  const countryName = c => /^[A-Z]{2}$/.test(c) ? new Intl.DisplayNames([lang], { type: 'region' }).of(c) : c;
+  const uniNames = {};
+  function val(dim, v) {
+    if (v === '' || v == null) return dim === 'region' ? t('unassigned') : t('none');
+    if (dim === 'region') return `R${v} ${REG[v] ? REG[v][lang === 'sk' ? 1 : 0] : ''}`;
+    if (dim === 'country') return countryName(v);
+    if (dim === 'uk') return uniNames[v] || v;
+    if (dim === 'green' && v === 'green') return t('green_');
+    return ['kind', 'flow', 'gender', 'semester', 'green', 'status'].includes(dim) ? t(v) : v;
+  }
+  const label = d => t(d === 'uk' ? 'uni' : d);
+
+  /* ---------- state ---------- */
+  let me = null, conf = null, data = {}, view = 'overview', filters = {}, adv = false, query = '', sort = ['', 1], shown = 100, grid = { p: '', gid: null }, failed = {};
+  const MAIN = ['project', 'year', 'kind', 'flow', 'fac'], ADV = ['region', 'country', 'uk', 'gender', 'coord', 'level', 'semester', 'green', 'status'], DIMS = [...MAIN, ...ADV, 'month', 'nationality'];
+  const EUR = ['total', 'grant', 'travel', 'incl', 'avg', 'reimb'], fmtM = (m, v) => EUR.includes(m) ? eur(v) : nf(v, m === 'days' ? 1 : 0);
+  const DEFAULT_CHARTS = [['project', 'flow', 'count'], ['project', 'kind', 'total'], ['year', 'project', 'count'], ['kind', 'flow', 'count'], ['fac', 'kind', 'count'], ['fac', '', 'total'], ['region', 'project', 'total'], ['country', 'flow', 'count'], ['uk', '', 'total'], ['gender', 'kind', 'count'], ['semester', 'project', 'count'], ['green', 'flow', 'count'], ['month', '', 'count'], ['kind', '', 'avg'], ['coord', 'kind', 'count'], ['status', 'project', 'count'], ['level', 'gender', 'count'], ['project', '', 'reimb']];
+  let charts = store.get('charts', DEFAULT_CHARTS).filter(c => DIMS.includes(c[0]) && Core.MEASURES[c[2]]), asTable = {}, pv = store.get('pivot', ['fac', 'kind', 'count']);
+  const canEdit = () => me.role !== 'viewer', isAdmin = () => me.role === 'admin';
+  const projects = () => conf.projects.map(p => data[p.id]).filter(Boolean), all = () => projects().flatMap(p => p.records);
+  const pass = (r, skip) => Object.keys(filters).every(d => d === skip || !filters[d].length || filters[d].includes(r[d]));
+  const recs = () => all().filter(r => pass(r)), named = () => recs().filter(r => r.status !== 'reserved');
+  const planNow = () => projects().flatMap(p => p.plan).filter(u => ['project', 'region', 'country', 'uk'].every(d => !(filters[d] || []).length || filters[d].includes(u[d])));
+
+  /* ---------- loading ---------- */
+  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
+  async function load(id) {
+    const p = conf.projects.find(x => x.id === id);
+    try { data[id] = Object.assign(Core.parse(await call('load', { project: id }), p.label, today()), { id }); delete failed[id]; data[id].plan.forEach(u => uniNames[u.uk] = u.name); data[id].records.forEach(r => uniNames[r.uk] = uniNames[r.uk] || r.uni); }
+    catch (e) { failed[id] = message(e); }
+    render();
+  }
+  const loadAll = () => Promise.all(conf.projects.map(p => load(p.id)));
+  function message(e) {
+    const m = String(e && e.message || e).replace(/^(Error|Exception): /, ''), k = Object.keys(TXT).find(x => x.startsWith('e_') && m.startsWith(x.slice(2)));
+    return k ? (t(k) + ' ' + m.slice(k.length - 2)).trim() : m;
+  }
+  let toastT; function toast(s, keep) { const el = $('#toast'); el.textContent = s; el.hidden = false; clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.hidden = true, 6000); }
+  /** Every write goes through here: save, then re-read the sheet so its formulas are current. */
+  async function write(action, args) {
+    toast(t('saving'), true);
+    try { const res = await call(action, args); if (args.project) await load(args.project); toast(t(args.project ? 'saved' : 'savedPortal')); return res || true; }
+    catch (e) { toast(message(e)); if (/CONFLICT/.test(e.message) && args.project) await load(args.project); return false; }
+  }
+
+  /* ---------- filters ---------- */
+  function filterBox(d) {
+    const pool = d === 'project' ? conf.projects.map(p => p.label) : [], n = {};
+    for (const r of all()) if (pass(r, d)) n[r[d]] = (n[r[d]] || 0) + 1;
+    if (d === 'region' || d === 'country' || d === 'uk') projects().forEach(p => p.plan.forEach(u => pool.push(u[d])));
+    const opts = [...new Set([...pool, ...Object.keys(n), ...(filters[d] || [])])].sort((a, b) => d === 'region' ? (+a || 99) - (+b || 99) : val(d, a).localeCompare(val(d, b), lang)), on = filters[d] || [];
+    return `<details data-pop="${d}"><summary class="${on.length ? 'on' : ''}">${esc(label(d))}: <b>${on.length ? on.length === 1 ? esc(val(d, on[0]).slice(0, 28)) : on.length : esc(t('all'))}</b></summary><div class="pop">${opts.map(o => `<label><input type="checkbox" data-f="${d}" value="${esc(o)}" ${on.includes(o) ? 'checked' : ''}>${esc(val(d, o))}<small>${n[o] || 0}</small></label>`).join('')}</div></details>`;
+  }
+
+  /* ---------- pages ---------- */
+  const ICON = { count: 'M16 11a4 4 0 1 0-8 0M4 20c0-3.5 3.5-5 8-5s8 1.5 8 5', IN: 'M12 4v12m-5-5 5 5 5-5M5 20h14', OUT: 'M12 16V4M7 9l5-5 5 5M5 20h14', days: 'M5 6h14v14H5zM5 10h14M9 3v4m6-4v4', visa: 'M6 3h12v18H6zM9 16h6M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6', reimb: 'M17 6.5A7 7 0 1 0 17 17.500M4 10h9M4 14h9', green: 'M5 19C5 9 11 5 20 4c0 10-4 15-12 15M5 21c1-5 4-8 9-10', cancelled: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 9l6 6m0-6-6 6' };
+  const kpi = (k, c, l, v, s) => `<div class="card kpi"><span class="ico" style="--k:var(--c${c})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg></span><div><div class="mu">${esc(l)}</div><div class="v">${v}</div><div class="mu sm">${s}</div></div></div>`;
+  function hero(B, s, left, partners) {
+    const p = pct(s.used + s.reserved, B), len = 2 * Math.PI * 52, u = B ? Math.min(1, s.used / B) : 0, r = B ? Math.min(1 - u, s.reserved / B) : 0, arc = (f, o, c) => f > 0 ? `<circle class="${c}" cx="60" cy="60" r="52" stroke-dasharray="${f * len} ${len}" stroke-dashoffset="${-o * len}"/>` : '';
+    const n = (c, l, v, x) => `<div><span class="mu"><i class="${c}"></i>${esc(l)}</span><b>${eur(v)}</b><span class="mu sm">${x}</span></div>`;
+    return `<section class="hero"><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${p} % ${t('used')}"><circle class="tr" cx="60" cy="60" r="52"/>${arc(u, 0, 'us')}${arc(r, u, 're')}</svg><div><b>${p} %</b><span>${t('used').toLowerCase()}</span></div></div><div class="money">${n('', t('contract'), B, `${partners} ${t('partners')}`)}${n('us', t('used'), s.used, pct(s.used, B) + ' %')}${n('re', t('reserved'), s.reserved, pct(s.reserved, B) + ' %')}${n('tr', t('remaining'), left, left < 0 ? t('over') : pct(left, B) + ' %')}</div></section>`;
+  }
+  const meter = (a, b) => `<div class="meter"><i class="${a > b ? 'over' : ''}" style="width:${Math.min(100, pct(a, b))}%"></i></div>`;
+  const otherFilters = () => Object.keys(filters).some(d => filters[d].length && !['project', 'region', 'country', 'uk'].includes(d));
+
+  const notices = () => { const x = noticeList(); return x.length ? `<details class="checks"><summary>⚠ ${t('checks')} (${x.length})</summary>${x.map(n => `<div class="note">${n}</div>`).join('')}</details>` : ''; };
+  function noticeList() {
+    const out = Object.keys(failed).map(id => esc(conf.projects.find(p => p.id === id)?.label + ': ' + failed[id]));
+    for (const p of projects()) {
+      if ((filters.project || []).length && !filters.project.includes(p.label)) continue;
+      p.warnings.forEach(w => out.push(esc(`${p.label}: ${w.type === 'plan' ? t('planBad') : t(w.type === 'col' ? 'colMissing' : 'tabMissing') + ' – ' + w.name}${w.sheet ? ' (' + w.sheet + ')' : ''}`)));
+      const s = p.sheetTotals, b = Core.budget(p.plan, p.records), mine = { budget: b.reduce((x, r) => x + r.budget, 0), used: b.reduce((x, r) => x + r.used + r.reserved, 0) };
+      if (s) ['budget', 'used'].forEach(k => { if (s[k] !== null && Math.abs(s[k] - mine[k]) > 1) out.push(esc(`${p.label}: ${t('mismatch')} (${t(k === 'budget' ? 'contract' : 'used')}): ${t('sheet')} ${eur(s[k])}, ${t('portal')} ${eur(mine[k])}`)); });
+    }
+    return out;
+  }
+
+  function vOverview() {
+    const rs = recs(), n = named(), R = Core.budget(planNow(), rs), B = R.reduce((s, r) => s + r.budget, 0), s = Core.sums(rs), left = B - s.used - s.reserved;
+    const cnt = k => n.filter(r => r.status === k).length, canc = projects().filter(p => !(filters.project || []).length || filters.project.includes(p.label)).reduce((x, p) => x + p.cancelled.length, 0);
+    const inn = n.filter(r => r.flow === 'IN'), out = n.filter(r => r.flow === 'OUT'), M = Core.MEASURES;
+    return notices() + hero(B, s, left, R.reduce((x, r) => x + r.unis.length, 0)) + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + `<div class="grid">${[
+      kpi('count', 0, t('count'), nf(n.length), ['completed', 'ongoing', 'upcoming', 'undated'].map(k => `${cnt(k)} ${t(k).toLowerCase()}`).join(' · ')),
+      kpi('IN', 2, t('IN'), nf(inn.length), eur(M.total(inn))), kpi('OUT', 1, t('OUT'), nf(out.length), eur(M.total(out))),
+      kpi('days', 6, t('days'), nf(M.days(n), 1), `${new Set(n.map(r => r.country)).size} ${t('countries')}`), kpi('visa', 3, t('visa'), nf(M.visa(n)), pct(M.visa(n), n.length) + ' %'),
+      kpi('reimb', 4, t('reimb'), eur(M.reimb(n)), `${n.filter(r => r.reimb).length} ${t('mobs')}`),
+      kpi('green', 5, t('green'), nf(n.filter(r => r.green && r.green !== 'no').length), ['bus', 'train', 'carpool'].map(k => `${t(k)} ${n.filter(r => r.green === k).length}`).join(' · ')), kpi('cancelled', 7, t('cancelled'), nf(canc), t('onlyProject')),
+    ].join('')}</div><h2>${t('stats')}</h2><div class="cards two">${[0, 1, 2, 4].map(i => chartCard(DEFAULT_CHARTS[i], n, 'o' + i)).join('')}</div>`;
+  }
+
+  let open = new Set();
+  function vBudget() {
+    const R = Core.budget(planNow(), recs());
+    return notices() + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + (R.length ? R.map(r => { const u = r.used + r.reserved, p = pct(u, r.budget); return `<details class="region" data-region="${esc(r.region)}" ${open.has(r.region) ? 'open' : ''}><summary><b>${esc(val('region', r.region))}</b><span class="sp"></span><span>${r.unis.length} ${t('partners')}</span><span><b>${r.count}</b> / ${r.contracted} ${t('mobs')}</span><span class="${p > 100 ? 'bad' : 'ok'}">${p} % ${t('used').toLowerCase()}</span><span>${eur(r.used)}${r.reserved ? ` + ${eur(r.reserved)} ${t('reserved').toLowerCase()}` : ''}</span><b>${eur(r.budget)}</b></summary>${open.has(r.region) ? `<div class="cards">${r.unis.map(uniCard).join('')}</div>` : ''}</details>`; }).join('') : `<p>${t('noData')}</p>`);
+  }
+  function groupUse(u) { const rs = recs().filter(r => r.project === u.project && u.group.unis.some(x => x.uk === r.uk)), s = Core.sums(rs); return s.used + s.reserved; }
+  const kinds = ['teaching', 'training', 'long', 'short'];
+  function uniCard(u) {
+    const mates = u.group ? u.group.unis.filter(x => x.uk !== u.uk) : [], fromPlan = u.group && u.group.budget === null, B = !u.group ? 0 : fromPlan ? u.group.unis.reduce((s, x) => s + x.planned, 0) : u.group.budget, mine = u.used + u.reserved, use = mates.length ? groupUse(u) : mine;
+    return `<div class="card"><h3>${esc(u.name || t('none'))}</h3><span class="chip">${esc(countryName(u.country))}</span><span class="chip">${esc(u.project)}</span>${u.agreed ? `<span class="chip ok">✓ ${t('agreed')}</span>` : ''}${u.plan ? '' : `<span class="chip warn">${t('notPlan')}</span>`}
+      <div class="three"><div class="mu">${t(fromPlan ? 'plannedB' : 'contract')}<b>${eur(B)}</b></div><div class="mu">${t('used')}<b>${eur(mine)}</b></div><div class="mu">${t('remaining')}<b class="${B - use < 0 ? 'bad' : 'ok'}">${eur(B - use)}</b>${B - use < 0 ? t('over') : ''}</div></div>${meter(use, B)}
+      ${mates.length ? `<p class="mu">${t('shared')}: ${esc(mates.map(m => m.name).join('; '))}</p>` : ''}${kinds.map(k => `<span class="chip"><b>${u.recs.filter(r => r.kind === k && r.status !== 'reserved').length}</b> ${t(k)}</span>`).join('')}
+      <p><button data-act="uni" data-p="${esc(u.project)}" data-uk="${esc(u.uk)}">${t('details')}</button></p></div>`;
+  }
+  function uniDialog(p, uk) {
+    const u = projects().flatMap(x => x.plan).find(x => x.project === p && x.uk === uk), rs = recs().filter(r => r.project === p && r.uk === uk);
+    const pl = (f, k) => u && u.plan[f][k] || { no: 0, sum: 0 }, ac = (f, k) => { const x = rs.filter(r => (!f || r.flow === f) && (!k || r.kind === k)); return [x.length, Core.MEASURES.total(x)]; };
+    const row = (l, f, k) => { const a = ac(f, k), q = k ? pl(f, k) : kinds.reduce((s, x) => ({ no: s.no + pl(f, x).no, sum: s.sum + pl(f, x).sum }), { no: 0, sum: 0 }); return `<tr><td>${l}</td><td class="r">${nf(q.no)}</td><td class="r">${eur(q.sum)}</td><td class="r">${a[0]}</td><td class="r">${eur(a[1])}</td></tr>`; };
+    dialog(`<h2>${esc(val('uk', uk))} · ${esc(p)}</h2>${['OUT', 'IN'].map(f => `<h3>${t(f)}</h3><table><thead><tr><th></th><th class="r">${t('planned')}</th><th class="r">€</th><th class="r">${t('actual')}</th><th class="r">€</th></tr></thead>${kinds.map(k => row(t(k), f, k)).join('')}${row('<b>' + t('sum') + '</b>', f, '')}</table><br>`).join('')}<h3>${t('list')}</h3>${table(rs)}`);
+  }
+
+  /* ---------- charts ---------- */
+  const palette = {};
+  /** The colour belongs to the value, not to its rank, so filters never repaint a series. */
+  function colour(dim, v) {
+    if (!palette[dim]) { const n = {}; all().forEach(r => n[r[dim]] = (n[r[dim]] || 0) + 1); palette[dim] = Object.keys(n).filter(Boolean).sort((a, b) => dim === 'project' || dim === 'year' ? a.localeCompare(b) : n[b] - n[a] || a.localeCompare(b)).slice(0, 8); }
+    const i = palette[dim].indexOf(v); return i < 0 ? 8 : i;
+  }
+  const SORTED = ['project', 'year', 'month', 'level', 'region'];
+  function pivotFor([dim, split, m], rs) {
+    const p = Core.pivot(rs, dim, split, m);
+    p.rows.sort((a, b) => SORTED.includes(dim) ? (a.key === '') - (b.key === '') || String(a.key).localeCompare(String(b.key), 'en', { numeric: true }) : b.total - a.total);
+    p.keys.sort((a, b) => colour(split, a) - colour(split, b) || String(a).localeCompare(String(b)));
+    return p;
+  }
+  const chartTitle = ([d, s, m]) => `${t(m)} · ${label(d)}${s ? ' × ' + label(s) : ''}`;
+  function pivotTable([d, s, m], p) {
+    return `<div class="scroll"><table><thead><tr><th>${esc(label(d))}</th>${s ? p.keys.map(k => `<th class="r">${esc(val(s, k))}</th>`).join('') : ''}<th class="r">${t('sum')}</th></tr></thead>${p.rows.map(r => `<tr><td>${esc(val(d, r.key))}</td>${s ? p.keys.map(k => `<td class="r">${k in r.cells ? fmtM(m, r.cells[k]) : '–'}</td>`).join('') : ''}<td class="r"><b>${fmtM(m, r.total)}</b></td></tr>`).join('')}<tr><td><b>${t('sum')}</b></td>${s ? p.keys.map(k => `<td></td>`).join('') : ''}<td class="r"><b>${fmtM(m, p.total)}</b></td></tr></table></div>`;
+  }
+  function chartCard(c, rs, id, removable) {
+    let [d, s, m] = c; if (m === 'avg' || m === 'days') s = ''; // averages do not stack
+    const spec = [d, s, m], p = pivotFor(spec, rs), tab = asTable[id];
+    const body = !p.rows.length ? `<p class="mu">${t('noData')}</p>` : tab ? pivotTable(spec, p) : (d === 'year' || d === 'month' ? columns : bars)(spec, p);
+    return `<div class="card"><div class="ch"><h3>${esc(chartTitle(spec))}</h3><button data-act="tab" data-id="${id}">${t(tab ? 'chart' : 'table')}</button>${removable ? `<button data-act="rmchart" data-id="${id}" aria-label="${t('remove')}" title="${t('remove')}">✕</button>` : ''}</div>${body}</div>`;
+  }
+  function parts([d, s, m], p, r) { // values beyond the eight colours share one grey segment
+    const seg = {}; for (const k of s ? p.keys : ['']) if (r.cells[k]) { const i = s ? colour(s, k) : 0, x = seg[i] = seg[i] || { i, v: 0, n: [] }; x.v += r.cells[k]; x.n.push(`${s ? val(s, k) + ': ' : ''}${fmtM(m, r.cells[k])}`); }
+    return Object.values(seg).map(x => ({ i: x.i, v: x.v, tip: `${val(d, r.key)} – ${x.n.join(', ')}` }));
+  }
+  const legend = ([d, s], p) => s && p.keys.length > 1 ? `<div class="leg">${p.keys.filter(k => colour(s, k) < 8).map(k => `<span><i style="background:var(--c${colour(s, k)})"></i>${esc(val(s, k))}</span>`).join('')}${p.keys.some(k => colour(s, k) === 8) ? `<span><i style="background:var(--c8)"></i>${t('other')}</span>` : ''}</div>` : '';
+  function bars(c, p) {
+    const max = Math.max(...p.rows.map(r => r.total), 1), top = p.rows.slice(0, 12), rest = p.rows.length - top.length;
+    return `<div class="hb">${top.map(r => `<div class="l">${esc(val(c[0], r.key).slice(0, 60))}</div><div class="t"><div class="stack" style="width:${r.total / max * 68}%">${parts(c, p, r).map(x => `<i tabindex="0" style="flex:${x.v} 0 0;background:var(--c${x.i})" data-tip="${esc(x.tip)}" aria-label="${esc(x.tip)}"></i>`).join('')}</div><span>${fmtM(c[2], r.total)}</span></div>`).join('')}</div>${rest > 0 ? `<p class="mu">+ ${rest} → ${t('table')}</p>` : ''}${legend(c, p)}`;
+  }
+  function columns(c, p) {
+    const max = Math.max(...p.rows.map(r => r.total), 1), many = p.rows.length > 14;
+    return `<div class="vb">${p.rows.map(r => `<div>${many ? '' : `<small>${fmtM(c[2], r.total)}</small>`}<div class="vs" style="height:${r.total / max * 84}%">${parts(c, p, r).map(x => `<i tabindex="0" style="flex:${x.v} 0 0;background:var(--c${x.i})" data-tip="${esc(x.tip)}" aria-label="${esc(x.tip)}"></i>`).join('')}</div></div>`).join('')}</div><div class="vl">${p.rows.map((r, i) => `<span>${many && i % Math.ceil(p.rows.length / 8) ? '' : esc(val(c[0], r.key))}</span>`).join('')}</div>${legend(c, p)}`;
+  }
+  const select = (name, opts, v, empty) => `<select data-s="${name}" aria-label="${name}">${empty ? '<option value="">–</option>' : ''}${opts.map(o => `<option value="${o}" ${o === v ? 'selected' : ''}>${esc(label(o))}</option>`).join('')}</select>`;
+  function vStats() {
+    const n = named(), M = Object.keys(Core.MEASURES), picks = (p, v) => `${t('rowsBy')} ${select(p + 0, DIMS, v[0])} ${t('splitBy')} ${select(p + 1, DIMS, v[1], true)} ${t('measure')} ${select(p + 2, M, v[2])}`;
+    return `<p class="mu">${t('reservedOut')}</p><h2>${t('pivot')}</h2><div class="card"><div class="bar">${picks('p', pv)}</div><br>${pivotTable(pv, pivotFor(pv, n))}</div>
+      <h2>${t('stats')}</h2><div class="bar" id="newchart">${picks('c', ['fac', 'gender', 'count'])}<button class="pri" data-act="addchart">${t('addChart')}</button><button data-act="resetcharts">${t('resetCharts')}</button></div><br><div class="cards">${charts.map((c, i) => chartCard(c, n, i, true)).join('')}</div>`;
+  }
+
+  /* ---------- records ---------- */
+  const COLS = [['project', r => r.project], ['num', r => +r.num || r.num], ['name', r => (r.last + ' ' + r.first).trim()], ['kind', r => val('kind', r.kind)], ['flow', r => val('flow', r.flow)], ['fac', r => r.fac], ['country', r => countryName(r.country)], ['uni', r => r.uni], ['start', r => r.start], ['end', r => r.end], ['total', r => r.total], ['coord', r => r.coord], ['status', r => t(r.status)]];
+  const rid = r => [conf.projects.find(p => p.label === r.project).id, r.tab, r.row].join('|');
+  const show = (c, v) => c === 'start' || c === 'end' ? fmtDate(v) : c === 'total' ? eur(v) : esc(v);
+  function table(rs) {
+    return `<div class="scroll card"><table><thead><tr>${COLS.map(([c]) => `<th class="${c === 'total' ? 'r' : ''}"><button data-act="sort" data-id="${c}">${t(c)}${sort[0] === c ? sort[1] > 0 ? ' ↑' : ' ↓' : ''}</button></th>`).join('')}</tr></thead>${rs.map(r => `<tr class="go" tabindex="0" data-act="rec" data-id="${esc(rid(r))}">${COLS.map(([c, f]) => `<td class="${c === 'total' ? 'r' : ''}">${show(c, f(r))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  }
+  function listed() {
+    const q = Core.norm(query), rs = recs().filter(r => !q || Core.norm([r.num, r.first, r.last, r.first, r.uni, r.country, countryName(r.country), r.fac].join(' ')).includes(q)), f = COLS.find(c => c[0] === sort[0]);
+    return f ? rs.sort((a, b) => { const x = f[1](a), y = f[1](b); return sort[1] * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), lang)); }) : rs;
+  }
+  function listBody() { const rs = listed(); return `<p class="mu">${rs.length} ${t('mobs')} · ${eur(Core.MEASURES.total(rs))}</p>${table(rs.slice(0, shown))}${rs.length > shown ? `<p><button data-act="more">${t('showMore')} (${rs.length - shown})</button></p>` : ''}`; }
+  const vList = () => `<div class="bar"><input id="q" type="search" size="34" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(query)}"><span class="sp"></span>${canEdit() ? `<select id="addp" aria-label="${t('project')}">${projects().map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('')}</select><button data-act="add" data-id="staff">+ ${t('staff')}</button><button data-act="add" data-id="student">+ ${t('student')}</button>` : ''}<button data-act="csv">${t('exportCsv')}</button></div><div id="lb">${listBody()}</div>`;
+  function csv() {
+    const q = s => '"' + String(s).replace(/"/g, '""') + '"', body = [COLS.map(c => q(t(c[0]))).join(';'), ...listed().map(r => COLS.map(([c, f]) => q(c === 'start' || c === 'end' ? fmtDate(f(r)) : c === 'total' ? String(f(r)).replace('.', ',') : f(r))).join(';'))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv' })); a.download = 'icm-mobility.csv'; a.click(); URL.revokeObjectURL(a.href);
+  }
+
+  function dialog(html) { const d = $('#dlg'); d.innerHTML = html + `<div class="bar"><span class="sp"></span><button data-act="close">${t('close')}</button></div>`; if (!d.open) d.showModal(); d.scrollTop = 0; }
+  const colName = c => { let s = ''; for (c++; c; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s; };
+  function fields(sh, row, part) {
+    const w = sh.rows[0].length, cells = sh.rows[row], out = [];
+    for (let c = 0; c < w; c++) {
+      const h = sh.rows[0][c]; if (!h && !cells[c]) continue;
+      const f = sh.formulas[row].includes(c), list = sh.lists[c];
+      out.push(`<label>${esc(head(h || colName(c)).replace(/\s+/g, ' '))}${f ? ' ƒ' : ''}<input data-part="${part}" data-c="${c}" value="${esc(cells[c])}" ${f || !canEdit() ? 'readonly' : ''} ${f ? `title="${t('formula')}"` : ''} ${list ? `list="l${part}${c}"` : ''}></label>${list ? `<datalist id="l${part}${c}">${[...new Set(list)].map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}`);
+    }
+    return `<div class="form">${out.join('')}</div>`;
+  }
+  let cur = null;
+  function record(id) {
+    const [pid, tab, row] = id.split('|'), p = data[pid], sh = p.tabs[tab], r = p.records.find(x => x.tab === tab && x.row === +row), ds = p.tabs[tab === 'staff' ? 'docStaff' : 'docStudent'], num = sh.rows[row][0];
+    const dr = ds ? ds.rows.findIndex((x, i) => i && x[0] && x[0] === num) : -1;
+    cur = { id, pid, parts: [{ sh, row: +row }] }; if (dr > 0) cur.parts.push({ sh: ds, row: dr }); cur.docs = ds; cur.num = num;
+    const link = r && /^https:\/\//.test(r.folder) ? r.folder : '';
+    dialog(`<h2>${esc(p.label)} · ${t('num')} ${esc(num)} ${r ? esc(r.first + ' ' + r.last) : ''}</h2>${link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(link)}">${t('folder')}</a>` : ''}${fields(sh, row, 0)}<h2>${t('docsOf')}</h2>${dr > 0 ? fields(ds, dr, 1) : `<p class="mu">${t('noDocs')}</p>${ds && canEdit() ? `<button data-act="adddocs">${t('addDocs')}</button>` : ''}`}
+      ${canEdit() ? `<div class="bar"><button class="pri" data-act="save">${t('save')}</button>${isAdmin() ? `<button class="dan" data-act="clear">${t('clear')}</button>` : ''}</div>` : `<p class="mu">${t('readOnly')}</p>`}`);
+  }
+  const target = p => ({ project: cur.pid, gid: p.sh.gid, row: p.row + 1, before: p.sh.rows[p.row] });
+  async function saveRecord(btn) {
+    btn.disabled = true;
+    let ok = true;
+    for (let i = 0; i < cur.parts.length && ok; i++) {
+      const p = cur.parts[i], ch = {}; document.querySelectorAll(`#dlg input[data-part="${i}"]:not([readonly])`).forEach(e => { if (e.value !== p.sh.rows[p.row][e.dataset.c]) ch[e.dataset.c] = e.value; });
+      if (Object.keys(ch).length) { ok = await write('saveRow', Object.assign(target(p), { changes: ch })); if (ok) p.sh = data[cur.pid].tabs[Object.keys(data[cur.pid].tabs).find(k => data[cur.pid].tabs[k]?.gid === p.sh.gid)]; }
+    }
+    btn.disabled = false; if (ok) $('#dlg').close(); // on failure the form stays open so nothing typed is lost
+  }
+
+  function vDocs() {
+    const SKIP = /^(c\. ?zmluvy|sazo|meno|priezvisko|koordinatorka|all|top up|)$/, need = {}, rows = [];
+    for (const r of named()) if (r.docRow !== undefined) {
+      const h = r.docSheet.rows[0], miss = [];
+      h.forEach((x, c) => { if (SKIP.test(Core.norm(x))) return; const k = x.replace(/\s+/g, ' ').trim(), n = need[k] = need[k] || [0, 0]; n[1]++; if (String(r.docSheet.rows[r.docRow][c] || '').trim()) n[0]++; else miss.push(head(k)); });
+      if (miss.length) rows.push([r, miss]);
+    }
+    return `<div class="card"><div class="hb">${Object.entries(need).map(([k, [a, b]]) => `<div class="l">${esc(head(k))}</div><div class="t"><div class="meter" style="flex:1;margin:0"><i style="width:${pct(a, b)}%"></i></div><span>${a} / ${b} ${t('complete')}</span></div>`).join('') || t('noData')}</div></div><h2>${t('missingDocs')} (${rows.length})</h2><div class="scroll card"><table><thead><tr><th>${t('project')}</th><th>${t('num')}</th><th>${t('name')}</th><th>${t('coord')}</th><th>${t('missing')}</th></tr></thead>${rows.map(([r, m]) => `<tr class="go" tabindex="0" data-act="rec" data-id="${esc(rid(r))}"><td>${esc(r.project)}</td><td>${esc(r.num)}</td><td>${esc(r.last + ' ' + r.first)}</td><td>${esc(r.coord)}</td><td>${m.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</td></tr>`).join('')}</table></div>`;
+  }
+
+  /* ---------- raw sheets ---------- */
+  function curSheet() { const p = data[grid.p] || projects()[0]; if (!p) return {}; grid.p = p.id; const sh = p.raw.sheets.find(s => s.gid === grid.gid) || p.raw.sheets[0]; grid.gid = sh.gid; return { p, sh }; }
+  function vSheets() {
+    const { p, sh } = curSheet(); if (!p) return '';
+    const w = Math.max(...sh.rows.map(r => { let n = r.length; while (n && !r[n - 1]) n--; return n; }), 1);
+    return `<div class="bar"><select id="gp" aria-label="${t('project')}">${projects().map(x => `<option value="${esc(x.id)}" ${x === p ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>${p.raw.sheets.map(s => `<button data-act="gid" data-id="${s.gid}" ${s === sh ? 'class="pri"' : ''}>${esc(s.name)}</button>`).join('')}<span class="sp"></span><a class="btn" target="_blank" rel="noopener" href="${esc(p.raw.url)}">${t('openSheet')}</a></div><p class="mu">${t(canEdit() ? 'clickEdit' : 'readOnly')}</p>
+      <div class="scroll sheet"><table><tr><td class="n"></td>${Array.from({ length: w }, (_, c) => `<td class="n" style="position:static">${colName(c)}</td>`).join('')}</tr>${sh.rows.map((r, i) => `<tr><td class="n">${i + 1}</td>${r.slice(0, w).map((v, c) => { const k = i + '_' + c, f = sh.formulas[i].includes(c); return `<td ${f ? 'class="f"' : `data-act="cell" tabindex="0"`} data-r="${i}" data-c="${c}" title="${esc(f ? t('formula') : v)}" style="${sh.bg[k] ? 'background:' + sh.bg[k] + ';' : ''}${sh.fg[k] ? 'color:' + sh.fg[k] : ''}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
+  }
+  function editCell(td) {
+    if (!canEdit() || td.querySelector('input')) return;
+    const { p, sh } = curSheet(), r = +td.dataset.r, c = +td.dataset.c, old = sh.rows[r][c], inp = document.createElement('input'); let done = false;
+    inp.value = old; if (sh.lists[c]) { const dl = document.createElement('datalist'); dl.id = 'cellist'; sh.lists[c].forEach(o => dl.append(new Option(o, o))); inp.setAttribute('list', 'cellist'); td.replaceChildren(inp, dl); } else td.replaceChildren(inp);
+    inp.focus(); inp.select();
+    const end = async save => { if (done) return; done = true; const v = inp.value; td.textContent = save ? v : old; if (save && v !== old && !await write('saveRow', { project: p.id, gid: sh.gid, row: r + 1, before: sh.rows[r], changes: { [c]: v } })) td.textContent = old; };
+    inp.onblur = () => end(true); inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); };
+  }
+
+  /* ---------- admin ---------- */
+  function vAdmin() {
+    const inp = (k, v, x = '') => `<input data-k="${k}" value="${esc(v)}" aria-label="${k}" ${x}>`, role = v => `<select data-k="role" aria-label="${t('role')}">${['coordinator', 'viewer', 'admin'].map(r => `<option value="${r}" ${r === v ? 'selected' : ''}>${t('r_' + r)}</option>`).join('')}</select>`;
+    const person = p => `<tr class="person"><td>${inp('name', p.name)}</td><td>${inp('email', p.email, 'type="email" size="30"')}</td><td>${role(p.role)}</td><td><button class="dan" data-act="rmrow">${t('remove')}</button></td></tr>`, proj = p => `<tr class="proj"><td>${inp('label', p.label, 'size="10"')}</td><td>${inp('id', p.id, 'size="54"')}</td><td><button class="dan" data-act="rmrow">${t('remove')}</button></td></tr>`;
+    vAdmin.person = person; vAdmin.proj = proj;
+    return `<h2>${t('accounts')}</h2><div class="card"><p class="mu">${t('owner')}: ${esc(conf.owner)}</p><div class="scroll"><table><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('role')}</th><th></th></tr></thead><tbody id="people">${conf.people.map(person).join('')}</tbody></table></div><br><div class="bar"><button data-act="addrow" data-id="person">+ ${t('addPerson')}</button><button class="pri" data-act="savepeople">${t('saveShort')}</button></div></div>
+      <h2>${t('projects')}</h2><div class="card"><p class="mu">${t('projNote')}</p><div class="scroll"><table><thead><tr><th>${t('project')}</th><th>${t('sheetLink')}</th><th></th></tr></thead><tbody id="projs">${conf.projects.map(proj).join('')}</tbody></table></div><br><div class="bar"><button data-act="addrow" data-id="proj">+ ${t('addProject')}</button><button class="pri" data-act="saveprojects">${t('saveShort')}</button></div></div>`;
+  }
+  const readRows = sel => [...document.querySelectorAll(sel)].map(tr => Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(e => [e.dataset.k, e.value.trim()])));
+
+  /* ---------- frame ---------- */
+  const VIEWS = { overview: vOverview, budget: vBudget, stats: vStats, list: vList, docs: vDocs, sheets: vSheets, admin: vAdmin };
+  function render() {
+    if ($('#app .sheet input') || (view === 'admin' && $('#people') && Object.keys(data).length < conf.projects.length)) return; // never wipe what is being typed
+    document.documentElement.lang = lang; document.documentElement.dataset.theme = store.get('theme', 'light'); for (const k in palette) delete palette[k];
+    const pop = $('details[data-pop][open]')?.dataset.pop, popY = $('details[data-pop][open] .pop')?.scrollTop, sc = $('main .scroll'), pos = [sc?.scrollTop, sc?.scrollLeft], loading = conf.projects.some(p => !data[p.id] && !failed[p.id]), any = projects().length, f = !['sheets', 'admin'].includes(view), on = Object.values(filters).some(x => x.length);
+    $('#app').innerHTML = `<header><div class="bar"><h1><span class="logo">ICM</span>${t('title').replace('ICM ', '')} <small>STU</small></h1><nav class="bar">${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<button data-act="view" data-id="${v}" ${v === view ? 'aria-current="page"' : ''}>${t(v)}</button>`).join('')}</nav><span class="sp"></span><span class="mu" title="${esc(me.email)}">${esc(me.name)}</span><button data-act="help">? ${t('help')}</button><button data-act="lang">${lang === 'en' ? 'SK' : 'EN'}</button><button data-act="theme">${store.get('theme', 'light') === 'dark' ? '☀ ' + t('light') : '☾ ' + t('dark')}</button><button data-act="refresh">${t('refresh')}</button></div>
+      ${f && any ? `<div class="bar filters">${MAIN.map(filterBox).join('')}${adv ? ADV.map(filterBox).join('') : ''}<button data-act="adv">${t(adv ? 'less' : 'more')}</button>${on ? `<button data-act="reset">${t('reset')}</button>` : ''}</div>` : ''}</header><main>${loading ? `<p class="mu" role="status">${t('loading')}</p>` : ''}<h2 class="pt">${t(view)}</h2><p class="mu">${t('h_' + view)}</p>${any || view === 'admin' ? VIEWS[view]() : notices()}</main>`;
+    if (pop) { const d = $(`details[data-pop="${pop}"]`); if (d) { d.open = true; $('.pop', d).scrollTop = popY; } }
+    const n = $('main .scroll'); if (n) { n.scrollTop = pos[0] || 0; n.scrollLeft = pos[1] || 0; }
+  }
+
+  const ACT = {
+    view(e) { view = e.dataset.id; render(); $('main .scroll')?.scrollTo(0, 0); }, lang() { lang = lang === 'en' ? 'sk' : 'en'; store.set('lang', lang); render(); }, theme() { store.set('theme', store.get('theme', 'light') === 'dark' ? 'light' : 'dark'); render(); },
+    async refresh(e) { e.disabled = true; toast(t('loading'), true); await loadAll(); $('#toast').hidden = true; }, adv() { adv = !adv; render(); }, reset() { filters = {}; render(); },
+    help() { dialog(`<h2>${t('help')}</h2>${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<p><b>${t(v)}</b><br>${t('h_' + v)}</p>`).join('')}<p>${t('clickEdit')}</p>`); },
+    uni(e) { uniDialog(e.dataset.p, e.dataset.uk); }, close() { $('#dlg').close(); }, more() { shown += 200; render(); }, rec(e) { record(e.dataset.id); },
+    sort(e) { sort = [e.dataset.id, sort[0] === e.dataset.id ? -sort[1] : 1]; if (view === 'list') $('#lb').innerHTML = listBody(); }, csv, tab(e) { asTable[e.dataset.id] = !asTable[e.dataset.id]; render(); },
+    rmchart(e) { charts.splice(+e.dataset.id, 1); asTable = {}; store.set('charts', charts); render(); }, resetcharts() { charts = DEFAULT_CHARTS.slice(); asTable = {}; store.set('charts', charts); render(); },
+    addchart() { charts.unshift([0, 1, 2].map(i => $(`#newchart [data-s=c${i}]`).value)); asTable = {}; store.set('charts', charts); render(); },
+    async add(e) {
+      const pid = $('#addp').value, tab = e.dataset.id, sh = data[pid].tabs[tab];
+      // The sheets hold numbered empty rows prepared in advance: use the first one without any typed value.
+      const free = sh.rows.findIndex((r, i) => i && Core.num(r[0]) !== null && r.every((v, c) => !c || !v || sh.formulas[i].includes(c)));
+      if (free > 0) return record([pid, tab, free].join('|'));
+      e.disabled = true; const res = await write('addRow', { project: pid, gid: sh.gid }); e.disabled = false; if (res) record([pid, tab, res.row - 1].join('|')); },
+    save(e) { saveRecord(e); }, async clear() { if (confirm(t('clearQ')) && await write('clearRow', target(cur.parts[0]))) $('#dlg').close(); },
+    async adddocs(e) { e.disabled = true; const p = cur.parts[0], h = p.sh.rows[0].map(Core.norm), dh = cur.docs.rows[0].map(Core.norm), values = { 0: cur.num }; ['meno', 'priezvisko', 'koordinatorka'].forEach(k => { if (dh.includes(k)) values[dh.indexOf(k)] = p.sh.rows[p.row][h.indexOf(k)]; }); if (await write('addRow', { project: cur.pid, gid: cur.docs.gid, values })) record(cur.id); else e.disabled = false; },
+    gid(e) { grid.gid = +e.dataset.id; render(); $('main .scroll').scrollTo(0, 0); }, cell: editCell,
+    rmrow(e) { e.closest('tr').remove(); }, addrow(e) { const k = e.dataset.id; $(k === 'person' ? '#people' : '#projs').insertAdjacentHTML('beforeend', vAdmin[k](k === 'person' ? { name: '', email: '', role: 'coordinator' } : { label: '', id: '' })); },
+    async savepeople() { const r = await write('savePeople', { people: readRows('.person') }); if (r) { conf.people = r === true ? [] : r; render(); } },
+    async saveprojects() { const r = await write('saveProjects', { projects: readRows('.proj') }); if (r) { conf.projects = r; data = {}; failed = {}; filters = {}; await loadAll(); } },
+  };
+  document.addEventListener('click', e => {
+    document.querySelectorAll('details[data-pop][open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+    const a = e.target.closest('[data-act]'); if (a && !e.target.closest('input')) ACT[a.dataset.act](a);
+    const s = e.target.closest('.region>summary'); if (s) { e.preventDefault(); const k = s.parentNode.dataset.region; open.has(k) ? open.delete(k) : open.add(k); render(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-act],td[data-act]')) { e.preventDefault(); ACT[e.target.dataset.act](e.target); } });
+  document.addEventListener('change', e => {
+    const x = e.target;
+    if (x.dataset.f) { const s = new Set(filters[x.dataset.f]); x.checked ? s.add(x.value) : s.delete(x.value); filters[x.dataset.f] = [...s]; shown = 100; render(); }
+    else if (x.id === 'gp') { grid.p = x.value; grid.gid = null; render(); }
+    else if (/^p\d$/.test(x.dataset.s || '')) { pv[+x.dataset.s[1]] = x.value; store.set('pivot', pv); render(); }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; shown = 100; $('#lb').innerHTML = listBody(); } });
+  const tip = e => { const el = e.target.closest?.('[data-tip]'), b = $('#tip'); b.hidden = !el; if (el) { b.textContent = el.dataset.tip; const r = el.getBoundingClientRect(); b.style.left = Math.max(4, Math.min(r.left, innerWidth - b.offsetWidth - 8)) + 'px'; b.style.top = Math.max(4, r.top - b.offsetHeight - 6) + 'px'; } };
+  document.addEventListener('mouseover', tip); document.addEventListener('focusin', tip);
+
+  document.documentElement.dataset.theme = store.get('theme', 'light');
+  $('#app').innerHTML = `<div class="load">${t('loading')}</div>`;
+  call('boot').then(b => { conf = b; me = b.me; if (!conf.projects.length && isAdmin()) view = 'admin'; render(); loadAll(); }, e => { $('#app').innerHTML = `<div class="load"><div class="card"><h2>${t('signIn')}</h2><p>${esc(message(e))}</p><a class="btn" href="https://accounts.google.com/AccountChooser">${t('switchAcc')}</a></div></div>`; });
+  // Pick up edits made directly in Google Sheets, but not while someone is typing here.
+  setInterval(() => { if (conf && !document.hidden && !$('#dlg').open && view !== 'admin') loadAll(); }, 5 * 60 * 1000);
+})();
+</script>

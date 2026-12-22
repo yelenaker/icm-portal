@@ -1,0 +1,225 @@
+<script>
+/* Pure data logic: no page access, so test/run.mjs can run it in Node. */
+var Core = (function () {
+  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const isErr = s => /^#/.test(s);
+
+  function num(v) {
+    if (typeof v === 'number') return v;
+    let s = String(v == null ? '' : v).replace(/[\s\u00a0\u202f€]/g, '');
+    if (!/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
+    const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+    if (c >= 0 && d >= 0) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    else if (/^-?\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
+    else s = s.replace(',', '.');
+    return isNaN(s) ? null : +s;
+  }
+  function date(v) {
+    const s = String(v == null ? '' : v).trim(), p = x => String(x).padStart(2, '0');
+    let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/);
+    if (m) return +m[1] > 1901 ? m[0] : '';
+    m = s.match(/^(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{4})$/);
+    return m && +m[2] <= 12 && +m[1] <= 31 && +m[3] > 1901 ? m[3] + '-' + p(m[2]) + '-' + p(m[1]) : '';
+  }
+
+  /* The 12 Erasmus+ regions from the guide, as ISO country codes. */
+  const REGIONS = {
+    1: 'AL BA XK ME', 2: 'AM AZ BY GE MD UA', 3: 'DZ EG IL JO LB LY MA PS SY TN', 4: 'RU',
+    5: 'BD BT CN PH IN ID KH KP LA MY MV MM MN NP PK LK TH VN BN HK JP KR MO SG TW', 6: 'AF KZ KG TJ TM UZ',
+    7: 'IQ IR YE BH QA KW OM SA AE', 8: 'CK FJ KI MH FM NR NU PW PG WS SB TO TV VU TL AU NZ',
+    9: 'AO BJ BW BF BI TD DJ ER SZ ET GA GM GH GN GW ZA SS CM CV KE KM CG CD LS LR MG MW ML MR MU MZ NA NE NG CI GQ RW SN SC SL SO CF SD ST TZ TG UG ZM ZW',
+    10: 'AR BO BR CL EC GT HN CO CR MX NI PA PY PE SV UY VE', 11: 'AG BS BB BZ DM DO GD GY HT JM CU SR KN LC VC TT', 12: 'US CA',
+  };
+  const REGION_OF = {}, CODE_OF = {
+    'juhoafricka republika': 'ZA', 'south africa': 'ZA', "lao people's democratic republic": 'LA', usa: 'US', macau: 'MO', macao: 'MO', 'cabo verde': 'CV', kapverdy: 'CV',
+    palestine: 'PS', palestina: 'PS', 'hong kong': 'HK', myanmar: 'MM', 'russian federation': 'RU', 'ivory coast': 'CI', congo: 'CG', 'democratic republic of the congo': 'CD', 'republic of korea': 'KR',
+  };
+  for (const r in REGIONS) for (const c of REGIONS[r].split(' ')) {
+    REGION_OF[c] = r;
+    for (const l of ['en', 'sk']) CODE_OF[norm(new Intl.DisplayNames([l], { type: 'region' }).of(c)).replace(/ & /g, ' and ')] = c;
+  }
+  // "Montenegro (FIIT)", "Brazil PRESUN NA KOLUMBIU" -> the country itself
+  const cleanCountry = s => String(s || '').replace(/\(.*$/s, '').replace(/\bPRESUN\b.*$/s, '').replace(/\s+/g, ' ').trim();
+  const countryCode = s => CODE_OF[norm(cleanCountry(s)).replace(/ & /g, ' and ')] || '';
+  const uniKey = s => norm(String(s || '').replace(/\([^)]*\)?/g, '').replace(/;.*$/s, '')).replace(/[^a-z0-9]/g, '');
+  const sameUni = (a, b) => a === b || (Math.min(a.length, b.length) >= 14 && (a.startsWith(b) || b.startsWith(a)));
+
+  const TABS = [['staff', /^vyucba/], ['student', /^studium/], ['docStaff', /^doc.?staff/], ['docStudent', /^doc.?student/], ['plan', /^plan$/], ['cancelled', /^zrusen/]];
+  const FIELDS = {
+    fac: ['fakulta stu'], coord: ['koordinatorka'], flow: ['flow'], kind: ['type', 'trvanie'], first: ['meno'], last: ['priezvisko'], folder: ['folder'],
+    country: ['krajina'], uni: ['univerzita'], start: ['zaciatok'], end: ['koniec'], grant: ['grant-i'], travel: ['grant cestovne'], incl: ['grant inkluzia'],
+    total: ['celkovy'], gender: ['pohlavie'], level: ['stupen'], year: ['ak. rok'], nationality: ['nationality'], housing: ['platba ubytovania'], tickets: ['platba leteniek'],
+  };
+  const OPTIONAL = { level: 1, folder: 1, housing: 1 };
+
+  function cols(header) {
+    const h = header.map(norm), out = {};
+    for (const f in FIELDS) out[f] = h.findIndex(x => FIELDS[f].includes(x));
+    return out;
+  }
+  const cell = (sh, r, c) => c < 0 ? '' : (sh.rows[r] || [])[c] || '';
+  const typed = (sh, r, c) => c < 0 ? '' : r + '_' + c in sh.typed ? sh.typed[r + '_' + c] : cell(sh, r, c);
+
+  function kindOf(tab, raw) {
+    const k = norm(raw);
+    if (tab === 'staff') return k.startsWith('trai') ? 'training' : k.startsWith('teach') ? 'teaching' : '';
+    return k.startsWith('dlh') ? 'long' : k.startsWith('krat') ? 'short' : '';
+  }
+  // 'ok' marks green travel in the staff sheets; the student sheets name the vehicle.
+  function greenOf(s) {
+    const g = norm(s);
+    if (/autobus|\bbus/.test(g)) return 'bus';
+    if (/vlak|train/.test(g)) return 'train';
+    if (/carpool|shared|spolujazd/.test(g)) return 'carpool';
+    return /^ok/.test(g) ? 'green' : g ? 'no' : '';
+  }
+  const reimbursed = s => { const m = String(s).match(/(\d+(?:[.,]\d{1,2})?)\s*(?:eur|€)?\s*$/i); return m ? num(m[1]) : null; };
+  // 1 Sep to 15 Feb = winter semester, the rest up to 31 Aug = summer
+  const semester = d => !d ? '' : d.slice(5) >= '09-01' || d.slice(5) <= '02-15' ? 'winter' : 'summer';
+
+  /** raw = one project as sent by load_(); returns records, plan and warnings. */
+  function parse(raw, label, today) {
+    const T = {}, warnings = [];
+    for (const [k, re] of TABS) { T[k] = raw.sheets.find(s => re.test(norm(s.name))); if (!T[k]) warnings.push({ type: 'tab', name: k }); }
+    const records = [];
+    for (const tab of ['staff', 'student']) {
+      const sh = T[tab]; if (!sh || !sh.rows.length) continue;
+      const C = cols(sh.rows[0]), ds = T[tab === 'staff' ? 'docStaff' : 'docStudent'], docs = {};
+      for (const f in C) if (C[f] < 0 && !OPTIONAL[f]) warnings.push({ type: 'col', name: FIELDS[f].join('/'), sheet: sh.name });
+      const dh = ds ? (ds.rows[0] || []).map(norm) : [], D = { green: dh.indexOf('green travel'), visa: dh.indexOf('visa'), reimb: dh.indexOf('reimbursement') };
+      if (ds) ds.rows.forEach((r, i) => { if (i && r[0]) docs[r[0]] = i; });
+      for (let r = 1; r < sh.rows.length; r++) {
+        const g = f => { const v = String(cell(sh, r, C[f])).trim(); return isErr(v) ? '' : v; };
+        const n = f => num(typed(sh, r, C[f]));
+        const last = g('last'), uni = g('uni'), country = g('country');
+        if (!last && !uni && !country) continue;
+        const start = date(typed(sh, r, C.start)), end = date(typed(sh, r, C.end)), code = countryCode(country), dr = docs[sh.rows[r][0]];
+        const dc = c => dr === undefined ? '' : String(cell(ds, dr, c)).trim();
+        const visa = norm(dc(D.visa)), total = n('total'), year = g('year');
+        records.push({
+          project: label, tab, sheet: sh, row: r, num: sh.rows[r][0], docSheet: ds, docRow: dr,
+          first: g('first'), last, folder: g('folder'), fac: g('fac'), coord: g('coord'), flow: g('flow').toUpperCase(), kind: kindOf(tab, g('kind')),
+          country: code || cleanCountry(country), region: REGION_OF[code] || '', uni: uni.replace(/\s+/g, ' '), uk: uniKey(uni),
+          start, end, days: start && end && end >= start ? Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1 : null,
+          grant: n('grant') || 0, travel: n('travel') || 0, incl: n('incl') || 0, total: total || 0, badTotal: total === null && !!last,
+          gender: g('gender').toUpperCase(), level: g('level').replace(/\D/g, ''), year: /^20\d\d\/20\d\d$/.test(year) ? year : '', nationality: g('nationality'),
+          semester: semester(start), month: start.slice(0, 7), green: greenOf(dc(D.green)), visa: visa && !/^(-|nepotreb|nie)/.test(visa) ? 'yes' : '', reimb: reimbursed(dc(D.reimb)) || 0,
+          status: !last ? 'reserved' : !start || !end ? 'undated' : end < today ? 'completed' : start > today ? 'upcoming' : 'ongoing',
+        });
+      }
+    }
+    const plan = T.plan ? parsePlan(T.plan, label, warnings) : [];
+    for (const r of records) {
+      const p = r.uk && (plan.find(u => u.uk === r.uk) || plan.find(u => sameUni(u.uk, r.uk)));
+      if (p) { r.uk = p.uk; if (p.region) r.region = p.region; }
+    }
+    const cancelled = T.cancelled ? T.cancelled.rows.filter(r => num(r[0]) !== null && r.filter(String).length > 4).map(r => ({
+      project: label, num: r[0], fac: r[1], flow: r.find(x => x === 'IN' || x === 'OUT') || '',
+    })) : [];
+    return { label, raw, tabs: T, records, plan, cancelled, warnings, sheetTotals: sheetTotals(raw) };
+  }
+
+  /* What the Budget Overview tab itself says, to point out where the two disagree. */
+  function sheetTotals(raw) {
+    const sh = raw.sheets.find(s => norm(s.name) === 'budget overview'), r = sh ? sh.rows.findIndex(x => x[0] === 'TOTAL') : -1;
+    if (r < 0) return null;
+    const h = sh.rows[0].map(norm), at = re => { const c = h.findIndex(x => re.test(x)); return c < 0 ? null : num(typed(sh, r, c)); };
+    return { budget: at(/^mobility budget/), used: at(/^total used/) };
+  }
+
+  const PLAN_KINDS = { teaching: 'teaching', training: 'training', studies: 'long', 'phd short': 'short' };
+  /* The column layout differs by year (2023 and 2024 have an extra column), so everything is anchored on headers. */
+  function parsePlan(sh, label, warnings) {
+    const h1 = (sh.rows[0] || []).map(norm), h2 = (sh.rows[1] || []).map(norm);
+    const typ = h2.findIndex(x => /^typ/.test(x)), out = h1.findIndex(x => x.startsWith('stu (outgoing')), inn = h1.findIndex(x => x.startsWith('partner (incoming'));
+    const R = 0, K = h2.indexOf('krajina'), U = h2.indexOf('university');
+    const B = h1.findIndex(x => x.startsWith('rozpocet v zmluve')), M = h1.findIndex(x => x.startsWith('no. mobility v zmluve'));
+    if (typ < 0 || U < 0 || out < 0 || inn < 0 || B < 0) { warnings.push({ type: 'plan', sheet: sh.name }); if (typ < 0 || U < 0) return []; }
+    const o0 = typ + 1, i0 = o0 + 6, V = (r, c) => num(typed(sh, r, c)) || 0;
+    const unis = []; let u = null, region = '', country = '', group = null;
+    for (let r = 2; r < sh.rows.length; r++) {
+      const type = PLAN_KINDS[norm(cell(sh, r, typ))];
+      const reg = num(typed(sh, r, R)), c = cleanCountry(cell(sh, r, K)), name = String(cell(sh, r, U)).replace(/\s+/g, ' ').trim();
+      if (name && type) {
+        const newRegion = reg !== null && String(reg) !== region;
+        if (reg !== null) region = String(reg);
+        if (c) country = c;
+        // Some rows only have the country total, in the column to the right (2026, Barbados).
+        let b = num(typed(sh, r, B));
+        if (b === null && c && !cell(sh, r, B)) b = num(typed(sh, r, B + 1));
+        // An empty budget cell belongs to the merged cell above it: those universities share one budget.
+        if (b !== null || !group || newRegion) group = { budget: b, contracted: num(typed(sh, r, M)), unis: [], region };
+        const uk = uniKey(name), old = unis.find(x => x.uk === uk);
+        if (old) { // the same university planned twice, e.g. for two faculties
+          u = old;
+          if (old.group !== group) {
+            if (group.budget !== null) old.group.budget = (old.group.budget || 0) + group.budget;
+            old.group.contracted = (old.group.contracted || 0) + (group.contracted || 0);
+            group = old.group;
+          }
+        } else {
+          u = { project: label, uk, name, country: countryCode(country) || country, region, group, agreed: false, plan: { OUT: {}, IN: {} }, planned: 0, plannedNo: 0 };
+          unis.push(u); group.unis.push(u);
+        }
+      }
+      if (!u || !type) continue;
+      for (const [f, c0] of [['OUT', o0], ['IN', i0]]) {
+        const p = u.plan[f][type] = u.plan[f][type] || { no: 0, sum: 0 };
+        p.no += V(r, c0); p.sum += V(r, c0 + 4);
+        u.plannedNo += V(r, c0); u.planned += V(r, c0 + 4);
+      }
+      if (sh.rows[r].some(x => /^(agreed|schvalene)$/.test(norm(x)))) u.agreed = true;
+    }
+    return unis;
+  }
+
+  /** Budget by region. records: already filtered. Money is counted once per shared budget. */
+  function budget(plan, records) {
+    const regions = {}, get = r => regions[r] = regions[r] || { region: r, unis: [], budget: 0, used: 0, reserved: 0, count: 0, contracted: 0 };
+    const groups = new Set();
+    for (const p of plan) {
+      const recs = records.filter(r => r.project === p.project && r.uk === p.uk);
+      const x = Object.assign({}, p, sums(recs), { recs });
+      get(p.region).unis.push(x);
+      groups.add(p.group);
+    }
+    for (const g of groups) {
+      const mine = g.unis.filter(u => plan.includes(u)); if (!mine.length) continue;
+      const R = get(g.region), planned = mine.reduce((s, u) => s + u.planned, 0);
+      R.budget += g.budget === null ? planned : g.budget; R.contracted += g.contracted || 0;
+    }
+    // Mobilities whose university is not in Plán still spend money, so they stay visible.
+    const known = new Set(plan.map(p => p.project + p.uk)), rest = {};
+    for (const r of records) if (!known.has(r.project + r.uk)) (rest[r.project + '|' + r.uk + '|' + r.country] = rest[r.project + '|' + r.uk + '|' + r.country] || []).push(r);
+    for (const k in rest) { const r = rest[k][0]; get(r.region).unis.push(Object.assign({ project: r.project, uk: r.uk, name: r.uni, country: r.country, region: r.region, group: null, plan: null, planned: 0, plannedNo: 0, recs: rest[k] }, sums(rest[k]))); }
+    for (const R of Object.values(regions)) for (const u of R.unis) { R.used += u.used; R.reserved += u.reserved; R.count += u.count; }
+    return Object.values(regions).sort((a, b) => (+a.region || 99) - (+b.region || 99));
+  }
+  function sums(recs) {
+    const o = { used: 0, reserved: 0, count: 0 };
+    for (const r of recs) if (r.status === 'reserved') o.reserved += r.total; else { o.used += r.total; o.count++; }
+    return o;
+  }
+
+  const MEASURES = {
+    count: r => r.length, total: r => add(r, 'total'), grant: r => add(r, 'grant'), travel: r => add(r, 'travel'), incl: r => add(r, 'incl'),
+    avg: r => r.length ? add(r, 'total') / r.length : 0, reimb: r => add(r, 'reimb'), visa: r => r.filter(x => x.visa).length,
+    days: r => { const d = r.filter(x => x.days); return d.length ? add(d, 'days') / d.length : 0; },
+  };
+  const add = (r, f) => r.reduce((s, x) => s + x[f], 0);
+
+  /** Pivot: rows by `dim`, columns by `split` (optional), one measure. */
+  function pivot(records, dim, split, measure) {
+    const rows = new Map(), keys = new Set(), M = MEASURES[measure];
+    for (const r of records) {
+      const a = r[dim], b = split ? r[split] : '';
+      if (!rows.has(a)) rows.set(a, new Map());
+      const m = rows.get(a); if (!m.has(b)) m.set(b, []); m.get(b).push(r); keys.add(b);
+    }
+    const out = [...rows].map(([key, m]) => ({ key, cells: Object.fromEntries([...m].map(([k, v]) => [k, M(v)])), total: M([].concat(...m.values())) }));
+    return { rows: out, keys: [...keys], total: M(records) };
+  }
+
+  return { norm, num, date, parse, budget, pivot, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
+})();
+</script>
