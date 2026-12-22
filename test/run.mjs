@@ -68,41 +68,54 @@ assert.equal(Core.MEASURES.perDay([rec({}), rec({ total: 20 }), rec({ days: null
   assert.equal([...Core.filledRows(p, st)].join(), '0,1'); assert.equal([...Core.filledRows(p, ds)].join(), '0,1');
 }
 
-/* ---- Code.gs: access rules and writes ---- */
-function server({ user, people = [], cells = [], formulas = {} }) {
-  const log = [], props = { OWNER: 'owner@x.sk', PEOPLE: JSON.stringify(people), PROJECTS: JSON.stringify([{ label: '2023', id: 'P' }]) };
-  const range = (r, c, h = 1, w = 1) => ({
-    getDisplayValues: () => Array.from({ length: h }, (_, i) => Array.from({ length: w }, (_, j) => String(cells[r - 1 + i]?.[c - 1 + j] ?? ''))),
-    getValues: () => Array.from({ length: h }, (_, i) => [cells[r - 1 + i]?.[0]]),
-    getFormulas: () => [Array.from({ length: w }, (_, j) => formulas[c - 1 + j] || '')], getFormulasR1C1: () => [Array.from({ length: w }, (_, j) => formulas[c - 1 + j] || '')],
-    setValue: v => log.push([r, c, v]), setFormulaR1C1: v => log.push([r, c, 'F' + v]), clearContent: () => log.push([r, c, null]), copyTo: () => {},
-  });
-  const sh = { getSheetId: () => 7, getLastRow: () => cells.length, getLastColumn: () => cells[0].length, getMaxRows: () => 99, getRange: range, insertRowAfter: r => log.push(['insert', r]) };
-  const ctx = vm.createContext({
-    console: { log() {} }, Session: { getActiveUser: () => ({ getEmail: () => user }) }, LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => props[k] = v }) },
-    SpreadsheetApp: { flush() {}, openById: id => { if (id !== 'P') throw new Error('no such file'); return { getSheets: () => [sh] }; }, CopyPasteType: {} },
-  });
-  vm.runInContext(read('Code.gs'), ctx);
-  return { api: ctx.api, log, props };
+/* ---- api.html: sign-in, reading, the local copy and writes, against a fake Google ---- */
+const ID = 'P'.repeat(30), plainOf = x => JSON.parse(JSON.stringify(x));
+const box = (o = {}) => ({ o, getItem: k => o[k] ?? null, setItem: (k, v) => o[k] = v, removeItem: k => delete o[k], clear() { for (const k in o) delete o[k]; } });
+function browser({ cells = [], hash = '', token = true, status = 200, ses = box(), loc = box() } = {}) {
+  const sent = [], kept = {}, went = [];
+  if (token) ses.o['icm.token'] = JSON.stringify({ value: 'T', until: Date.now() + 1e6 });
+  loc.o['icm.projects'] = JSON.stringify([{ label: '2025', id: ID }]);
+  const fetch = async (url, o) => {
+    if (o.method === 'POST') sent.push([url.split(ID)[1], JSON.parse(o.body)]);
+    const range = decodeURIComponent(new URL(url).searchParams.get('ranges') || ''), row = +(/!A(\d+)/.exec(range) || [])[1];
+    return { ok: status === 200, status, json: async () => ({ email: 'a@x.sk', properties: { title: 'T' }, sheets: [{ properties: { sheetId: 7, title: "O'K", gridProperties: { rowCount: 3 } }, data: [{ rowData: (row ? cells.slice(row - 1, row) : cells).map(values => ({ values })) }] }] }) };
+  };
+  const ctx = vm.createContext({ Core, URLSearchParams, URL, Response, crypto: globalThis.crypto, console, setTimeout, clearTimeout, fetch, sessionStorage: ses, localStorage: loc, BroadcastChannel: class { postMessage() {} },
+    location: { origin: 'https://x.io', pathname: '/p/', hash, assign: u => went.push(u), replace: u => went.push(u) }, history: { replaceState() {} }, window: { close() {}, open: () => null },
+    caches: { open: async () => ({ put: async (k, r) => kept[k] = await r.text(), match: async k => kept[k] && new Response(kept[k]), delete: async k => delete kept[k] }), delete: async () => { for (const k in kept) delete kept[k]; } } });
+  vm.runInContext(read('api.html').replace(/<\/?script>/g, '') + ';this.Api = Api', ctx);
+  return { Api: ctx.Api, sent, kept, went, ses, loc };
 }
-const cells = [['No', 'Name', 'Sum', 'Phone'], [1, 'Ann', '5', ''], [2, 'Bob', '6', '']], F = { 2: '=1' };
-const row = { project: 'P', gid: 7, row: 2, before: ['1', 'Ann', '5', ''] };
-const people = [{ email: 'c@x.sk', name: 'C', role: 'coordinator' }, { email: 'v@x.sk', name: 'V', role: 'viewer' }];
-assert.throws(() => server({ user: 'x@x.sk' }).api('boot'), /NO_ACCESS/); assert.throws(() => server({ user: '' }).api('boot'), /NO_EMAIL/);
-assert.throws(() => server({ user: 'v@x.sk', people }).api('saveRow', row), /FORBIDDEN/);
-for (const a of ['clearRow', 'savePeople', 'saveProjects']) assert.throws(() => server({ user: 'c@x.sk', people }).api(a, row), /FORBIDDEN/);
-assert.equal(server({ user: 'c@x.sk', people }).api('boot').people, null);
-let s = server({ user: 'c@x.sk', people, cells, formulas: F });
-s.api('saveRow', { ...row, changes: { 1: 'Eve', 3: '0903 111' } }); assert.deepEqual(s.log, [[2, 2, 'Eve'], [2, 4, "'0903 111"]]); // only the changed cells
-s = server({ user: 'c@x.sk', people, cells, formulas: F });
-assert.throws(() => s.api('saveRow', { ...row, before: ['1', 'Old', '5', ''], changes: { 1: 'Eve' } }), /CONFLICT/);
-assert.throws(() => s.api('saveRow', { ...row, changes: { 1: 'Eve', 2: '9' } }), /FORMULA/); assert.throws(() => s.api('saveRow', { ...row, changes: { 1: '=A1' } }), /FORMULA/);
-assert.throws(() => s.api('load', { project: 'other' }), /UNKNOWN_PROJECT/); assert.deepEqual(s.log, []);
-assert.equal(s.api('addRow', { project: 'P', gid: 7 }).row, 4); assert.deepEqual(s.log, [[4, 3, 'F=1'], [4, 1, '3']]);
-s = server({ user: 'owner@x.sk', cells, formulas: F });
-s.api('clearRow', row); assert.deepEqual(s.log, [[2, 2, null]]); // number and formula stay
-s.api('savePeople', { people: [{ name: 'New', email: ' New@X.sk ', role: 'coordinator' }] }); assert.match(s.props.PEOPLE, /"new@x.sk"/);
-assert.throws(() => s.api('savePeople', { people: [{ name: 'N', email: 'bad', role: 'admin' }] }), /BAD_PERSON/);
-assert.throws(() => s.api('saveProjects', { projects: [{ label: '2027', id: 'missing' }] }), /no such file/);
+const X = (v, n, f, type) => ({ formattedValue: v, effectiveValue: { numberValue: n }, userEnteredValue: f && { formulaValue: f }, effectiveFormat: { numberFormat: { type } } });
+const grid = [[X('No'), X('Name'), X('Sum'), X('From')], [X('1', 1), X('Ann'), X('5', 5, '=1'), X('1.9.2025', 45901, '', 'DATE')], [{}, {}, X('0', 0, '=1')]];
+const at = { project: ID, gid: 7, row: 2, before: ['1', 'Ann', 'old result', '1.9.2025'] };
+let b = browser({ cells: grid }), raw = plainOf(await b.Api.call('load', { project: ID }));
+assert.deepEqual(raw.sheets[0].rows, [['No', 'Name', 'Sum', 'From'], ['1', 'Ann', '5', '1.9.2025']]); // the formula-only tail is dropped
+assert.equal(raw.sheets[0].typed['1_3'], '2025-09-01'); assert.deepEqual(raw.sheets[0].formulas[1], [2]); assert.equal(raw.sheets[0].typed['2_2'], undefined);
+await b.Api.call('saveRow', { ...at, changes: { 1: 'Eve', 3: '0903 111' } });
+assert.deepEqual(b.sent[0], ['/values:batchUpdate', { valueInputOption: 'USER_ENTERED', data: [{ range: "'O''K'!B2", values: [['Eve']] }, { range: "'O''K'!D2", values: [["'0903 111"]] }] }]); // only the changed cells
+b = browser({ cells: grid });
+await assert.rejects(b.Api.call('saveRow', { ...at, before: ['1', 'Old', '5', '1.9.2025'], changes: { 1: 'Eve' } }), /CONFLICT/);
+await assert.rejects(b.Api.call('saveRow', { ...at, changes: { 2: '9' } }), /FORMULA/); await assert.rejects(b.Api.call('saveRow', { ...at, changes: { 1: ' =A1' } }), /FORMULA/);
+await assert.rejects(b.Api.call('clearRow', { ...at, before: ['1', 'Old', '5', ''] }), /CONFLICT/); assert.equal(b.sent.length, 0); // nothing was written
+await b.Api.call('clearRow', at); assert.deepEqual(b.sent[0][1].data.map(d => d.range), ["'O''K'!B2", "'O''K'!D2"]); // number and formula stay
+b = browser({ cells: grid }); assert.equal((await b.Api.call('addRow', { project: ID, gid: 7, values: { 1: '+421 9', 2: 'x' } })).row, 3);
+let q = b.sent[0][1].requests; assert.ok(!q.some(r => r.appendDimension)); assert.ok(q.some(r => r.insertDimension)); // the next row holds something: insert, never overwrite
+assert.deepEqual(q.filter(r => r.updateCells).map(r => [r.updateCells.range.startRowIndex, r.updateCells.range.startColumnIndex, r.updateCells.rows[0].values[0].userEnteredValue]), [[2, 0, { numberValue: 2 }], [2, 1, { stringValue: '+421 9' }]]);
+await assert.rejects(browser({ token: false }).Api.call('load', { project: ID }), /EXPIRED/); await assert.rejects(browser({ token: false }).Api.call('saveRow', at), /EXPIRED/);
+await assert.rejects(browser({ status: 401 }).Api.call('load', { project: ID }), /EXPIRED/); await assert.rejects(browser({ status: 403 }).Api.call('load', { project: ID }), /NO_ACCESS/);
+{ // the local copy never holds personal details, and the statistics from it are the same
+  const secret = ['Číslo pasu', 'Telefón', 'Email', 'Adresa', 'Dátum narodenia', 'Folder'], st = sheet('výučba_tréning', [[...H.map(h => h === 'Folder' ? 'x' : h), ...secret], [...S('1', 'One', 'Uni', '100'), ...secret.map(() => 'SECRET')]]);
+  st.typed['1_' + H.length] = 'SECRET'; const gone = sheet('Zrušené mobility', [['1', 'UM', 'SECRET', 'IN', 'SECRET', 'SECRET']]), docs = sheet('doc_staff', [['No', 'Visa', 'Pas'], ['1', 'ok', 'SECRET']]), other = sheet('projektoví manažéri', [['SECRET']]);
+  const full = { sheets: [st, gone, docs, other] }, lean = browser().Api.lean(full); assert.ok(!JSON.stringify(lean).includes('SECRET'));
+  const [p1, p2] = [full, lean].map(r => { const p = Core.parse(r, '2025', '2025-10-01'); return plainOf([p.records.map(({ sheet, docSheet, folder, ...r }) => r), p.cancelled, p.plan]); }); assert.deepEqual(p1, p2); assert.equal(p1[1].length, 1);
+}
+b = browser({ cells: grid }); await b.Api.call('load', { project: ID }); await new Promise(f => setTimeout(f, 20)); assert.ok((await b.Api.call('copy', { project: ID })).raw);
+{ // sign-in: the answer counts only for the request this tab made
+  const ses = box(); let a = browser({ token: false, ses }); a.Api.renew(); const u = new URL(a.went[0]).searchParams; assert.equal(u.get('redirect_uri'), 'https://x.io/p/'); assert.equal(u.get('prompt'), 'none');
+  assert.equal(browser({ token: false, hash: '#state=page.fake&access_token=EVIL&expires_in=3599' }).Api.arrive(), 'failed');
+  a = browser({ token: false, ses, hash: '#state=' + u.get('state') + '&access_token=T&expires_in=3599' }); assert.equal(a.Api.arrive(), ''); assert.ok(a.Api.signedIn());
+}
+{ const link = b.Api.setupLink(); assert.deepEqual(plainOf(browser({ hash: link.slice(link.indexOf('#')) }).Api.setup()), [{ label: '2025', id: ID }]); assert.equal(browser({ hash: '#setup=%5B%5B%22a%22%2C%22b%22%5D%5D' }).Api.setup(), null); }
+await assert.rejects(b.Api.call('saveProjects', { projects: [{ label: '2027', id: 'bad' }] }), /BAD_PROJECT/);
 console.log('all tests passed');

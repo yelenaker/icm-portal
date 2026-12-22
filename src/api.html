@@ -1,0 +1,176 @@
+<script>
+/* Talks to Google directly from the browser: sign-in, reading and writing the Sheets, and a local copy for a fast start.
+   There is no server. Who may open or edit the data is decided by Google: the sharing of each Google Sheet. */
+var Api = (function () {
+  const CLIENT_ID = '__CLIENT_ID__', SCOPE = 'openid email https://www.googleapis.com/auth/spreadsheets';
+  const BASE = 'https://sheets.googleapis.com/v4/spreadsheets/', HERE = location.origin + location.pathname.replace(/index\.html$/, '');
+  const get = (s, k) => { try { return JSON.parse(s.getItem('icm.' + k)); } catch (e) { return null; } }, set = (s, k, v) => v == null ? s.removeItem('icm.' + k) : s.setItem('icm.' + k, JSON.stringify(v));
+
+  /* ---------- sign-in: the token lives only in this tab, for at most an hour ---------- */
+  const token = () => { const t = get(sessionStorage, 'token'); return t && t.until > Date.now() ? t.value : ''; };
+  const channel = new BroadcastChannel('icm-login');
+  function authUrl(kind, prompt) {
+    const state = kind + '.' + crypto.randomUUID(); set(kind === 'popup' ? localStorage : sessionStorage, 'state', state); // a tab's own state, so that several tabs can sign in at once
+    const q = { client_id: CLIENT_ID, redirect_uri: HERE, response_type: 'token', scope: SCOPE, state, prompt }, me = get(localStorage, 'me'); if (me && prompt === 'none') q.login_hint = me;
+    return 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(q);
+  }
+  /** Reads Google's answer from the address. Returns 'popup' in the helper window, 'failed' when Google wants the person to sign in. */
+  function arrive() {
+    const h = new URLSearchParams(location.hash.slice(1)); if (!h.get('state')) return '';
+    history.replaceState(null, '', location.pathname);
+    const pop = h.get('state').startsWith('popup.'), box = pop ? localStorage : sessionStorage, s = get(box, 'state'); set(box, 'state', null);
+    if (s !== h.get('state')) return 'failed';
+    const t = h.get('access_token') && { value: h.get('access_token'), until: Date.now() + (h.get('expires_in') - 60) * 1000 };
+    if (pop) { channel.postMessage(t || null); window.close(); return 'popup'; }
+    if (!t) return 'failed';
+    set(sessionStorage, 'token', t); return '';
+  }
+  function signIn() { set(localStorage, 'me', null); location.assign(authUrl('page', 'select_account')); }
+  function renew() { location.replace(authUrl('page', 'none')); }
+  /** An hour is over while someone is typing: a small window fetches a new token, so nothing on the page is lost. */
+  function popup() {
+    const w = window.open(authUrl('popup', 'none'), 'icm-login', 'width=480,height=600'); if (!w) return Promise.reject(new Error('EXPIRED'));
+    return new Promise((ok, no) => {
+      const end = setTimeout(() => done(null), 60000), done = t => { clearTimeout(end); channel.onmessage = null; if (t) { set(sessionStorage, 'token', t); ok(); } else no(new Error('EXPIRED')); };
+      channel.onmessage = e => done(e.data);
+    });
+  }
+  async function signOut() { await caches.delete('icm'); ['me', 'state'].forEach(k => set(localStorage, k, null)); sessionStorage.clear(); location.reload(); }
+
+  async function google(url, body, tries = 0) {
+    const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + token(), ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+    if (r.ok) return r.json();
+    if (r.status === 401) { set(sessionStorage, 'token', null); throw new Error('EXPIRED'); }
+    if (!body && tries < 3 && (r.status === 429 || r.status >= 500)) { await new Promise(f => setTimeout(f, 1000 * 2 ** tries)); return google(url, body, tries + 1); }
+    if (r.status === 403 || r.status === 404) throw new Error(body ? 'READ_ONLY' : 'NO_ACCESS ' + (get(localStorage, 'me') || ''));
+    throw new Error(((await r.json().catch(() => ({}))).error || {}).message || 'HTTP ' + r.status);
+  }
+
+  /* ---------- reading ---------- */
+  const CELL = 'formattedValue,effectiveValue(numberValue),effectiveFormat(numberFormat(type)),userEnteredValue(formulaValue)';
+  const day = n => new Date(Math.round((n - 25569) * 864e5)).toISOString().slice(0, 10); // Sheets count days from 30 Dec 1899
+  /** One sheet of the API answer in the shape the portal works with: display texts, typed values, positions of formulas. */
+  function shape(s) {
+    const out = { gid: s.properties.sheetId, name: s.properties.title, rows: [], typed: {}, formulas: [], bg: {}, fg: {}, lists: {} }, data = ((s.data || [])[0] || {}).rowData || [];
+    const w = Math.max(0, ...data.map(r => (r.values || []).reduce((n, c, i) => c.formattedValue || c.userEnteredValue ? i + 1 : n, 0)));
+    data.forEach((r, i) => {
+      const v = r.values || [], f = []; out.rows.push(Array.from({ length: w }, (_, c) => {
+        const x = v[c] || {}, n = (x.effectiveValue || {}).numberValue, type = ((x.effectiveFormat || {}).numberFormat || {}).type;
+        if (x.userEnteredValue && x.userEnteredValue.formulaValue) f.push(c);
+        if (n !== undefined) out.typed[i + '_' + c] = /^DATE/.test(type) ? day(n) : n;
+        return x.formattedValue || '';
+      })); out.formulas.push(f);
+    });
+    let last = out.rows.length; while (last && !out.rows[last - 1].some((x, c) => x && !out.formulas[last - 1].includes(c))) last--; // drop the formula-only tail
+    out.rows.length = out.formulas.length = last; for (const k in out.typed) if (parseInt(k, 10) >= last) delete out.typed[k];
+    return out;
+  }
+  const sheetsOf = (id, cell, range) => google(BASE + encodeURIComponent(id) + '?' + new URLSearchParams({ ...(range && { ranges: range }), ...(!range && { includeGridData: 'true' }), fields: `properties(title),sheets(properties(sheetId,title,hidden,gridProperties(rowCount)),data(rowData(values(${cell}))))` }));
+  async function load({ project }) {
+    const d = await sheetsOf(project, CELL).catch(async e => { if (/NO_ACCESS/.test(e.message)) await (await caches.open('icm')).delete(slot(project)); throw e; }), raw = { project, title: d.properties.title, url: `https://docs.google.com/spreadsheets/d/${project}/edit`, sheets: d.sheets.filter(s => !s.properties.hidden).map(shape) };
+    keep(project, raw); return raw;
+  }
+  /** Colours and drop-down lists: needed only in the raw view and the forms, so they never slow the start down. */
+  async function style({ project, raw }) {
+    const d = await sheetsOf(project, 'effectiveFormat(backgroundColor,textFormat(foregroundColor)),dataValidation(condition)'), hex = c => c && '#' + ['red', 'green', 'blue'].map(k => Math.round((c[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
+    const listOf = ({ type, values = [] }) => {
+      if (type === 'ONE_OF_LIST') return values.map(v => v.userEnteredValue);
+      const m = type === 'ONE_OF_RANGE' && /^=(?:'?(.+?)'?!)?\$?([A-Z]+)\$?(\d+)?(?::\$?[A-Z]+\$?(\d+)?)?$/.exec(values[0].userEnteredValue), src = m && raw.sheets.find(s => s.name === m[1].replace(/''/g, "'")); if (!src) return null;
+      const c = [...m[2]].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1; return src.rows.slice((m[3] || 1) - 1, m[4] || undefined).map(r => r[c]).filter(Boolean);
+    };
+    for (const s of d.sheets) {
+      const t = raw.sheets.find(x => x.gid === s.properties.sheetId); if (!t) continue; Object.assign(t, { bg: {}, fg: {}, lists: {} });
+      (((s.data || [])[0] || {}).rowData || []).slice(0, t.rows.length).forEach((r, i) => (r.values || []).forEach((x, c) => {
+        const f = x.effectiveFormat || {}, b = hex(f.backgroundColor), g = hex((f.textFormat || {}).foregroundColor || (f.textFormat && {})), k = i + '_' + c;
+        if (b && b !== '#ffffff') t.bg[k] = b; if (g && g !== '#000000') t.fg[k] = g;
+        if (i && x.dataValidation && !t.lists[c]) { const l = listOf(x.dataValidation.condition); if (l) t.lists[c] = l; }
+      }));
+    }
+    raw.listed = true;
+  }
+
+  /* ---------- the local copy: only what the statistics need; no passports, birth dates, addresses, phones or e-mails ---------- */
+  const DAYS = 7;
+  function lean(raw) {
+    const TABS = /^(vyucba|studium|doc.?staff|doc.?student|plan$|zrusen|budget overview)/, DOCS = ['koordinatorka', 'green travel', 'visa', 'reimbursement'];
+    return Object.assign({}, raw, { sheets: raw.sheets.filter(s => TABS.test(Core.norm(s.name))).map(s => {
+      const n = Core.norm(s.name), docs = n.startsWith('doc'), gone = n.startsWith('zrusen'), none = { bg: {}, fg: {}, lists: {} };
+      if (/^(plan|budget)/.test(n) || !s.rows.length) return Object.assign({}, s, none);
+      // Everything else becomes a mark that only says "filled in". The cancelled sheet has no header, so just its number, faculty and direction stay.
+      const ok = s.rows[0].map((h, c) => gone ? c < 2 : !c || (docs ? DOCS : Core.KEEP).includes(Core.norm(h)));
+      return Object.assign({}, s, none, { rows: s.rows.map((r, i) => r.map((v, c) => !i && !gone || ok[c] || gone && /^(IN|OUT)$/.test(v) ? v : v && (docs || gone) ? '•' : '')), typed: Object.fromEntries(Object.entries(s.typed).filter(([k]) => ok[k.split('_')[1]])) });
+    }) });
+  }
+  const slot = id => HERE + 'copy/' + encodeURIComponent(id);
+  async function keep(id, raw) { try { await (await caches.open('icm')).put(slot(id), new Response(JSON.stringify({ at: Date.now(), raw: lean(raw) }))); } catch (e) { /* no room or private mode: the portal works without the copy */ } }
+  async function copy({ project }) { try { const r = await (await caches.open('icm')).match(slot(project)), d = r && await r.json(); return d && Date.now() - d.at < DAYS * 864e5 ? d : null; } catch (e) { return null; } }
+
+  /* ---------- writing ---------- */
+  const A1 = (name, row, c, c2) => { const L = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; }; return `'${name.replace(/'/g, "''")}'!${L(c)}${row}${c2 === undefined ? '' : ':' + L(c2) + row}`; };
+  const nameOf = async (id, gid) => { const s = (await google(BASE + encodeURIComponent(id) + '?fields=sheets(properties(sheetId,title))')).sheets.find(x => x.properties.sheetId === gid); if (!s) throw new Error('CONFLICT'); return s.properties.title; };
+  // Phone numbers and codes such as 0903… or +421… would lose their first character; other texts starting with + or - would become formulas.
+  const typed = v => { v = String(v); if (/^\s*=/.test(v)) throw new Error('FORMULA'); return /^(\+|0)\d[\d ]*$/.test(v) || /^[+-](?=.)(?![\d\s.,]+$)/.test(v) ? "'" + v : v; };
+  /** Refuses the write when someone changed the row in Google Sheets since the page loaded it.
+      shortcut: no lock between this check and the write (well under a second), use a server if many people edit the same row. */
+  async function check({ project, gid, row, before }) {
+    const name = await nameOf(project, gid), d = await sheetsOf(project, 'formattedValue,userEnteredValue(formulaValue)', A1(name, row, 0, before.length - 1)), v = ((((d.sheets[0].data || [])[0] || {}).rowData || [])[0] || {}).values || [];
+    const formula = before.map((_, c) => !!((v[c] || {}).userEnteredValue || {}).formulaValue);
+    if (before.some((x, c) => !formula[c] && x !== ((v[c] || {}).formattedValue || ''))) throw new Error('CONFLICT');
+    return { name, formula };
+  }
+  const put = (id, name, row, cells) => cells.length && google(BASE + encodeURIComponent(id) + '/values:batchUpdate', { valueInputOption: 'USER_ENTERED', data: cells.map(([c, v]) => ({ range: A1(name, row, c), values: [[v]] })) });
+  async function saveRow(a) {
+    const cells = Object.keys(a.changes).map(c => [+c, typed(a.changes[c])]), { name, formula } = await check(a);
+    if (cells.some(([c]) => !(c >= 0 && c < a.before.length) || formula[c])) throw new Error('FORMULA');
+    await put(a.project, name, a.row, cells);
+  }
+  /** Empties a record but keeps its contract number and formulas, so other sheets' references survive. */
+  async function clearRow(a) { const { name, formula } = await check(a); await put(a.project, name, a.row, a.before.map((v, c) => [c, '', v]).filter(([c, , v]) => c && v !== '' && !formula[c]).map(([c]) => [c, ''])); }
+  /** Adds a record under the last numbered row, repeating that row's format, drop-downs and formulas. All in one step: either everything or nothing. */
+  async function addRow(a) {
+    const name = await nameOf(a.project, a.gid), d = await sheetsOf(a.project, CELL, `'${name.replace(/'/g, "''")}'`), s = d.sheets[0], data = ((s.data || [])[0] || {}).rowData || [];
+    const num = r => ((((r || {}).values || [])[0] || {}).effectiveValue || {}).numberValue; let from = data.length; while (from && num(data[from - 1]) === undefined) from--; if (!from) throw new Error('NO_TEMPLATE');
+    const src = data[from - 1].values, width = Math.max(...data.map(r => (r.values || []).length)), at = (r, c, c2) => ({ sheetId: a.gid, startRowIndex: r, endRowIndex: r + 1, startColumnIndex: c, endColumnIndex: c2 }), req = [];
+    const paste = (pasteType, c, c2) => req.push({ copyPaste: { source: at(from - 1, c, c2), destination: at(from, c, c2), pasteType } });
+    if (from >= s.properties.gridProperties.rowCount) req.push({ appendDimension: { sheetId: a.gid, dimension: 'ROWS', length: 1 } });
+    else if (((data[from] || {}).values || []).some(x => x.formattedValue)) req.push({ insertDimension: { range: { sheetId: a.gid, dimension: 'ROWS', startIndex: from, endIndex: from + 1 }, inheritFromBefore: true } });
+    paste('PASTE_FORMAT', 0, width); paste('PASTE_DATA_VALIDATION', 0, width);
+    const formula = src.map(x => !!(x.userEnteredValue || {}).formulaValue); formula.forEach((f, c) => { if (f) paste('PASTE_FORMULA', c, c + 1); });
+    const values = Object.assign({ 0: Math.max(...data.map(num).filter(n => n !== undefined)) + 1 }, a.values);
+    for (const c in values) if (!formula[c]) { const v = String(values[c]); req.push({ updateCells: { range: at(from, +c, +c + 1), rows: [{ values: [{ userEnteredValue: /^\d{1,15}$/.test(v) ? { numberValue: +v } : { stringValue: v } }] }], fields: 'userEnteredValue' } }); }
+    await google(BASE + encodeURIComponent(a.project) + ':batchUpdate', { requests: req });
+    return { row: from + 1 };
+  }
+
+  /* ---------- the list of projects: kept in this browser, passed on with a setup link; never in the public code ---------- */
+  const projects = () => get(localStorage, 'projects') || [];
+  function cleanProjects(list) {
+    const seen = {};
+    return list.map(p => {
+      const id = (String(p.id).match(/\/d\/([\w-]+)/) || [0, String(p.id).trim()])[1], label = String(p.label || '').trim();
+      if (!label || !/^[\w-]{20,}$/.test(id) || seen[id] || seen['l' + label]) throw new Error('BAD_PROJECT ' + label); seen[id] = seen['l' + label] = 1; return { label, id };
+    });
+  }
+  async function saveProjects({ projects: list }) {
+    const clean = cleanProjects(list), known = projects().map(p => p.id);
+    for (const p of clean) if (!known.includes(p.id)) await google(BASE + p.id + '?fields=spreadsheetId'); // fails when it cannot be opened
+    set(localStorage, 'projects', clean); return clean;
+  }
+  const setupLink = () => HERE + '#setup=' + encodeURIComponent(JSON.stringify(projects().map(p => [p.label, p.id])));
+  /** A setup link was opened: returns the list it carries, or null. The page asks before using it. */
+  function setup() { const m = /^#setup=(.+)$/.exec(location.hash); if (!m) return null; history.replaceState(null, '', location.pathname); try { return cleanProjects(JSON.parse(decodeURIComponent(m[1])).map(([label, id]) => ({ label, id }))); } catch (e) { return null; } }
+
+  async function boot() {
+    let me = get(localStorage, 'me');
+    if (!me) { me = (await google('https://www.googleapis.com/oauth2/v3/userinfo')).email; await caches.delete('icm').catch(() => 0); set(localStorage, 'me', me); }
+    return { me: { email: me, name: me, role: 'admin' }, projects: projects() };
+  }
+  const ACTIONS = { boot, load, style, copy, saveRow, addRow, clearRow, saveProjects }, WRITES = ['saveRow', 'addRow', 'clearRow', 'saveProjects'];
+  /** Only a person's own action may open the sign-in window; background reads report EXPIRED instead. */
+  async function call(action, args) {
+    if (action !== 'copy' && !(action === 'boot' && get(localStorage, 'me')) && !token()) { if (WRITES.includes(action)) await popup(); else throw new Error('EXPIRED'); }
+    return ACTIONS[action](args || {});
+  }
+  return { call, lean, arrive, signIn, signOut, renew, popup, setup, setupLink, useSetup: l => set(localStorage, 'projects', l), signedIn: () => !!token(), known: () => !!get(localStorage, 'me') };
+})();
+</script>

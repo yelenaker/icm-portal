@@ -1,10 +1,10 @@
 <script>
 (function () {
   // Clickjacking guard: only Google itself and our GitHub Pages address may show the portal in a frame.
-  if ([...(location.ancestorOrigins || [])].some(o => !/^https:\/\/(yelenaker\.github\.io|script\.google\.com|[\w-]+\.googleusercontent\.com)$/.test(o))) return;
+  if (top !== self) return; // never inside another site's frame
   const $ = (s, r = document) => r.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('icm.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('icm.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
-  const call = (action, args) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(action, args || {}));
+  const call = Api.call;
 
   /* ---------- texts: [English, Slovak] ---------- */
   const TXT = {
@@ -19,7 +19,7 @@
     partial: ['The budget is the full contract amount; “used” counts only the mobilities that match the filters.', 'Rozpočet je celá suma zo zmluvy; „použité“ počíta len mobility podľa filtrov.'],
     mismatch: ['Budget Overview in the sheet shows a different total', 'Budget Overview v tabuľke ukazuje iný súčet'], portal: ['portal', 'portál'], sheet: ['sheet', 'tabuľka'],
     colMissing: ['Column not found', 'Stĺpec sa nenašiel'], tabMissing: ['Sheet not found', 'Hárok sa nenašiel'], planBad: ['The Plán layout was not recognised', 'Rozloženie hárku Plán sa nerozpoznalo'],
-    help: ['Help', 'Pomoc'], checks: ['Things to check', 'Na kontrolu'], signIn: ['Sign in to ICM Portal', 'Prihlásenie do ICM portálu'], switchAcc: ['Use another Google account', 'Použiť iný Google účet'],
+    help: ['Help', 'Pomoc'], checks: ['Things to check', 'Na kontrolu'], signIn: ['Sign in to ICM Portal', 'Prihlásenie do ICM portálu'], signInBtn: ['Sign in with Google', 'Prihlásiť sa cez Google'], signInNote: ['Use the account that can open the Google Sheets of the projects.', 'Použite účet, ktorý má prístup ku Google Sheets projektov.'], signOut: ['Sign out', 'Odhlásiť'], signOutQ: ['Sign out and delete the saved copy from this browser?', 'Odhlásiť sa a vymazať uloženú kópiu z tohto prehliadača?'], updating: ['Showing the last saved copy, checking Google Sheets for changes…', 'Zobrazuje sa posledná uložená kópia, overujú sa zmeny v Google Sheets…'],
     h_overview: ['The main numbers. Use the filters above to choose projects, years or faculties – everything updates at once.', 'Hlavné čísla. Filtrami hore vyberiete projekty, roky alebo fakulty – všetko sa hneď prepočíta.'],
     h_budget: ['Click a region to see its universities. “Details” compares the plan with what really happened. Below are the rates of every year, regular and green travel, and grants to check.', 'Kliknutím na región zobrazíte univerzity. „Detaily“ porovnajú plán so skutočnosťou. Nižšie sú sadzby každého roka, bežné a green cestovné a granty na kontrolu.'],
     h_stats: ['Click a bar to filter everything by it, click again to undo. “Edit” changes what a chart shows and how it looks. Your charts are remembered in this browser.', 'Kliknutím na stĺpec sa všetko vyfiltruje, ďalším kliknutím sa filter zruší. „Upraviť“ zmení obsah aj vzhľad grafu. Grafy sa pamätajú v tomto prehliadači.'],
@@ -39,14 +39,14 @@
     h_list: ['Click a person to open and edit the record. Changes are saved to Google Sheets.', 'Kliknutím na osobu otvoríte a upravíte záznam. Zmeny sa uložia do Google Sheets.'],
     h_docs: ['Who is still missing a document. Click a row to fill it in.', 'Komu ešte chýba dokument. Kliknutím na riadok ho doplníte.'],
     h_sheets: ['The Google Sheets exactly as they are, with the same colours.', 'Google Sheets presne tak, ako sú, s rovnakými farbami.'],
-    h_admin: ['Only the Google accounts listed here can open the portal.', 'Portál otvoria iba Google účty uvedené v tomto zozname.'],
+    h_admin: ['Which projects the portal shows and who can open them.', 'Ktoré projekty portál zobrazuje a kto ich môže otvoriť.'],
     onlyProject: ['only the project filter applies', 'platí iba filter projektu'], savedPortal: ['Saved', 'Uložené'],
     addChart: ['Add this chart', 'Pridať tento graf'], resetCharts: ['Restore default charts', 'Obnoviť pôvodné grafy'], rowsBy: ['Group by', 'Zoskupiť podľa'], splitBy: ['Colours by (optional)', 'Farby podľa (nepovinné)'], measure: ['What to count', 'Čo počítať'], remove: ['Remove', 'Odstrániť'], table: ['Table', 'Tabuľka'], chart: ['Chart', 'Graf'], pivot: ['Pivot table', 'Kontingenčná tabuľka'], other: ['Other', 'Ostatné'], sum: ['Total', 'Spolu'], noData: ['Nothing matches the filters.', 'Filtrom nič nezodpovedá.'], reservedOut: ['Reserved places without a name are not counted in statistics.', 'Rezervované miesta bez mena sa do štatistík nepočítajú.'],
     search: ['Search name, university, number…', 'Hľadať meno, univerzitu, číslo…'], add: ['Add record', 'Pridať záznam'], staff: ['Staff', 'Zamestnanec'], student: ['Student', 'Študent'], exportCsv: ['Export CSV', 'Export CSV'], num: ['No.', 'Č.'], name: ['Name', 'Meno'], start: ['Start', 'Začiatok'], end: ['End', 'Koniec'], showMore: ['Show more', 'Zobraziť viac'],
     save: ['Save to Google Sheets', 'Uložiť do Google Sheets'], saveShort: ['Save', 'Uložiť'], cancel: ['Cancel', 'Zrušiť'], close: ['Close', 'Zavrieť'], saving: ['Saving…', 'Ukladám…'], saved: ['Saved in Google Sheets', 'Uložené v Google Sheets'], clear: ['Clear record', 'Vymazať záznam'], clearQ: ['Clear all data of this record in Google Sheets? The contract number and formulas stay. It can be brought back only from the version history of the sheet.', 'Vymazať všetky údaje záznamu v Google Sheets? Číslo zmluvy a vzorce zostanú. Obnoviť sa dajú iba z histórie verzií tabuľky.'], formula: ['formula – calculated by the sheet', 'vzorec – počíta tabuľka'], folder: ['Open folder', 'Otvoriť priečinok'], openSheet: ['Open in Google Sheets', 'Otvoriť v Google Sheets'], docsOf: ['Documents', 'Dokumenty'], addDocs: ['Add documents row', 'Pridať riadok dokumentov'], noDocs: ['This record has no row in the documents sheet.', 'Záznam nemá riadok v hárku dokumentov.'],
     missing: ['Missing', 'Chýba'], missingDocs: ['Records with empty document cells', 'Záznamy s prázdnymi dokumentmi'], complete: ['filled in', 'vyplnené'], clickEdit: ['Click a cell to edit it. Cells with formulas are read-only.', 'Kliknutím bunku upravíte. Bunky so vzorcami sú iba na čítanie.'], readOnly: ['Read-only access.', 'Prístup len na čítanie.'],
-    accounts: ['Coordinators and access', 'Koordinátori a prístup'], email: ['Google e-mail', 'Google e-mail'], role: ['Role', 'Rola'], r_admin: ['Admin', 'Admin'], r_coordinator: ['Coordinator', 'Koordinátor'], r_viewer: ['View only', 'Iba prezeranie'], addPerson: ['Add coordinator', 'Pridať koordinátora'], projects: ['Projects (one Google Sheet each)', 'Projekty (každý má jednu tabuľku)'], sheetLink: ['Link to the Google Sheet', 'Odkaz na Google Sheet'], addProject: ['Add project', 'Pridať projekt'], projNote: ['Removing a project only hides it in the portal. The Google Sheet is not touched.', 'Odstránenie projektu ho iba skryje v portáli. Google Sheet sa nezmení.'], owner: ['Owner (always admin)', 'Vlastník (vždy admin)'],
-    e_CONFLICT: ['Someone changed this row in Google Sheets in the meantime. Nothing was saved; the data was reloaded.', 'Niekto medzitým zmenil tento riadok v Google Sheets. Nič sa neuložilo, údaje sa načítali znova.'], e_FORMULA: ['Formulas can be changed only in Google Sheets.', 'Vzorce sa dajú meniť iba v Google Sheets.'], e_NO_ACCESS: ['This account has no access. Ask the administrator to add it:', 'Tento účet nemá prístup. Požiadajte administrátora o pridanie:'], e_NO_EMAIL: ['Google did not share your e-mail. Sign in with your university account.', 'Google neposkytol váš e-mail. Prihláste sa univerzitným účtom.'], e_NOT_SET_UP: ['The portal is not set up yet: run “setup” in the Apps Script editor.', 'Portál ešte nie je nastavený: spustite „setup“ v editore Apps Script.'], e_BUSY: ['Someone else is saving right now. Try again.', 'Práve ukladá niekto iný. Skúste znova.'], e_FORBIDDEN: ['You do not have permission for this.', 'Na toto nemáte oprávnenie.'], e_BAD_PERSON: ['Check the name and e-mail (each e-mail only once):', 'Skontrolujte meno a e-mail (každý e-mail len raz):'], e_BAD_PROJECT: ['Check the project name and link (each only once):', 'Skontrolujte názov a odkaz projektu (každý len raz):'],
+    accounts: ['Coordinators and access', 'Koordinátori a prístup'], accNote: ['The sharing of each Google Sheet decides who can open or edit its project here: share the Sheets with a new coordinator, then send the setup link. To remove access, stop sharing the Sheets.', 'O prístupe rozhoduje zdieľanie jednotlivých Google Sheets: nazdieľajte ich novému koordinátorovi a pošlite odkaz na nastavenie. Prístup odoberiete zrušením zdieľania.'], setupLink: ['Copy setup link', 'Kopírovať odkaz na nastavenie'], copied: ['Copied. Send it only to coordinators.', 'Skopírované. Pošlite ho iba koordinátorom.'], setupQ: ['Use these projects in this browser?', 'Použiť tieto projekty v tomto prehliadači?'], projects: ['Projects (one Google Sheet each)', 'Projekty (každý má jednu tabuľku)'], sheetLink: ['Link to the Google Sheet', 'Odkaz na Google Sheet'], addProject: ['Add project', 'Pridať projekt'], projNote: ['Removing a project only hides it in the portal. The Google Sheet is not touched.', 'Odstránenie projektu ho iba skryje v portáli. Google Sheet sa nezmení.'],
+    e_CONFLICT: ['Someone changed this row in Google Sheets in the meantime. Nothing was saved; the data was reloaded.', 'Niekto medzitým zmenil tento riadok v Google Sheets. Nič sa neuložilo, údaje sa načítali znova.'], e_FORMULA: ['Formulas can be changed only in Google Sheets.', 'Vzorce sa dajú meniť iba v Google Sheets.'], e_NO_ACCESS: ['This Google Sheet is not shared with the account:', 'Táto tabuľka nie je zdieľaná s účtom:'], e_READ_ONLY: ['Your Google account may only view this sheet, so nothing was saved.', 'Váš Google účet môže túto tabuľku iba prezerať, nič sa neuložilo.'], e_EXPIRED: ['The Google sign-in has ended. Press “Refresh” to continue.', 'Prihlásenie do Google vypršalo. Pokračujte tlačidlom „Obnoviť“.'], e_BAD_PROJECT: ['Check the project name and link (each only once):', 'Skontrolujte názov a odkaz projektu (každý len raz):'],
   };
   const REG = { 1: ['Western Balkans', 'Západný Balkán'], 2: ['Neighbourhood East', 'Východné susedstvo'], 3: ['Southern Mediterranean', 'Južné Stredomorie'], 4: ['Russian Federation', 'Ruská federácia'], 5: ['Asia', 'Ázia'], 6: ['Central Asia', 'Stredná Ázia'], 7: ['Middle East', 'Blízky východ'], 8: ['Pacific', 'Tichomorie'], 9: ['Sub-Saharan Africa', 'Subsaharská Afrika'], 10: ['Latin America', 'Latinská Amerika'], 11: ['Caribbean', 'Karibik'], 12: ['USA and Canada', 'USA a Kanada'] };
   /* English captions for the Slovak column names; the sheet itself is never renamed. */
@@ -91,11 +91,28 @@
 
   /* ---------- loading ---------- */
   const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
-  async function load(id) {
-    const p = conf.projects.find(x => x.id === id);
-    try { data[id] = Object.assign(Core.parse(await call('load', { project: id }), p.label, today()), { id }); delete failed[id]; data[id].plan.forEach(u => uniNames[u.uk] = u.name); data[id].records.forEach(r => uniNames[r.uk] = uniNames[r.uk] || r.uni); }
-    catch (e) { failed[id] = message(e); }
+  const seq = {}, running = {};
+  /** The newest read wins: an older answer must not bring back values from before an edit. */
+  const load = id => running[id] = read(id, seq[id] = (seq[id] || 0) + 1);
+  async function read(id, n) {
+    let raw, err; try { raw = await call('load', { project: id }); } catch (e) { err = e; }
+    if (n !== seq[id]) return running[id];
+    if (err) { failed[id] = message(err); if (/NO_ACCESS/.test(err.message)) delete data[id]; // access was taken away: show nothing
+      if (/EXPIRED/.test(err.message)) toast(failed[id], true); } else { delete failed[id]; accept(id, raw); }
     render();
+  }
+  function accept(id, raw, stale) {
+    const p = conf.projects.find(x => x.id === id), old = data[id]; if (!p) return;
+    if (old && old.raw.listed) { raw.listed = true; raw.sheets.forEach(s => { const o = old.raw.sheets.find(x => x.gid === s.gid); if (o) Object.assign(s, { lists: o.lists }, o.rows.length === s.rows.length && { bg: o.bg, fg: o.fg }); }); }
+    try { data[id] = Object.assign(Core.parse(raw, p.label, today()), { id, stale }); data[id].plan.forEach(u => uniNames[u.uk] = u.name); data[id].records.forEach(r => uniNames[r.uk] = uniNames[r.uk] || r.uni); }
+    catch (e) { failed[id] = message(e); }
+  }
+  /** Colours and drop-down lists come separately, once per loaded version. */
+  const styled = p => p.styled = p.styled || call('style', { project: p.id, raw: p.raw }).then(() => { if (view === 'sheets') render(); }, () => {});
+  /** Before any editing: waits until the saved copy has been replaced by the current sheet and its drop-down lists. */
+  async function fresh(id) {
+    if (data[id].stale || !data[id].raw.listed) { toast(t('loading'), true); if (data[id].stale) await running[id]; if (!data[id].stale) await styled(data[id]); $('#toast').hidden = true; }
+    if (data[id].stale) toast(failed[id] || t('e_EXPIRED')); return !data[id].stale;
   }
   const loadAll = () => Promise.all(conf.projects.map(p => load(p.id)));
   function message(e) {
@@ -337,8 +354,11 @@
     return `<div class="form">${out.join('')}</div>`;
   }
   let cur = null;
-  function record(id) {
-    const [pid, tab, row] = id.split('|'), p = data[pid], sh = p.tabs[tab], r = p.records.find(x => x.tab === tab && x.row === +row), ds = p.tabs[tab === 'staff' ? 'docStaff' : 'docStudent'], num = sh.rows[row][0];
+  async function record(id) {
+    let [pid, tab, row] = id.split('|'); const was = data[pid].tabs[tab].rows[row]?.[0]; if (!await fresh(pid)) return;
+    if (was && data[pid].tabs[tab].rows[row]?.[0] !== was) row = data[pid].tabs[tab].rows.findIndex(r => r[0] === was); // rows moved since the saved copy
+    if (!data[pid].tabs[tab].rows[row]) return toast(t('e_CONFLICT')); id = [pid, tab, row].join('|');
+    const p = data[pid], sh = p.tabs[tab], r = p.records.find(x => x.tab === tab && x.row === +row), ds = p.tabs[tab === 'staff' ? 'docStaff' : 'docStudent'], num = sh.rows[row][0];
     const dr = ds ? ds.rows.findIndex((x, i) => i && x[0] && x[0] === num) : -1;
     cur = { id, pid, parts: [{ sh, row: +row }] }; if (dr > 0) cur.parts.push({ sh: ds, row: dr }); cur.docs = ds; cur.num = num;
     const link = r && /^https:\/\//.test(r.folder) ? r.folder : '';
@@ -369,7 +389,7 @@
   /* ---------- raw sheets ---------- */
   function curSheet() { const p = data[grid.p] || projects()[0]; if (!p) return {}; grid.p = p.id; const sh = p.raw.sheets.find(s => s.gid === grid.gid) || p.raw.sheets[0]; grid.gid = sh.gid; return { p, sh }; }
   function vSheets() {
-    const { p, sh } = curSheet(); if (!p) return '';
+    const { p, sh } = curSheet(); if (!p) return ''; if (p.stale) return `<p class="mu">${t('loading')}</p>`; styled(p);
     const filled = Core.filledRows(p, sh), hidden = sh.rows.length - filled.length, rows = grid.empty ? sh.rows.map((_, i) => i) : filled;
     const cols = (sh.rows[0] || []).map((_, c) => c).filter(c => rows.some(i => sh.rows[i][c]));
     return `<div class="bar"><select id="gp" aria-label="${t('project')}">${projects().map(x => `<option value="${esc(x.id)}" ${x === p ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>${p.raw.sheets.map(s => `<button data-act="gid" data-id="${s.gid}" ${s === sh ? 'class="pri"' : ''}>${esc(s.name)}</button>`).join('')}<span class="sp"></span>${hidden ? `<button data-act="empty">${t(grid.empty ? 'hideEmpty' : 'showEmpty')} (${hidden})</button>` : ''}<a class="btn" target="_blank" rel="noopener" href="${esc(p.raw.url)}">${t('openSheet')}</a></div><p class="mu">${t(canEdit() ? 'clickEdit' : 'readOnly')}</p>
@@ -386,10 +406,9 @@
 
   /* ---------- admin ---------- */
   function vAdmin() {
-    const inp = (k, v, x = '') => `<input data-k="${k}" value="${esc(v)}" aria-label="${k}" ${x}>`, role = v => `<select data-k="role" aria-label="${t('role')}">${['coordinator', 'viewer', 'admin'].map(r => `<option value="${r}" ${r === v ? 'selected' : ''}>${t('r_' + r)}</option>`).join('')}</select>`;
-    const person = p => `<tr class="person"><td>${inp('name', p.name)}</td><td>${inp('email', p.email, 'type="email" size="30"')}</td><td>${role(p.role)}</td><td><button class="dan" data-act="rmrow">${t('remove')}</button></td></tr>`, proj = p => `<tr class="proj"><td>${inp('label', p.label, 'size="10"')}</td><td>${inp('id', p.id, 'size="54"')}</td><td><button class="dan" data-act="rmrow">${t('remove')}</button></td></tr>`;
-    vAdmin.person = person; vAdmin.proj = proj;
-    return `<h2>${t('accounts')}</h2><div class="card"><p class="mu">${t('owner')}: ${esc(conf.owner)}</p><div class="scroll"><table><thead><tr><th>${t('name')}</th><th>${t('email')}</th><th>${t('role')}</th><th></th></tr></thead><tbody id="people">${conf.people.map(person).join('')}</tbody></table></div><br><div class="bar"><button data-act="addrow" data-id="person">+ ${t('addPerson')}</button><button class="pri" data-act="savepeople">${t('saveShort')}</button></div></div>
+    const inp = (k, v, x = '') => `<input data-k="${k}" value="${esc(v)}" aria-label="${k}" ${x}>`, proj = p => `<tr class="proj"><td>${inp('label', p.label, 'size="10"')}</td><td>${inp('id', p.id, 'size="54"')}</td><td><button class="dan" data-act="rmrow">${t('remove')}</button></td></tr>`;
+    vAdmin.proj = proj;
+    return `<h2>${t('accounts')}</h2><div class="card"><p>${t('accNote')}</p><div class="bar">${conf.projects.map(p => `<a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/${esc(p.id)}/edit">${esc(p.label)} · ${t('openSheet')}</a>`).join('')}${conf.projects.length ? `<button class="pri" data-act="setuplink">${t('setupLink')}</button>` : ''}</div></div>
       <h2>${t('projects')}</h2><div class="card"><p class="mu">${t('projNote')}</p><div class="scroll"><table><thead><tr><th>${t('project')}</th><th>${t('sheetLink')}</th><th></th></tr></thead><tbody id="projs">${conf.projects.map(proj).join('')}</tbody></table></div><br><div class="bar"><button data-act="addrow" data-id="proj">+ ${t('addProject')}</button><button class="pri" data-act="saveprojects">${t('saveShort')}</button></div></div>`;
   }
   const readRows = sel => [...document.querySelectorAll(sel)].map(tr => Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(e => [e.dataset.k, e.value.trim()])));
@@ -397,11 +416,11 @@
   /* ---------- frame ---------- */
   const VIEWS = { overview: vOverview, budget: vBudget, stats: vStats, list: vList, docs: vDocs, sheets: vSheets, admin: vAdmin };
   function render() {
-    if ($('#app .sheet input') || (view === 'admin' && $('#people') && Object.keys(data).length < conf.projects.length)) return; // never wipe what is being typed
+    if ($('#app .sheet input') || (view === 'admin' && $('#projs') && Object.keys(data).length < conf.projects.length)) return; // never wipe what is being typed
     document.documentElement.lang = lang; document.documentElement.dataset.theme = store.get('theme', 'light'); for (const k in palette) delete palette[k];
     const pop = $('details[data-pop][open]')?.dataset.pop, popY = $('details[data-pop][open] .pop')?.scrollTop, sc = $('main .scroll'), pos = [sc?.scrollTop, sc?.scrollLeft], loading = conf.projects.some(p => !data[p.id] && !failed[p.id]), any = projects().length, f = !['sheets', 'admin'].includes(view), on = Object.values(filters).some(x => x.length);
-    $('#app').innerHTML = `<header><div class="bar"><h1><span class="logo">ICM</span>${t('title').replace('ICM ', '')} <small>STU</small></h1><nav class="bar">${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<button data-act="view" data-id="${v}" ${v === view ? 'aria-current="page"' : ''}>${t(v)}</button>`).join('')}</nav><span class="sp"></span><span class="mu" title="${esc(me.email)}">${esc(me.name)}</span><button data-act="help">? ${t('help')}</button><button data-act="lang">${lang === 'en' ? 'SK' : 'EN'}</button><button data-act="theme">${store.get('theme', 'light') === 'dark' ? '☀ ' + t('light') : '☾ ' + t('dark')}</button><button data-act="refresh">${t('refresh')}</button></div>
-      ${f && any ? `<div class="bar filters">${MAIN.map(filterBox).join('')}${DIMS.filter(d => !MAIN.includes(d) && (adv && ADV.includes(d) || (filters[d] || []).length)).map(filterBox).join('')}<button data-act="adv">${t(adv ? 'less' : 'more')}</button>${on ? `<button data-act="reset">${t('reset')}</button>` : ''}</div>` : ''}</header><main>${loading ? `<p class="mu" role="status">${t('loading')}</p>` : ''}<h2 class="pt">${t(view)}</h2><p class="mu">${t('h_' + view)}</p>${any || view === 'admin' ? VIEWS[view]() : notices()}</main>`;
+    $('#app').innerHTML = `<header><div class="bar"><h1><span class="logo">ICM</span>${t('title').replace('ICM ', '')} <small>STU</small></h1><nav class="bar">${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<button data-act="view" data-id="${v}" ${v === view ? 'aria-current="page"' : ''}>${t(v)}</button>`).join('')}</nav><span class="sp"></span><button data-act="signout" title="${esc(me.email)}">${t('signOut')}</button><button data-act="help">? ${t('help')}</button><button data-act="lang">${lang === 'en' ? 'SK' : 'EN'}</button><button data-act="theme">${store.get('theme', 'light') === 'dark' ? '☀ ' + t('light') : '☾ ' + t('dark')}</button><button data-act="refresh">${t('refresh')}</button></div>
+      ${f && any ? `<div class="bar filters">${MAIN.map(filterBox).join('')}${DIMS.filter(d => !MAIN.includes(d) && (adv && ADV.includes(d) || (filters[d] || []).length)).map(filterBox).join('')}<button data-act="adv">${t(adv ? 'less' : 'more')}</button>${on ? `<button data-act="reset">${t('reset')}</button>` : ''}</div>` : ''}</header><main>${loading || projects().some(p => p.stale) ? `<p class="mu" role="status">${t(loading ? 'loading' : 'updating')}</p>` : ''}<h2 class="pt">${t(view)}</h2><p class="mu">${t('h_' + view)}</p>${any || view === 'admin' ? VIEWS[view]() : notices()}</main>`;
     if (pop) { const d = $(`details[data-pop="${pop}"]`); if (d) { d.open = true; $('.pop', d).scrollTop = popY; } }
     pack();
     const n = $('main .scroll'); if (n) { n.scrollTop = pos[0] || 0; n.scrollLeft = pos[1] || 0; }
@@ -413,7 +432,7 @@
   function moveChart(i, by) { const j = i + by; if (j < 0 || j >= charts.length) return; [charts[i], charts[j]] = [charts[j], charts[i]]; asTable = {}; editing = j; store.set('charts', charts); render(); }
   const ACT = {
     view(e) { view = e.dataset.id; render(); $('main .scroll')?.scrollTo(0, 0); }, lang() { lang = lang === 'en' ? 'sk' : 'en'; store.set('lang', lang); render(); }, theme() { store.set('theme', store.get('theme', 'light') === 'dark' ? 'light' : 'dark'); render(); },
-    async refresh(e) { e.disabled = true; toast(t('loading'), true); await loadAll(); $('#toast').hidden = true; }, adv() { adv = !adv; render(); }, reset() { filters = {}; render(); },
+    async refresh(e) { e.disabled = true; toast(t('loading'), true); if (!Api.signedIn()) try { await Api.popup(); } catch (x) { return Api.signIn(); } await loadAll(); $('#toast').hidden = true; }, adv() { adv = !adv; render(); }, reset() { filters = {}; render(); },
     help() { dialog(`<h2>${t('help')}</h2>${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<p><b>${t(v)}</b><br>${t('h_' + v)}</p>`).join('')}<p>${t('clickEdit')}</p>`); },
     uni(e) { uniDialog(e.dataset.p, e.dataset.uk); }, close() { $('#dlg').close(); }, more() { shown += 200; render(); }, rec(e) { record(e.dataset.id); },
     sort(e) { sort = [e.dataset.id, sort[0] === e.dataset.id ? -sort[1] : 1]; if (view === 'list') $('#lb').innerHTML = listBody(); }, csv, tab(e) { asTable[e.dataset.id] = !asTable[e.dataset.id]; render(); },
@@ -424,7 +443,8 @@
     rmchart(e) { charts.splice(+e.dataset.id, 1); asTable = {}; editing = null; store.set('charts', charts); render(); }, resetcharts() { charts = DEFAULT_CHARTS.slice(); asTable = {}; editing = null; store.set('charts', charts); render(); },
     addchart() { charts.unshift(draft.slice()); draft[4] = ''; asTable = {}; editing = null; store.set('charts', charts); render(); toast(t('added')); $('#charts .card').scrollIntoView({ block: 'center' }); },
     async add(e) {
-      const pid = $('#addp').value, tab = e.dataset.id, sh = data[pid].tabs[tab];
+      const pid = $('#addp').value, tab = e.dataset.id; if (!await fresh(pid)) return;
+      const sh = data[pid].tabs[tab];
       // The sheets hold numbered empty rows prepared in advance: use the first one without any typed value.
       const free = sh.rows.findIndex((r, i) => i && Core.num(r[0]) !== null && r.every((v, c) => !c || !v || sh.formulas[i].includes(c)));
       if (free > 0) return record([pid, tab, free].join('|'));
@@ -432,8 +452,8 @@
     save(e) { saveRecord(e); }, async clear() { if (confirm(t('clearQ')) && await write('clearRow', target(cur.parts[0]))) $('#dlg').close(); },
     async adddocs(e) { e.disabled = true; const p = cur.parts[0], h = p.sh.rows[0].map(Core.norm), dh = cur.docs.rows[0].map(Core.norm), values = { 0: cur.num }; ['meno', 'priezvisko', 'koordinatorka'].forEach(k => { if (dh.includes(k)) values[dh.indexOf(k)] = p.sh.rows[p.row][h.indexOf(k)]; }); if (await write('addRow', { project: cur.pid, gid: cur.docs.gid, values })) record(cur.id); else e.disabled = false; },
     gid(e) { grid.gid = +e.dataset.id; render(); $('main .scroll').scrollTo(0, 0); }, cell: editCell,
-    rmrow(e) { e.closest('tr').remove(); }, addrow(e) { const k = e.dataset.id; $(k === 'person' ? '#people' : '#projs').insertAdjacentHTML('beforeend', vAdmin[k](k === 'person' ? { name: '', email: '', role: 'coordinator' } : { label: '', id: '' })); },
-    async savepeople() { const r = await write('savePeople', { people: readRows('.person') }); if (r) { conf.people = r === true ? [] : r; render(); } },
+    rmrow(e) { e.closest('tr').remove(); }, addrow(e) { $('#projs').insertAdjacentHTML('beforeend', vAdmin.proj({ label: '', id: '' })); },
+    async setuplink() { await navigator.clipboard.writeText(Api.setupLink()); toast(t('copied')); }, signout() { if (confirm(t('signOutQ'))) Api.signOut(); }, signin() { Api.signIn(); },
     async saveprojects() { const r = await write('saveProjects', { projects: readRows('.proj') }); if (r) { conf.projects = r; data = {}; failed = {}; filters = {}; await loadAll(); } },
   };
   document.addEventListener('click', e => {
@@ -463,7 +483,15 @@
 
   document.documentElement.dataset.theme = store.get('theme', 'light');
   $('#app').innerHTML = `<div class="load">${t('loading')}</div>`;
-  call('boot').then(b => { conf = b; me = b.me; if (!conf.projects.length && isAdmin()) view = 'admin'; render(); loadAll(); }, e => { $('#app').innerHTML = `<div class="load"><div class="card"><h2>${t('signIn')}</h2><p>${esc(message(e))}</p><a class="btn" href="https://accounts.google.com/AccountChooser">${t('switchAcc')}</a></div></div>`; });
+  function gate(note) { $('#app').innerHTML = `<div class="load"><div class="card"><h2>${t('signIn')}</h2><p>${esc(note || t('signInNote'))}</p><button class="pri" data-act="signin">${t('signInBtn')}</button></div></div>`; }
+  const answer = Api.arrive(); if (answer === 'popup') return;
+  const given = Api.setup(); if (given && confirm(t('setupQ') + '\n\n' + given.map(p => p.label + ': ' + p.id).join('\n'))) Api.useSetup(given);
+  if (!Api.signedIn()) return Api.known() && !answer ? Api.renew() : gate();
+  call('boot').then(async b => {
+    conf = b; me = b.me; if (!conf.projects.length) view = 'admin';
+    conf.projects.forEach(p => call('copy', { project: p.id }).then(d => { if (d && !data[p.id]) { accept(p.id, d.raw, true); render(); } }));
+    render(); await loadAll(); projects().filter(p => !p.stale).forEach(styled);
+  }, e => gate(message(e)));
   // Pick up edits made directly in Google Sheets, but not while someone is typing here.
   setInterval(() => { if (conf && !document.hidden && !$('#dlg').open && view !== 'admin') loadAll(); }, 5 * 60 * 1000);
 })();

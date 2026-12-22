@@ -3,4 +3,3 @@
 *.docx
 *.csv
 *.json
-!src/appsscript.json

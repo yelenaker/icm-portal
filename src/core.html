@@ -52,6 +52,7 @@ var Core = (function () {
   };
   const OPTIONAL = { level: 1, paid: 1, road: 1, folder: 1, housing: 1 };
 
+  const KEEP = Object.keys(FIELDS).filter(f => f !== 'folder').flatMap(f => FIELDS[f]);
   function cols(header) {
     const h = header.map(norm), out = {};
     for (const f in FIELDS) out[f] = h.findIndex(x => FIELDS[f].includes(x));
@@ -85,7 +86,7 @@ var Core = (function () {
     return out;
   }
 
-  /** raw = one project as sent by load_(); returns records, plan and warnings. */
+  /** raw = one project as returned by load() in api.html; returns records, plan and warnings. */
   function parse(raw, label, today) {
     const T = {}, warnings = [];
     for (const [k, re] of TABS) { T[k] = raw.sheets.find(s => re.test(norm(s.name))); if (!T[k]) warnings.push({ type: 'tab', name: k }); }
@@ -293,6 +294,6 @@ var Core = (function () {
     });
   }
 
-  return { norm, num, date, parse, budget, ratesOf, travelOf, isGreen, check, pivot, money, months, valuesOf, filledRows, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
+  return { KEEP, norm, num, date, parse, budget, ratesOf, travelOf, isGreen, check, pivot, money, months, valuesOf, filledRows, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
 })();
 </script>
