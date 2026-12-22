@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { page } from '../build.mjs';
 const read = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 
 /* ---- core.html: reading the different yearly layouts ---- */
@@ -86,9 +87,14 @@ function browser({ cells = [], hash = '', token = true, status = 200, ses = box(
   vm.runInContext(read('api.html').replace(/<\/?script>/g, '') + ';this.Api = Api', ctx);
   return { Api: ctx.Api, sent, kept, went, ses, loc };
 }
-const X = (v, n, f, type) => ({ formattedValue: v, effectiveValue: { numberValue: n }, userEnteredValue: f && { formulaValue: f }, effectiveFormat: { numberFormat: { type } } });
+const X = (v, n, f, type) => ({ formattedValue: v, effectiveValue: { numberValue: n }, userEnteredValue: f && { formulaValue: f }, userEnteredFormat: { numberFormat: { type } } });
 const grid = [[X('No'), X('Name'), X('Sum'), X('From')], [X('1', 1), X('Ann'), X('5', 5, '=1'), X('1.9.2025', 45901, '', 'DATE')], [{}, {}, X('0', 0, '=1')]];
 const at = { project: ID, gid: 7, row: 2, before: ['1', 'Ann', 'old result', '1.9.2025'] };
+{ // drop-down lists: typed in, or taken from another sheet
+  const list = (type, ...v) => ({ dataValidation: { condition: { type, values: v.map(x => ({ userEnteredValue: x })) } } }), raw = { sheets: [{ ...sheet("O'K", [['a', 'b', 'c'], ['x', 'y', 'z'], ['q', '', '']]), gid: 7 }] };
+  await browser({ cells: [[list('ONE_OF_LIST', 'IN', 'OUT'), list('ONE_OF_RANGE', "='O''K'!$A$2:$A"), list('ONE_OF_RANGE', '=$B$2:$B$3'), list('ONE_OF_RANGE', '=Gone!A1:A3')]] }).Api.call('lists', { project: ID, raw });
+  assert.deepEqual(plainOf(raw.sheets[0].lists), { 0: ['IN', 'OUT'], 1: ['x', 'q'], 2: ['y'] });
+}
 let b = browser({ cells: grid }), raw = plainOf(await b.Api.call('load', { project: ID }));
 assert.deepEqual(raw.sheets[0].rows, [['No', 'Name', 'Sum', 'From'], ['1', 'Ann', '5', '1.9.2025']]); // the formula-only tail is dropped
 assert.equal(raw.sheets[0].typed['1_3'], '2025-09-01'); assert.deepEqual(raw.sheets[0].formulas[1], [2]); assert.equal(raw.sheets[0].typed['2_2'], undefined);
@@ -118,4 +124,5 @@ b = browser({ cells: grid }); await b.Api.call('load', { project: ID }); await n
 }
 { const link = b.Api.setupLink(); assert.deepEqual(plainOf(browser({ hash: link.slice(link.indexOf('#')) }).Api.setup()), [{ label: '2025', id: ID }]); assert.equal(browser({ hash: '#setup=%5B%5B%22a%22%2C%22b%22%5D%5D' }).Api.setup(), null); }
 await assert.rejects(b.Api.call('saveProjects', { projects: [{ label: '2027', id: 'bad' }] }), /BAD_PROJECT/);
+for (const [, code] of page().matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(code); // the built page has no syntax errors, such as a name used twice
 console.log('all tests passed');

@@ -2,17 +2,1074 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IOBuB5Z39z2xoDO5SsPOliyornrbCi5hwSbIhTWR/fA=' 'sha256-1/kdz5zMGvy3A3yIE4FuVH+uLht51tSVuprzRWVh9MA=' 'sha256-QsWwMEUIcGo1lYs05xipuy/y9kN6tnQdrNi8icCRX8U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>ICM Portal · STU</title>
 <style>
-body{margin:0;height:100dvh;display:flex;flex-direction:column;font:13px system-ui;background:#f3f6fb;color:#14213d}
-iframe{flex:1;width:100%;border:0}
-p{margin:0;padding:5px 12px;text-align:center}
-a{color:#2370cd}
+:root{--bg:#0c1220;--sf:#151d2e;--sf2:#1f293d;--ln:#2a354b;--ax:#46536d;--tx:#eef2f9;--mu:#9aa7bd;--sh:0 1px 2px #0005;--ac:#338ced;--ok:#53c556;--bad:#eb6263;--warn:#fbb315;
+--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05;--c4:#e24d8b;--c5:#0aac23;--c6:#9887ef;--c7:#eb6263;--c8:#6b6b6b;color-scheme:dark}
+:root[data-theme=light]{--bg:#f3f6fb;--sf:#fff;--sf2:#eef2f8;--ln:#e1e7f0;--ax:#b9c4d6;--tx:#14213d;--mu:#5b6780;--sh:0 1px 2px #14213d0d,0 6px 20px #14213d0f;--ac:#2370cd;--ok:#006c10;--bad:#c22a2b;--warn:#8a5a00;
+--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600;--c4:#ee7fac;--c5:#008a17;--c6:#6a4ce2;--c7:#ec4647;--c8:#a0a0a0;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Manrope,system-ui,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}[hidden]{display:none!important}
+button,.btn{background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none;color:var(--tx)}
+button:hover,.btn:hover{border-color:var(--ax)}button.pri{background:#2370cd;border-color:#2370cd;color:#fff}button.dan{color:var(--bad)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select{background:var(--sf2);border:1px solid var(--ln);border-radius:8px;padding:6px 9px;min-width:0}a{color:var(--ac)}
+header{position:sticky;top:0;z-index:20;background:var(--sf);border-bottom:1px solid var(--ln);padding:10px 20px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar h1{font-size:17px;margin:0 12px 0 0}.sp{flex:1}
+nav button{background:none;border-color:transparent;color:var(--mu)}nav button[aria-current]{color:var(--tx);background:var(--sf2)}
+.filters{margin-top:8px}.filters details{position:relative}.filters summary{list-style:none;cursor:pointer;border:1px solid var(--ln);border-radius:8px;padding:5px 11px;background:var(--sf2)}
+.filters summary::-webkit-details-marker{display:none}.filters summary.on{border-color:var(--ac)}.filters summary b{color:var(--ac)}
+.pop{position:absolute;top:calc(100% + 4px);left:0;background:var(--sf);border:1px solid var(--ax);border-radius:10px;padding:8px;min-width:230px;max-width:380px;max-height:330px;overflow:auto;z-index:30;box-shadow:0 8px 28px #0006}
+.pop label{display:flex;gap:8px;padding:4px 6px;border-radius:6px;cursor:pointer}.pop label:hover{background:var(--sf2)}.pop small{margin-left:auto;color:var(--mu)}
+main{max-width:2200px;margin:0 auto;padding:20px}h2{font-size:19px;margin:22px 0 10px}h3{font-size:14px;margin:0}.mu{color:var(--mu)}.r{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.cards{align-items:start;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px;min-width:0}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.note{border-left:3px solid var(--warn);background:var(--sf);padding:9px 13px;margin:8px 0;border-radius:0 8px 8px 0}
+.region{margin:10px 0}.region>summary{display:flex;gap:18px;align-items:center;flex-wrap:wrap;cursor:pointer;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px 16px;list-style:none}
+.region>summary::before{content:"▸";color:var(--mu)}.region[open]>summary::before{content:"▾"}.region>.cards{margin:12px 0 18px}
+.chip{display:inline-block;border:1px solid var(--ln);border-radius:20px;padding:1px 9px;font-size:12px;margin:2px 3px 2px 0}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.three b{display:block;font-size:16px}
+.meter{height:8px;border-radius:4px;background:var(--sf2);overflow:hidden;margin:4px 0 10px}.meter i{display:block;height:100%;background:var(--c0)}.meter i.over{background:var(--bad)}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 9px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{color:var(--mu);font-weight:500;white-space:nowrap}th button{border:0;background:none;padding:0;color:inherit}
+.scroll{overflow:auto;max-height:74vh}.scroll thead th{position:sticky;top:0;background:var(--sf);z-index:2}tr.go{cursor:pointer}tr.go:hover{background:var(--sf2)}
+.ch{display:flex;gap:8px;align-items:start;margin-bottom:12px}.ch h3{flex:1}.ch button{padding:1px 8px;font-size:12px}
+.hb{display:grid;grid-template-columns:minmax(80px,34%) 1fr;gap:5px 10px;align-items:center;font-size:13px}.hb .l{text-align:right;overflow-wrap:anywhere}.hb .t>span{white-space:nowrap}.hb .t{display:flex;align-items:center;gap:6px;min-width:0}
+.stack{display:flex;gap:2px;height:18px;min-width:2px}.stack i{min-width:2px;height:100%}.stack i:last-child{border-radius:0 4px 4px 0}
+.vb{display:flex;align-items:end;gap:6px;border-bottom:1px solid var(--ax);height:200px}.vb>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%}
+.vs{width:100%;max-width:24px;display:flex;flex-direction:column-reverse;gap:2px}.vs i{width:100%;min-height:2px}.vs i:last-child{border-radius:4px 4px 0 0}.vl{display:flex;gap:6px;font-size:11px;color:var(--mu);margin-top:4px}.vl span{flex:1;text-align:center;overflow-wrap:anywhere;min-width:0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+#tip{position:fixed;z-index:99;background:var(--tx);color:var(--bg);padding:5px 9px;border-radius:6px;font-size:12px;pointer-events:none;max-width:300px}
+#toast{position:fixed;z-index:99;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw}
+dialog{background:var(--sf);color:var(--tx);border:1px solid var(--ax);border-radius:14px;width:min(1000px,94vw);max-height:90vh;padding:20px}dialog::backdrop{background:#000a}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin:12px 0}.form label{font-size:12px;color:var(--mu)}.form input{width:100%;margin-top:3px;font-size:14px;color:var(--tx)}.form input[readonly]{opacity:.65}
+/* The raw view keeps the colours of the sheet, so it is always on white. */
+.sheet{background:#fff;color:#000;font-size:12px;border-radius:8px;border:1px solid var(--ln)}.sheet table{width:auto}.sheet td{border:1px solid #ddd;padding:3px 6px;max-width:260px;min-width:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet td.n{background:#f1f1f1;color:#666;position:sticky;left:0;z-index:1}.sheet td[data-c]{cursor:cell}.sheet td.f{cursor:default}.sheet td input{background:#fff;color:#000;border:0;outline:2px solid #2370cd;width:180px;border-radius:0;padding:2px 4px}
+.load{padding:60px 20px;text-align:center}.load .card{max-width:460px;margin:auto}.pt{margin:0;font-size:24px;letter-spacing:-.02em}.pt+p{margin:2px 0 16px}.checks{margin-bottom:14px}.checks summary{cursor:pointer;color:var(--warn)}@media(max-width:640px){main{padding:12px}header{padding:8px 12px;position:static}.pop{max-width:80vw}}
+.card{box-shadow:var(--sh);border-color:transparent;border-radius:16px}:root[data-theme=dark] .card{border-color:var(--ln)}
+button,.btn,input,select,.filters summary{border-radius:10px;font-weight:600}input{font-weight:500}header{box-shadow:var(--sh)}
+.bar h1{display:flex;align-items:center;gap:8px;font-weight:800}.bar h1 small{color:var(--mu);font-weight:600}.logo{background:#c4161c;color:#fff;border-radius:8px;padding:3px 8px;font-size:14px}
+nav button[aria-current]{background:#2370cd;color:#fff}.filters summary{background:var(--sf);border-radius:20px}.sm{font-size:12px}
+.hero{display:flex;gap:36px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,#14213d,#1d4b8f);color:#fff;border-radius:20px;padding:26px 32px;margin-bottom:16px;box-shadow:var(--sh)}.hero .mu{color:#c6d3ea}
+.ring{position:relative;width:150px;height:150px;flex:none}.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:12}.ring .tr{stroke:#ffffff26}.ring .us{stroke:#6aabf1}.ring .re{stroke:#fbb315}
+.ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:#c6d3ea}.ring b{font-size:28px;color:#fff;line-height:1.1}
+.money{flex:1;display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.money b{display:block;font-size:24px;letter-spacing:-.02em;white-space:nowrap}.money i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.money i.us{background:#6aabf1}.money i.re{background:#fbb315}.money i.tr{background:#ffffff4d}.money i:not([class*=e]):not(.us):not(.tr){display:none}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.kpi{display:flex;gap:14px}.kpi .v{font-size:25px;font-weight:700;line-height:1.25;letter-spacing:-.02em}.ico{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 15%,transparent)}.ico svg{width:22px;fill:none;stroke:var(--k);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cards.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.region>summary{border-color:transparent;box-shadow:var(--sh);border-radius:14px}tbody tr:hover{background:var(--sf2)}
+@media(max-width:640px){.hero{padding:20px;gap:18px;justify-content:center}.money{grid-template-columns:1fr 1fr;gap:12px}.money b{font-size:18px}}
+.hb button.l,.dn button.l,.ht button.l,.ba button.l{background:none;border:0;padding:0;font-weight:500;color:inherit}button.l:hover{color:var(--ac);text-decoration:underline}[data-act=pick],[data-act=dot]{cursor:pointer}
+.edit{background:var(--sf2);border-radius:12px;padding:10px;margin-bottom:14px}.edit select,.edit button:not(.pri){background:var(--sf)}select{max-width:100%}.ch select{padding:3px 8px;font-size:12px}.fit{font-size:14px;line-height:1.3;display:block;overflow-wrap:anywhere}
+.ln{position:relative;height:210px;margin:6px 6px 0 62px}.ln small{position:absolute;right:calc(100% + 8px);transform:translateY(-50%);color:var(--mu);white-space:nowrap;font-size:11px}.pl{position:absolute;inset:0}.pl svg{width:100%;height:100%;overflow:visible}.pl path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.pl .g{stroke:var(--ln);stroke-width:1}
+.pl i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--k);border:2px solid var(--sf);transform:translate(-50%,-50%)}.pl i.q{opacity:0}.pl i.q:hover,.pl i.q:focus{opacity:1}.sc i{opacity:.82}.sc i:hover{opacity:1;z-index:2}
+.dn{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.dn>div:first-child{position:relative;width:170px;flex:none}.dn svg{display:block;transform:rotate(-90deg)}.dn circle{fill:none;stroke-width:14}.dn circle:hover{stroke-width:17}.dn>div:first-child>b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;pointer-events:none}.dn>div:last-child{display:grid;gap:7px;flex:1;min-width:180px}.dn button.l{text-align:left}.dn button i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
+.ht{border-collapse:separate;border-spacing:2px;font-size:12px}.ht th{white-space:normal;text-align:center;font-size:11px;vertical-align:bottom;border:0;padding:3px}.ht td{border:0;padding:4px}.ht td.h{text-align:center;border-radius:5px;background:var(--sf2);min-width:34px;font-variant-numeric:tabular-nums}.ht button.l{text-align:left}
+.bu{position:relative;flex:1;height:16px;min-width:40px}.bu i{position:absolute;left:0;top:0;height:16px;border-radius:0 4px 4px 0;background:var(--ln)}.bu i+i{top:4px;height:8px;background:var(--c0)}.bu i.over{background:var(--bad)}
+.ba{display:grid;grid-template-columns:1fr minmax(90px,30%) 1fr;gap:6px 10px;align-items:center;font-size:13px}.ba>div{display:flex;align-items:center;gap:6px}.ba .OUT{flex-direction:row-reverse}.ba i{height:16px;border-radius:0 4px 4px 0}.ba .OUT i{border-radius:4px 0 0 4px}.ba button.l{text-align:center;overflow-wrap:anywhere}
+.fl{display:inline-grid;gap:4px;font-size:12px;color:var(--mu)}.fl select,.fl input{font-size:14px;color:var(--tx);width:100%}.edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:end}
+.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start}.build .edit{margin:0;grid-template-columns:1fr}.build>.card{box-shadow:none;border:1px solid var(--ln)}@media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}}
+.vl span[style]{white-space:nowrap}
+/* Charts grow and shrink with their card (cqw = 1 % of the card's width). */
+.cards{gap:0 16px;grid-auto-rows:1px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(400px,23vw)),1fr))}.cards>.card,.build>.card{container-type:inline-size}.build>.card{width:100%}
+.hb,.ba{font-size:clamp(12px,2.6cqw,15px);gap:clamp(5px,1.5cqw,10px) 10px}.stack,.ba i{height:clamp(15px,4cqw,26px)}.bu,.bu i{height:clamp(14px,3.6cqw,22px)}.bu i+i{top:25%;height:50%}
+.ln{height:clamp(170px,48cqw,360px)}.vb{height:clamp(160px,46cqw,340px)}.vs{max-width:clamp(24px,8cqw,56px)}.dn>div:first-child{width:clamp(140px,36cqw,240px)}.dn{font-size:clamp(13px,2.8cqw,15px)}.ht{font-size:clamp(11px,2.5cqw,14px)}.vl,.ln small{font-size:clamp(10px,2.3cqw,12px)}
+.ch{flex-wrap:wrap}.ch h3{flex:1 1 180px;font-size:clamp(14px,3cqw,16px);line-height:1.35}.hb{grid-template-columns:fit-content(40%) minmax(0,1fr)}.cards>.wide{grid-column:1/-1}.wide td{white-space:nowrap}td.r{white-space:nowrap}td.chg{color:var(--ac);font-weight:700}
 </style>
+
 </head>
 <body>
-<iframe src="https://script.google.com/a/macros/stuba.sk/s/AKfycbxQtTGVNFn6EoBngfJ38gf_UvJ-DxWQ4LwvgBBkr9mxyTdlt-hjFImMc1nT9kZQioMa/exec" title="ICM Portal"></iframe>
-<p>Empty page or sign-in error? <a href="https://script.google.com/a/macros/stuba.sk/s/AKfycbxQtTGVNFn6EoBngfJ38gf_UvJ-DxWQ4LwvgBBkr9mxyTdlt-hjFImMc1nT9kZQioMa/exec" target="_blank" rel="noopener">Sign in and open the portal in its own tab</a></p>
+<div id="app"></div>
+<div id="tip" role="status" hidden></div>
+<div id="toast" role="alert" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+/* Pure data logic: no page access, so test/run.mjs can run it in Node. */
+var Core = (function () {
+  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const isErr = s => /^#/.test(s);
+
+  function num(v) {
+    if (typeof v === 'number') return v;
+    let s = String(v == null ? '' : v).replace(/[\s\u00a0\u202f€]/g, '');
+    if (!/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
+    const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+    if (c >= 0 && d >= 0) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    else if (/^-?\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
+    else s = s.replace(',', '.');
+    return isNaN(s) ? null : +s;
+  }
+  function date(v) {
+    const s = String(v == null ? '' : v).trim(), p = x => String(x).padStart(2, '0');
+    let m = s.match(/^(\d{4})-(\d\d)-(\d\d)/);
+    if (m) return +m[1] > 1901 ? m[0] : '';
+    m = s.match(/^(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{4})$/);
+    return m && +m[2] <= 12 && +m[1] <= 31 && +m[3] > 1901 ? m[3] + '-' + p(m[2]) + '-' + p(m[1]) : '';
+  }
+
+  /* The 12 Erasmus+ regions from the guide, as ISO country codes. */
+  const REGIONS = {
+    1: 'AL BA XK ME', 2: 'AM AZ BY GE MD UA', 3: 'DZ EG IL JO LB LY MA PS SY TN', 4: 'RU',
+    5: 'BD BT CN PH IN ID KH KP LA MY MV MM MN NP PK LK TH VN BN HK JP KR MO SG TW', 6: 'AF KZ KG TJ TM UZ',
+    7: 'IQ IR YE BH QA KW OM SA AE', 8: 'CK FJ KI MH FM NR NU PW PG WS SB TO TV VU TL AU NZ',
+    9: 'AO BJ BW BF BI TD DJ ER SZ ET GA GM GH GN GW ZA SS CM CV KE KM CG CD LS LR MG MW ML MR MU MZ NA NE NG CI GQ RW SN SC SL SO CF SD ST TZ TG UG ZM ZW',
+    10: 'AR BO BR CL EC GT HN CO CR MX NI PA PY PE SV UY VE', 11: 'AG BS BB BZ DM DO GD GY HT JM CU SR KN LC VC TT', 12: 'US CA',
+  };
+  const REGION_OF = {}, CODE_OF = {
+    'juhoafricka republika': 'ZA', 'south africa': 'ZA', "lao people's democratic republic": 'LA', usa: 'US', macau: 'MO', macao: 'MO', 'cabo verde': 'CV', kapverdy: 'CV',
+    palestine: 'PS', palestina: 'PS', 'hong kong': 'HK', myanmar: 'MM', 'russian federation': 'RU', 'ivory coast': 'CI', congo: 'CG', 'democratic republic of the congo': 'CD', 'republic of korea': 'KR',
+  };
+  for (const r in REGIONS) for (const c of REGIONS[r].split(' ')) {
+    REGION_OF[c] = r;
+    for (const l of ['en', 'sk']) CODE_OF[norm(new Intl.DisplayNames([l], { type: 'region' }).of(c)).replace(/ & /g, ' and ')] = c;
+  }
+  // "Montenegro (FIIT)", "Brazil PRESUN NA KOLUMBIU" -> the country itself
+  const cleanCountry = s => String(s || '').replace(/\(.*$/s, '').replace(/\bPRESUN\b.*$/s, '').replace(/\s+/g, ' ').trim();
+  const countryCode = s => CODE_OF[norm(cleanCountry(s)).replace(/ & /g, ' and ')] || '';
+  const uniKey = s => norm(String(s || '').replace(/\([^)]*\)?/g, '').replace(/;.*$/s, '')).replace(/[^a-z0-9]/g, '');
+  const sameUni = (a, b) => a === b || (Math.min(a.length, b.length) >= 14 && (a.startsWith(b) || b.startsWith(a)));
+
+  const TABS = [['staff', /^vyucba/], ['student', /^studium/], ['docStaff', /^doc.?staff/], ['docStudent', /^doc.?student/], ['plan', /^plan$/], ['cancelled', /^zrusen/]];
+  const FIELDS = {
+    fac: ['fakulta stu'], coord: ['koordinatorka'], flow: ['flow'], kind: ['type', 'trvanie'], first: ['meno'], last: ['priezvisko'], folder: ['folder'],
+    country: ['krajina'], uni: ['univerzita'], start: ['zaciatok'], end: ['koniec'], grant: ['grant-i'], travel: ['grant cestovne'], incl: ['grant inkluzia'],
+    total: ['celkovy'], gender: ['pohlavie'], level: ['stupen'], year: ['ak. rok'], nationality: ['nationality'], housing: ['platba ubytovania'], tickets: ['platba leteniek'], paid: ['mesiace/dni'], road: ['dni-c'],
+  };
+  const OPTIONAL = { level: 1, paid: 1, road: 1, folder: 1, housing: 1 };
+
+  const KEEP = Object.keys(FIELDS).filter(f => f !== 'folder').flatMap(f => FIELDS[f]);
+  function cols(header) {
+    const h = header.map(norm), out = {};
+    for (const f in FIELDS) out[f] = h.findIndex(x => FIELDS[f].includes(x));
+    return out;
+  }
+  const cell = (sh, r, c) => c < 0 ? '' : (sh.rows[r] || [])[c] || '';
+  const typed = (sh, r, c) => c < 0 ? '' : r + '_' + c in sh.typed ? sh.typed[r + '_' + c] : cell(sh, r, c);
+
+  function kindOf(tab, raw) {
+    const k = norm(raw);
+    if (tab === 'staff') return k.startsWith('trai') ? 'training' : k.startsWith('teach') ? 'teaching' : '';
+    return k.startsWith('dlh') ? 'long' : k.startsWith('krat') ? 'short' : '';
+  }
+  // 'ok' marks green travel in the staff sheets; the student sheets name the vehicle.
+  function greenOf(s) {
+    const g = norm(s);
+    if (/autobus|\bbus/.test(g)) return 'bus';
+    if (/vlak|train/.test(g)) return 'train';
+    if (/carpool|shared|spolujazd/.test(g)) return 'carpool';
+    return /^ok/.test(g) ? 'green' : g ? 'no' : '';
+  }
+  const reimbursed = s => { const m = String(s).match(/(\d+(?:[.,]\d{1,2})?)\s*(?:eur|€)?\s*$/i); return m ? num(m[1]) : null; };
+  // 1 Sep to 15 Feb = winter semester, the rest up to 31 Aug = summer
+  const semester = d => !d ? '' : d.slice(5) >= '09-01' || d.slice(5) <= '02-15' ? 'winter' : 'summer';
+
+  const lengthOf = d => !d ? '' : d <= 5 ? '1–5' : d <= 7 ? '6–7' : d <= 14 ? '8–14' : d <= 30 ? '15–30' : d <= 90 ? '31–90' : '91+';
+  /** Every month from a to b (YYYY-MM), both included; capped so that a mistyped year cannot flood a chart. */
+  function months(a, b) {
+    const out = [];
+    for (let y = +a.slice(0, 4), m = +a.slice(5, 7); a && b && out.length < 72; m === 12 ? (y++, m = 1) : m++) { const k = y + '-' + String(m).padStart(2, '0'); if (k > b) break; out.push(k); }
+    return out;
+  }
+
+  /** raw = one project as returned by load() in api.html; returns records, plan and warnings. */
+  function parse(raw, label, today) {
+    const T = {}, warnings = [];
+    for (const [k, re] of TABS) { T[k] = raw.sheets.find(s => re.test(norm(s.name))); if (!T[k]) warnings.push({ type: 'tab', name: k }); }
+    const records = [];
+    for (const tab of ['staff', 'student']) {
+      const sh = T[tab]; if (!sh || !sh.rows.length) continue;
+      const C = cols(sh.rows[0]), ds = T[tab === 'staff' ? 'docStaff' : 'docStudent'], docs = {};
+      for (const f in C) if (C[f] < 0 && !OPTIONAL[f]) warnings.push({ type: 'col', name: FIELDS[f].join('/'), sheet: sh.name });
+      const dh = ds ? (ds.rows[0] || []).map(norm) : [], D = { green: dh.indexOf('green travel'), visa: dh.indexOf('visa'), reimb: dh.indexOf('reimbursement') };
+      if (ds) ds.rows.forEach((r, i) => { if (i && r[0]) docs[r[0]] = i; });
+      for (let r = 1; r < sh.rows.length; r++) {
+        const g = f => { const v = String(cell(sh, r, C[f])).trim(); return isErr(v) ? '' : v; };
+        const n = f => num(typed(sh, r, C[f]));
+        const last = g('last'), uni = g('uni'), country = g('country');
+        if (!last && !uni && !country) continue;
+        const start = date(typed(sh, r, C.start)), end = date(typed(sh, r, C.end)), code = countryCode(country), dr = docs[sh.rows[r][0]];
+        const dc = c => dr === undefined ? '' : String(cell(ds, dr, c)).trim();
+        const visa = norm(dc(D.visa)), total = n('total'), year = g('year');
+        records.push({
+          project: label, tab, sheet: sh, row: r, num: sh.rows[r][0], docSheet: ds, docRow: dr,
+          first: g('first'), last, folder: g('folder'), fac: g('fac'), coord: g('coord'), flow: g('flow').toUpperCase(), kind: kindOf(tab, g('kind')),
+          country: code || cleanCountry(country), region: REGION_OF[code] || '', uni: uni.replace(/\s+/g, ' '), uk: uniKey(uni),
+          start, end, days: start && end && end >= start ? Math.round((Date.parse(end) - Date.parse(start)) / 864e5) + 1 : null,
+          grant: n('grant') || 0, travel: n('travel') || 0, incl: n('incl') || 0, total: total || 0, badTotal: total === null && !!last, paid: n('paid') || 0, road: n('road') || 0,
+          gender: g('gender').toUpperCase(), level: g('level').replace(/\D/g, ''), year: /^20\d\d\/20\d\d$/.test(year) ? year : '', nationality: g('nationality'),
+          semester: semester(start), month: start.slice(0, 7), calMonth: start.slice(5, 7), stay: months(start.slice(0, 7), end.slice(0, 7)), green: greenOf(dc(D.green)), visa: visa && !/^(-|nepotreb|nie)/.test(visa) ? 'yes' : '', reimb: reimbursed(dc(D.reimb)) || 0,
+          len: start && end && end >= start ? lengthOf((Date.parse(end) - Date.parse(start)) / 864e5 + 1) : '',
+          status: !last ? 'reserved' : !start || !end ? 'undated' : end < today ? 'completed' : start > today ? 'upcoming' : 'ongoing',
+        });
+      }
+    }
+    const plan = T.plan ? parsePlan(T.plan, label, warnings) : [];
+    for (const r of records) {
+      const p = r.uk && (plan.find(u => u.uk === r.uk) || plan.find(u => sameUni(u.uk, r.uk)));
+      if (p) { r.uk = p.uk; if (p.region) r.region = p.region; }
+    }
+    const cancelled = T.cancelled ? T.cancelled.rows.filter(r => num(r[0]) !== null && r.filter(String).length > 4).map(r => ({
+      project: label, num: r[0], fac: r[1], flow: r.find(x => x === 'IN' || x === 'OUT') || '',
+    })) : [];
+    return { label, raw, tabs: T, records, plan, rates: T.plan ? ratesOf(T.plan) : {}, cancelled, warnings, sheetTotals: sheetTotals(raw) };
+  }
+
+  /* The "Grant - sums" list at the right of Plán: daily (staff, PhD) and monthly (student) amounts, different every year. */
+  function ratesOf(sh) {
+    const out = {}, h = (sh.rows[0] || []).findIndex(x => /^grant ?- ?sums/.test(norm(x))); if (h < 0) return out;
+    for (let r = 1; r < sh.rows.length; r++) {
+      const k = norm(cell(sh, r, h)), v = num(typed(sh, r, h + 1)); if (v === null) continue;
+      const f = /^out /.test(k) ? 'OUT' : /^in /.test(k) ? 'IN' : '', late = /od 15/.test(k) ? '15' : '14';
+      const key = f ? f + (/student/.test(k) ? '_long' : /phd/.test(k) ? '_short' + late : /staff/.test(k) ? '_staff' + late : '') : /^monthly/.test(k) ? 'incl_month' : /^short 5/.test(k) ? 'incl_14' : /^short 15/.test(k) ? 'incl_30' : '';
+      if (key && key !== f && !(key in out)) out[key] = v;
+    }
+    return out;
+  }
+  /* Erasmus+ travel support per person: [from km, regular, green]. The Programme Guide raised it for the 2024 call; 2025 and 2026 kept it. */
+  const TRAVEL_2023 = [[10, 23, 23], [100, 180, 210], [500, 275, 320], [2000, 360, 410], [3000, 530, 610], [4000, 820, 820], [8000, 1500, 1500]];
+  const TRAVEL_2024 = [[10, 28, 56], [100, 211, 285], [500, 309, 417], [2000, 395, 535], [3000, 580, 785], [4000, 1188, 1188], [8000, 1735, 1735]];
+  const travelOf = label => +(String(label).match(/20\d\d/) || [9999])[0] < 2024 ? TRAVEL_2023 : TRAVEL_2024;
+  const isGreen = r => !!r.green && r.green !== 'no';
+  /** Recalculates one mobility from the rates of its year; returns what does not fit: { type, is, exp }. */
+  function check(r, rates) {
+    const out = [], add = (type, is, exp) => { if (Math.abs(is - exp) > 1) out.push({ type, is, exp }); };
+    if (r.status === 'reserved' || r.status === 'undated') return out;
+    if (r.paid && r.kind && r.flow) {
+      const k = r.flow + (r.kind === 'long' ? '_long' : r.kind === 'short' ? '_short' : '_staff'), d = r.paid + r.road;
+      const exp = r.kind === 'long' ? r.paid * rates[k] : Math.min(d, 14) * rates[k + '14'] + Math.max(0, d - 14) * rates[k + '15'];
+      if (exp) add('grant', r.grant, exp);
+      const inc = r.kind === 'long' ? r.paid * rates.incl_month : r.kind === 'short' ? rates[d - r.road <= 14 ? 'incl_14' : 'incl_30'] : 0;
+      if (r.incl && inc) add('incl', r.incl, inc);
+    }
+    if (r.travel) {
+      const T = travelOf(r.project), row = T.find(x => x[1] === r.travel || x[2] === r.travel);
+      if (!row) out.push({ type: 'travelOdd', is: r.travel, exp: null });
+      else if (r.green) add(isGreen(r) ? 'greenLow' : 'greenHigh', r.travel, row[isGreen(r) ? 2 : 1]);
+    }
+    add('sum', r.total, r.grant + r.travel + r.incl);
+    return out;
+  }
+
+  /* What the Budget Overview tab itself says, to point out where the two disagree. */
+  function sheetTotals(raw) {
+    const sh = raw.sheets.find(s => norm(s.name) === 'budget overview'), r = sh ? sh.rows.findIndex(x => x[0] === 'TOTAL') : -1;
+    if (r < 0) return null;
+    const h = sh.rows[0].map(norm), at = re => { const c = h.findIndex(x => re.test(x)); return c < 0 ? null : num(typed(sh, r, c)); };
+    return { budget: at(/^mobility budget/), used: at(/^total used/) };
+  }
+
+  const PLAN_KINDS = { teaching: 'teaching', training: 'training', studies: 'long', 'phd short': 'short' };
+  /* The column layout differs by year (2023 and 2024 have an extra column), so everything is anchored on headers. */
+  function parsePlan(sh, label, warnings) {
+    const h1 = (sh.rows[0] || []).map(norm), h2 = (sh.rows[1] || []).map(norm);
+    const typ = h2.findIndex(x => /^typ/.test(x)), out = h1.findIndex(x => x.startsWith('stu (outgoing')), inn = h1.findIndex(x => x.startsWith('partner (incoming'));
+    const R = 0, K = h2.indexOf('krajina'), U = h2.indexOf('university');
+    const B = h1.findIndex(x => x.startsWith('rozpocet v zmluve')), M = h1.findIndex(x => x.startsWith('no. mobility v zmluve'));
+    if (typ < 0 || U < 0 || out < 0 || inn < 0 || B < 0) { warnings.push({ type: 'plan', sheet: sh.name }); if (typ < 0 || U < 0) return []; }
+    const o0 = typ + 1, i0 = o0 + 6, V = (r, c) => num(typed(sh, r, c)) || 0;
+    const unis = []; let u = null, region = '', country = '', group = null, block = null; const blocks = [];
+    for (let r = 2; r < sh.rows.length; r++) {
+      const type = PLAN_KINDS[norm(cell(sh, r, typ))];
+      const reg = num(typed(sh, r, R)), c = cleanCountry(cell(sh, r, K)), name = String(cell(sh, r, U)).replace(/\s+/g, ' ').trim();
+      if (name && type) {
+        const newRegion = reg !== null && String(reg) !== region;
+        if (reg !== null) region = String(reg);
+        if (c) country = c;
+        const b = num(typed(sh, r, B)), whole = num(typed(sh, r, B + 1));
+        // The column to the right holds the contract total of the region or country that starts on this row.
+        if (whole !== null) blocks.push(block = { total: whole, groups: new Set() }); else if (newRegion) block = null;
+        // An empty budget cell belongs to the merged cell above it: those universities share one budget.
+        if (b !== null || !group || newRegion) group = { budget: b, contracted: 0, unis: [], region };
+        const uk = uniKey(name), old = unis.find(x => x.uk === uk);
+        if (old) { // the same university planned twice, e.g. for two faculties
+          u = old;
+          if (old.group !== group) {
+            if (group.budget !== null) old.group.budget = (old.group.budget || 0) + group.budget;
+            group = old.group;
+          }
+        } else {
+          u = { project: label, uk, name, country: countryCode(country) || country, region, group, agreed: false, plan: { OUT: {}, IN: {} }, planned: 0, plannedNo: 0 };
+          unis.push(u); group.unis.push(u);
+        }
+        group.contracted += num(typed(sh, r, M)) || 0; // every partner has its own number, even when the money is shared
+        if (block) block.groups.add(group);
+      }
+      if (!u || !type) continue;
+      for (const [f, c0] of [['OUT', o0], ['IN', i0]]) {
+        const p = u.plan[f][type] = u.plan[f][type] || { no: 0, sum: 0 };
+        p.no += V(r, c0); p.sum += V(r, c0 + 4);
+        u.plannedNo += V(r, c0); u.planned += V(r, c0 + 4);
+      }
+      if (sh.rows[r].some(x => /^(agreed|schvalene)$/.test(norm(x)))) u.agreed = true;
+    }
+    // When the partner amounts do not add up to that total they are leftovers of the previous year (2026): the total is right, so the partners share it.
+    for (const { total, groups } of blocks) {
+      const gs = [...groups], sum = gs.reduce((s, g) => s + (g.budget || 0), 0); if (Math.abs(sum - total) <= 1) continue;
+      const g = { budget: total, contracted: gs.reduce((s, x) => s + (x.contracted || 0), 0), region: gs[0].region, unis: [...new Set(gs.flatMap(x => x.unis))] };
+      g.unis.forEach(x => { x.group = g; });
+      if (sum) warnings.push({ type: 'block', name: [...new Set(g.unis.map(x => x.country))].join(','), sum, total });
+    }
+    return unis;
+  }
+
+  /** Budget by region. records: already filtered. Money is counted once per shared budget. */
+  function budget(plan, records) {
+    const regions = {}, get = r => regions[r] = regions[r] || { region: r, unis: [], budget: 0, used: 0, reserved: 0, count: 0, contracted: 0 };
+    const groups = new Set();
+    for (const p of plan) {
+      const recs = records.filter(r => r.project === p.project && r.uk === p.uk);
+      const x = Object.assign({}, p, sums(recs), { recs });
+      get(p.region).unis.push(x);
+      groups.add(p.group);
+    }
+    for (const g of groups) {
+      const mine = g.unis.filter(u => plan.includes(u)); if (!mine.length) continue;
+      const R = get(g.region), planned = mine.reduce((s, u) => s + u.planned, 0);
+      R.budget += g.budget === null ? planned : g.budget; R.contracted += g.contracted || 0;
+    }
+    // Mobilities whose university is not in Plán still spend money, so they stay visible.
+    const known = new Set(plan.map(p => p.project + p.uk)), rest = {};
+    for (const r of records) if (!known.has(r.project + r.uk)) (rest[r.project + '|' + r.uk + '|' + r.country] = rest[r.project + '|' + r.uk + '|' + r.country] || []).push(r);
+    for (const k in rest) { const r = rest[k][0]; get(r.region).unis.push(Object.assign({ project: r.project, uk: r.uk, name: r.uni, country: r.country, region: r.region, group: null, plan: null, planned: 0, plannedNo: 0, recs: rest[k] }, sums(rest[k]))); }
+    for (const R of Object.values(regions)) for (const u of R.unis) { R.used += u.used; R.reserved += u.reserved; R.count += u.count; }
+    return Object.values(regions).sort((a, b) => (+a.region || 99) - (+b.region || 99));
+  }
+  function sums(recs) {
+    const o = { used: 0, reserved: 0, count: 0 };
+    for (const r of recs) if (r.status === 'reserved') o.reserved += r.total; else { o.used += r.total; o.count++; }
+    return o;
+  }
+
+  const MEASURES = {
+    count: r => r.length, total: r => add(r, 'total'), grant: r => add(r, 'grant'), travel: r => add(r, 'travel'), incl: r => add(r, 'incl'),
+    avg: r => r.length ? add(r, 'total') / r.length : 0, reimb: r => add(r, 'reimb'), visa: r => r.filter(x => x.visa).length,
+    days: r => { const d = r.filter(x => x.days); return d.length ? add(d, 'days') / d.length : 0; },
+    perDay: r => { const d = r.filter(x => x.days && x.total); return d.length ? add(d, 'total') / add(d, 'days') : 0; },
+    unis: r => new Set(r.map(x => x.uk).filter(Boolean)).size, countries: r => new Set(r.map(x => x.country).filter(Boolean)).size,
+  };
+  const add = (r, f) => r.reduce((s, x) => s + x[f], 0);
+
+  const valuesOf = (r, dim) => [].concat(r[dim]).filter(v => v !== '' && v != null);
+  /** Pivot: rows by `dim`, columns by `split` (optional), one measure. Records with an empty value are left out; `used` says how many were counted. */
+  function pivot(records, dim, split, measure) {
+    const rows = new Map(), keys = new Set(), M = MEASURES[measure], used = records.filter(r => valuesOf(r, dim).length && (!split || valuesOf(r, split).length));
+    for (const r of used) for (const a of valuesOf(r, dim)) for (const b of split ? valuesOf(r, split) : ['']) {
+      if (!rows.has(a)) rows.set(a, new Map());
+      const m = rows.get(a); if (!m.has(b)) m.set(b, []); m.get(b).push(r); keys.add(b);
+    }
+    const out = [...rows].map(([key, m]) => ({ key, cells: Object.fromEntries([...m].map(([k, v]) => [k, M(v)])), total: M([...new Set([].concat(...m.values()))]) }));
+    return { rows: out, keys: [...keys], total: M(used), used: used.length };
+  }
+
+  /** Contract money and its use per shared budget (one partner, or several that share it). */
+  function money(plan, records) {
+    return [...new Set(plan.map(u => u.group))].map(g => {
+      const s = sums(records.filter(r => r.project === g.unis[0].project && g.unis.some(u => u.uk === r.uk)));
+      return { project: g.unis[0].project, region: g.region, unis: g.unis, budget: g.budget === null ? g.unis.reduce((x, u) => x + u.planned, 0) : g.budget, used: s.used + s.reserved };
+    });
+  }
+
+  /** Rows of a sheet that hold data. Numbered rows prepared for later and blank lines are left out. */
+  function filledRows(p, sh) {
+    const tab = Object.keys(p.tabs).find(k => p.tabs[k] === sh), side = { docStaff: 'staff', docStudent: 'student' }[tab], nums = side && new Set(p.records.filter(r => r.tab === side).map(r => r.num));
+    return sh.rows.map((_, i) => i).filter(i => {
+      const typedIn = sh.rows[i].some((v, c) => c && v && !sh.formulas[i].includes(c));
+      if (!i || typedIn) return true;
+      return side ? nums.has(sh.rows[i][0]) : tab === 'staff' || tab === 'student' ? false : sh.rows[i].some(Boolean);
+    });
+  }
+
+  return { KEEP, norm, num, date, parse, budget, ratesOf, travelOf, isGreen, check, pivot, money, months, valuesOf, filledRows, sums, REGIONS, REGION_OF, countryCode, uniKey, MEASURES, reimbursed, semester, greenOf };
+})();
+</script>
+
+<script>
+/* Talks to Google directly from the browser: sign-in, reading and writing the Sheets, and a local copy for a fast start.
+   There is no server. Who may open or edit the data is decided by Google: the sharing of each Google Sheet. */
+var Api = (function () {
+  // A public number, not a secret: Google accepts it only from the addresses registered for this portal.
+  const CLIENT_ID = '557353042261-e86u6qi20mlakg2l4o8hr29rdv549l6f.apps.googleusercontent.com', SCOPE = 'openid email https://www.googleapis.com/auth/spreadsheets';
+  const BASE = 'https://sheets.googleapis.com/v4/spreadsheets/', HERE = location.origin + location.pathname.replace(/index\.html$/, '');
+  const get = (s, k) => { try { return JSON.parse(s.getItem('icm.' + k)); } catch (e) { return null; } }, set = (s, k, v) => v == null ? s.removeItem('icm.' + k) : s.setItem('icm.' + k, JSON.stringify(v));
+
+  /* ---------- sign-in: the token lives only in this tab, for at most an hour ---------- */
+  const token = () => { const t = get(sessionStorage, 'token'); return t && t.until > Date.now() ? t.value : ''; };
+  const channel = new BroadcastChannel('icm-login');
+  function authUrl(kind, prompt) {
+    const state = kind + '.' + crypto.randomUUID(); set(kind === 'popup' ? localStorage : sessionStorage, 'state', state); // a tab's own state, so that several tabs can sign in at once
+    const q = { client_id: CLIENT_ID, redirect_uri: HERE, response_type: 'token', scope: SCOPE, state, prompt }, me = get(localStorage, 'me'); if (me && prompt === 'none') q.login_hint = me;
+    return 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(q);
+  }
+  /** Reads Google's answer from the address. Returns 'popup' in the helper window, 'failed' when Google wants the person to sign in. */
+  function arrive() {
+    const h = new URLSearchParams(location.hash.slice(1)); if (!h.get('state')) return '';
+    history.replaceState(null, '', location.pathname);
+    const pop = h.get('state').startsWith('popup.'), box = pop ? localStorage : sessionStorage, s = get(box, 'state'); set(box, 'state', null);
+    if (s !== h.get('state')) return 'failed';
+    const t = h.get('access_token') && { value: h.get('access_token'), until: Date.now() + (h.get('expires_in') - 60) * 1000 };
+    if (pop) { channel.postMessage(t || null); window.close(); return 'popup'; }
+    if (!t) return 'failed';
+    set(sessionStorage, 'token', t); return '';
+  }
+  function signIn() { set(localStorage, 'me', null); location.assign(authUrl('page', 'select_account')); }
+  function renew() { location.replace(authUrl('page', 'none')); }
+  /** An hour is over while someone is typing: a small window fetches a new token, so nothing on the page is lost. */
+  function popup() {
+    const w = window.open(authUrl('popup', 'none'), 'icm-login', 'width=480,height=600'); if (!w) return Promise.reject(new Error('EXPIRED'));
+    return new Promise((ok, no) => {
+      const end = setTimeout(() => done(null), 60000), done = t => { clearTimeout(end); channel.onmessage = null; if (t) { set(sessionStorage, 'token', t); ok(); } else no(new Error('EXPIRED')); };
+      channel.onmessage = e => done(e.data);
+    });
+  }
+  async function signOut() { await caches.delete('icm'); ['me', 'state'].forEach(k => set(localStorage, k, null)); sessionStorage.clear(); location.reload(); }
+
+  async function google(url, body, tries = 0) {
+    const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + token(), ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+    if (r.ok) return r.json();
+    if (r.status === 401) { set(sessionStorage, 'token', null); throw new Error('EXPIRED'); }
+    if (!body && tries < 3 && (r.status === 429 || r.status >= 500)) { await new Promise(f => setTimeout(f, 1000 * 2 ** tries)); return google(url, body, tries + 1); }
+    if (r.status === 403 || r.status === 404) throw new Error(body ? 'READ_ONLY' : 'NO_ACCESS ' + (get(localStorage, 'me') || ''));
+    throw new Error(((await r.json().catch(() => ({}))).error || {}).message || 'HTTP ' + r.status);
+  }
+
+  /* ---------- reading ---------- */
+  const CELL = 'formattedValue,effectiveValue(numberValue),userEnteredFormat(numberFormat(type)),userEnteredValue(formulaValue)';
+  const day = n => new Date(Math.round((n - 25569) * 864e5)).toISOString().slice(0, 10); // Sheets count days from 30 Dec 1899
+  /** One sheet of the API answer in the shape the portal works with: display texts, typed values, positions of formulas. */
+  function shape(s) {
+    const out = { gid: s.properties.sheetId, name: s.properties.title, rows: [], typed: {}, formulas: [], bg: {}, fg: {}, lists: {} }, data = ((s.data || [])[0] || {}).rowData || [];
+    const w = Math.max(0, ...data.map(r => (r.values || []).reduce((n, c, i) => c.formattedValue || c.userEnteredValue ? i + 1 : n, 0)));
+    data.forEach((r, i) => {
+      const v = r.values || [], f = []; out.rows.push(Array.from({ length: w }, (_, c) => {
+        const x = v[c] || {}, n = (x.effectiveValue || {}).numberValue, type = ((x.userEnteredFormat || {}).numberFormat || {}).type;
+        if (x.userEnteredValue && x.userEnteredValue.formulaValue) f.push(c);
+        if (n !== undefined) out.typed[i + '_' + c] = /^DATE/.test(type) ? day(n) : n;
+        return x.formattedValue || '';
+      })); out.formulas.push(f);
+    });
+    let last = out.rows.length; while (last && !out.rows[last - 1].some((x, c) => x && !out.formulas[last - 1].includes(c))) last--; // drop the formula-only tail
+    out.rows.length = out.formulas.length = last; for (const k in out.typed) if (parseInt(k, 10) >= last) delete out.typed[k];
+    return out;
+  }
+  const sheetsOf = (id, cell, ranges = []) => google(BASE + encodeURIComponent(id) + '?' + new URLSearchParams([...ranges.map(r => ['ranges', r]), ['fields', `properties(title),sheets(properties(sheetId,title,hidden,gridProperties(rowCount)),data(rowData(values(${cell}))))`]]));
+  const quoted = name => `'${name.replace(/'/g, "''")}'`;
+  async function load({ project }) {
+    const d = await sheetsOf(project, CELL).catch(async e => { if (/NO_ACCESS/.test(e.message)) await (await caches.open('icm')).delete(slot(project)); throw e; }), raw = { project, title: d.properties.title, url: `https://docs.google.com/spreadsheets/d/${project}/edit`, sheets: d.sheets.filter(s => !s.properties.hidden).map(shape) };
+    keep(project, raw); return raw;
+  }
+  /** Reads one more property for the rows from..to of the loaded sheets and passes every cell on: use(sheet, 'row_column', column, cell). */
+  async function extra({ project, raw }, cell, from, to, use) {
+    const some = raw.sheets.filter(s => s.rows.length >= from); if (!some.length) return;
+    const d = await sheetsOf(project, cell, some.map(s => `${quoted(s.name)}!${from}:${Math.min(to, s.rows.length)}`));
+    for (const s of d.sheets) { const t = raw.sheets.find(x => x.gid === s.properties.sheetId); if (t) (((s.data || [])[0] || {}).rowData || []).forEach((r, i) => (r.values || []).forEach((x, c) => use(t, (i + from - 1) + '_' + c, c, x))); }
+  }
+  /** Colours: only for the raw view. */
+  async function style(a) {
+    const hex = c => c && '#' + ['red', 'green', 'blue'].map(k => Math.round((c[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
+    a.raw.sheets.forEach(t => Object.assign(t, { bg: {}, fg: {} }));
+    await extra(a, 'effectiveFormat(backgroundColor,textFormat(foregroundColor))', 1, Infinity, (t, k, c, x) => {
+      const f = x.effectiveFormat || {}, b = hex(f.backgroundColor), g = hex((f.textFormat || {}).foregroundColor);
+      if (b && b !== '#ffffff') t.bg[k] = b; if (g && g !== '#000000') t.fg[k] = g;
+    });
+  }
+  /** Drop-down lists. shortcut: read from the first 40 rows, because a list is repeated in full in every cell (100 MB per sheet); raise it if a column has its list only further down. */
+  async function lists(a) {
+    const raw = a.raw;
+    const listOf = ({ type, values = [] }, own) => {
+      if (type === 'ONE_OF_LIST') return values.map(v => v.userEnteredValue);
+      const m = type === 'ONE_OF_RANGE' && /^=(?:'?(.+?)'?!)?\$?([A-Z]+)\$?(\d+)?(?::\$?[A-Z]+\$?(\d+)?)?$/.exec(values[0].userEnteredValue), src = m && (m[1] ? raw.sheets.find(s => s.name === m[1].replace(/''/g, "'")) : own); if (!src) return null;
+      const c = [...m[2]].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1; return src.rows.slice((m[3] || 1) - 1, m[4] || undefined).map(r => r[c]).filter(Boolean);
+    };
+    await extra(a, 'dataValidation(condition(type,values))', 2, 40, (t, k, c, x) => { if (x.dataValidation && !t.lists[c]) { const l = listOf(x.dataValidation.condition, t); if (l) t.lists[c] = l; } });
+    raw.listed = true;
+  }
+
+  /* ---------- the local copy: only what the statistics need; no passports, birth dates, addresses, phones or e-mails ---------- */
+  const DAYS = 7;
+  function lean(raw) {
+    const TABS = /^(vyucba|studium|doc.?staff|doc.?student|plan$|zrusen|budget overview)/, DOCS = ['koordinatorka', 'green travel', 'visa', 'reimbursement'];
+    return Object.assign({}, raw, { sheets: raw.sheets.filter(s => TABS.test(Core.norm(s.name))).map(s => {
+      const n = Core.norm(s.name), docs = n.startsWith('doc'), gone = n.startsWith('zrusen'), none = { bg: {}, fg: {}, lists: {} };
+      if (/^(plan|budget)/.test(n) || !s.rows.length) return Object.assign({}, s, none);
+      // Everything else becomes a mark that only says "filled in". The cancelled sheet has no header, so just its number, faculty and direction stay.
+      const ok = s.rows[0].map((h, c) => gone ? c < 2 : !c || (docs ? DOCS : Core.KEEP).includes(Core.norm(h)));
+      return Object.assign({}, s, none, { rows: s.rows.map((r, i) => r.map((v, c) => !i && !gone || ok[c] || gone && /^(IN|OUT)$/.test(v) ? v : v && (docs || gone) ? '•' : '')), typed: Object.fromEntries(Object.entries(s.typed).filter(([k]) => ok[k.split('_')[1]])) });
+    }) });
+  }
+  const slot = id => HERE + 'copy/' + encodeURIComponent(id);
+  async function keep(id, raw) { try { await (await caches.open('icm')).put(slot(id), new Response(JSON.stringify({ at: Date.now(), raw: lean(raw) }))); } catch (e) { /* no room or private mode: the portal works without the copy */ } }
+  async function copy({ project }) { try { const r = await (await caches.open('icm')).match(slot(project)), d = r && await r.json(); return d && Date.now() - d.at < DAYS * 864e5 ? d : null; } catch (e) { return null; } }
+
+  /* ---------- writing ---------- */
+  const A1 = (name, row, c, c2) => { const L = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; }; return `${quoted(name)}!${L(c)}${row}${c2 === undefined ? '' : ':' + L(c2) + row}`; };
+  const nameOf = async (id, gid) => { const s = (await google(BASE + encodeURIComponent(id) + '?fields=sheets(properties(sheetId,title))')).sheets.find(x => x.properties.sheetId === gid); if (!s) throw new Error('CONFLICT'); return s.properties.title; };
+  // Phone numbers and codes such as 0903… or +421… would lose their first character; other texts starting with + or - would become formulas.
+  const typed = v => { v = String(v); if (/^\s*=/.test(v)) throw new Error('FORMULA'); return /^(\+|0)\d[\d ]*$/.test(v) || /^[+-](?=.)(?![\d\s.,]+$)/.test(v) ? "'" + v : v; };
+  /** Refuses the write when someone changed the row in Google Sheets since the page loaded it.
+      shortcut: no lock between this check and the write (well under a second), use a server if many people edit the same row. */
+  async function check({ project, gid, row, before }) {
+    const name = await nameOf(project, gid), d = await sheetsOf(project, 'formattedValue,userEnteredValue(formulaValue)', [A1(name, row, 0, before.length - 1)]), v = ((((d.sheets[0].data || [])[0] || {}).rowData || [])[0] || {}).values || [];
+    const formula = before.map((_, c) => !!((v[c] || {}).userEnteredValue || {}).formulaValue);
+    if (before.some((x, c) => !formula[c] && x !== ((v[c] || {}).formattedValue || ''))) throw new Error('CONFLICT');
+    return { name, formula };
+  }
+  const put = (id, name, row, cells) => cells.length && google(BASE + encodeURIComponent(id) + '/values:batchUpdate', { valueInputOption: 'USER_ENTERED', data: cells.map(([c, v]) => ({ range: A1(name, row, c), values: [[v]] })) });
+  async function saveRow(a) {
+    const cells = Object.keys(a.changes).map(c => [+c, typed(a.changes[c])]), { name, formula } = await check(a);
+    if (cells.some(([c]) => !(c >= 0 && c < a.before.length) || formula[c])) throw new Error('FORMULA');
+    await put(a.project, name, a.row, cells);
+  }
+  /** Empties a record but keeps its contract number and formulas, so other sheets' references survive. */
+  async function clearRow(a) { const { name, formula } = await check(a); await put(a.project, name, a.row, a.before.map((v, c) => [c, '', v]).filter(([c, , v]) => c && v !== '' && !formula[c]).map(([c]) => [c, ''])); }
+  /** Adds a record under the last numbered row, repeating that row's format, drop-downs and formulas. All in one step: either everything or nothing. */
+  async function addRow(a) {
+    const name = await nameOf(a.project, a.gid), d = await sheetsOf(a.project, CELL, [quoted(name)]), s = d.sheets[0], data = ((s.data || [])[0] || {}).rowData || [];
+    const num = r => ((((r || {}).values || [])[0] || {}).effectiveValue || {}).numberValue; let from = data.length; while (from && num(data[from - 1]) === undefined) from--; if (!from) throw new Error('NO_TEMPLATE');
+    const src = data[from - 1].values, width = Math.max(...data.map(r => (r.values || []).length)), at = (r, c, c2) => ({ sheetId: a.gid, startRowIndex: r, endRowIndex: r + 1, startColumnIndex: c, endColumnIndex: c2 }), req = [];
+    const paste = (pasteType, c, c2) => req.push({ copyPaste: { source: at(from - 1, c, c2), destination: at(from, c, c2), pasteType } });
+    if (from >= s.properties.gridProperties.rowCount) req.push({ appendDimension: { sheetId: a.gid, dimension: 'ROWS', length: 1 } });
+    else if (((data[from] || {}).values || []).some(x => x.formattedValue)) req.push({ insertDimension: { range: { sheetId: a.gid, dimension: 'ROWS', startIndex: from, endIndex: from + 1 }, inheritFromBefore: true } });
+    paste('PASTE_FORMAT', 0, width); paste('PASTE_DATA_VALIDATION', 0, width);
+    const formula = src.map(x => !!(x.userEnteredValue || {}).formulaValue); formula.forEach((f, c) => { if (f) paste('PASTE_FORMULA', c, c + 1); });
+    const values = Object.assign({ 0: Math.max(...data.map(num).filter(n => n !== undefined)) + 1 }, a.values);
+    for (const c in values) if (!formula[c]) { const v = String(values[c]); req.push({ updateCells: { range: at(from, +c, +c + 1), rows: [{ values: [{ userEnteredValue: /^\d{1,15}$/.test(v) ? { numberValue: +v } : { stringValue: v } }] }], fields: 'userEnteredValue' } }); }
+    await google(BASE + encodeURIComponent(a.project) + ':batchUpdate', { requests: req });
+    return { row: from + 1 };
+  }
+
+  /* ---------- the list of projects: kept in this browser, passed on with a setup link; never in the public code ---------- */
+  const projects = () => get(localStorage, 'projects') || [];
+  function cleanProjects(list) {
+    const seen = {};
+    return list.map(p => {
+      const id = (String(p.id).match(/\/d\/([\w-]+)/) || [0, String(p.id).trim()])[1], label = String(p.label || '').trim();
+      if (!label || !/^[\w-]{20,}$/.test(id) || seen[id] || seen['l' + label]) throw new Error('BAD_PROJECT ' + label); seen[id] = seen['l' + label] = 1; return { label, id };
+    });
+  }
+  async function saveProjects({ projects: list }) {
+    const clean = cleanProjects(list), known = projects().map(p => p.id);
+    for (const p of clean) if (!known.includes(p.id)) await google(BASE + p.id + '?fields=spreadsheetId'); // fails when it cannot be opened
+    set(localStorage, 'projects', clean); return clean;
+  }
+  const setupLink = () => HERE + '#setup=' + encodeURIComponent(JSON.stringify(projects().map(p => [p.label, p.id])));
+  /** A setup link was opened: returns the list it carries, or null. The page asks before using it. */
+  function setup() { const m = /^#setup=(.+)$/.exec(location.hash); if (!m) return null; history.replaceState(null, '', location.pathname); try { return cleanProjects(JSON.parse(decodeURIComponent(m[1])).map(([label, id]) => ({ label, id }))); } catch (e) { return null; } }
+
+  async function boot() {
+    let me = get(localStorage, 'me');
+    if (!me) { me = (await google('https://www.googleapis.com/oauth2/v3/userinfo')).email; await caches.delete('icm').catch(() => 0); set(localStorage, 'me', me); }
+    return { me: { email: me, name: me, role: 'admin' }, projects: projects() };
+  }
+  const ACTIONS = { boot, load, style, lists, copy, saveRow, addRow, clearRow, saveProjects }, WRITES = ['saveRow', 'addRow', 'clearRow', 'saveProjects'];
+  /** Only a person's own action may open the sign-in window; background reads report EXPIRED instead. */
+  async function call(action, args) {
+    if (action !== 'copy' && !(action === 'boot' && get(localStorage, 'me')) && !token()) { if (WRITES.includes(action)) await popup(); else throw new Error('EXPIRED'); }
+    return ACTIONS[action](args || {});
+  }
+  return { call, lean, arrive, signIn, signOut, renew, popup, setup, setupLink, useSetup: l => set(localStorage, 'projects', l), signedIn: () => !!token(), known: () => !!get(localStorage, 'me') };
+})();
+</script>
+
+<script>
+(function () {
+  // Clickjacking guard: only Google itself and our GitHub Pages address may show the portal in a frame.
+  if (top !== self) return; // never inside another site's frame
+  const $ = (s, r = document) => r.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('icm.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('icm.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
+  const call = Api.call;
+
+  /* ---------- texts: [English, Slovak] ---------- */
+  const TXT = {
+    title: ['ICM Portal', 'ICM portál'], overview: ['Overview', 'Prehľad'], budget: ['Budget', 'Rozpočet'], stats: ['Statistics', 'Štatistiky'], list: ['Mobilities', 'Mobility'], docs: ['Documents', 'Dokumenty'], sheets: ['Sheets', 'Tabuľky'], admin: ['Admin', 'Administrácia'],
+    refresh: ['Refresh', 'Obnoviť'], light: ['Light', 'Svetlý'], dark: ['Dark', 'Tmavý'], loading: ['Loading data from Google Sheets…', 'Načítavam údaje z Google Sheets…'], more: ['Advanced filters', 'Rozšírené filtre'], less: ['Hide advanced', 'Skryť rozšírené'], reset: ['Clear filters', 'Zrušiť filtre'], all: ['all', 'všetko'],
+    project: ['Project', 'Projekt'], year: ['Academic year', 'Akademický rok'], kind: ['Type', 'Typ'], flow: ['Direction', 'Smer'], fac: ['STU faculty', 'Fakulta STU'], region: ['Region', 'Región'], country: ['Country', 'Krajina'], uni: ['University', 'Univerzita'], gender: ['Gender', 'Pohlavie'], coord: ['Coordinator', 'Koordinátorka'], level: ['Study level', 'Stupeň'], semester: ['Semester', 'Semester'], green: ['Green travel', 'Green travel'], status: ['Status', 'Stav'], month: ['Start month', 'Mesiac začiatku'], nationality: ['Nationality', 'Národnosť'], calMonth: ['Month of the year', 'Mesiac v roku'], stay: ['Month of stay', 'Mesiac pobytu'], len: ['Length of stay (days)', 'Dĺžka pobytu (dni)'],
+    count: ['Mobilities', 'Počet mobilít'], total: ['Total grant (€)', 'Celkový grant (€)'], grant: ['Individual support (€)', 'Individuálna podpora (€)'], travel: ['Travel (€)', 'Cestovné (€)'], incl: ['Inclusion (€)', 'Inklúzia (€)'], avg: ['Average grant (€)', 'Priemerný grant (€)'], days: ['Average days', 'Priemer dní'], reimb: ['Reimbursements (€)', 'Preplatené výdavky (€)'], visa: ['With visa', 'S vízom'], perDay: ['Cost per day (€)', 'Cena za deň (€)'], unis: ['Partner universities', 'Partnerské univerzity'],
+    completed: ['Completed', 'Ukončená'], ongoing: ['Ongoing', 'Prebieha'], upcoming: ['Upcoming', 'Plánovaná'], undated: ['No dates yet', 'Bez dátumov'], reserved: ['Reserved (no name)', 'Rezervované (bez mena)'],
+    teaching: ['Teaching', 'Výučba'], training: ['Training', 'Tréning'], long: ['Studies (long)', 'Štúdium (dlhodobé)'], short: ['PhD short', 'PhD krátkodobé'], IN: ['Incoming', 'Prichádzajúci'], OUT: ['Outgoing', 'Odchádzajúci'], M: ['Men', 'Muži'], F: ['Women', 'Ženy'], winter: ['Winter (1 Sep – 15 Feb)', 'Zimný (1. 9. – 15. 2.)'], summer: ['Summer (to 31 Aug)', 'Letný (do 31. 8.)'],
+    bus: ['Bus', 'Autobus'], train: ['Train', 'Vlak'], carpool: ['Shared car', 'Spolujazda'], green_: ['Green (unspecified)', 'Green (neurčené)'], no: ['Not green', 'Nie je green'],
+    used: ['Used', 'Použité'], remaining: ['Remaining', 'Zostáva'], contract: ['Contract budget', 'Rozpočet v zmluve'], plannedB: ['Planned budget', 'Plánovaný rozpočet'], partners: ['partners', 'partnerov'], mobs: ['mobilities', 'mobilít'], contracted: ['in contract', 'v zmluve'], cancelled: ['Cancelled', 'Zrušené'], countries: ['Countries', 'Krajiny'], agreed: ['agreed', 'schválené'], shared: ['Budget shared with', 'Spoločný rozpočet s'], notPlan: ['Not in Plán', 'Nie je v Pláne'], details: ['Details', 'Detaily'], planned: ['Planned', 'Plán'], actual: ['Actual', 'Skutočnosť'], over: ['over budget', 'nad rozpočet'], unassigned: ['Region not set', 'Bez regiónu'],
+    partial: ['The budget is the full contract amount; “used” counts only the mobilities that match the filters.', 'Rozpočet je celá suma zo zmluvy; „použité“ počíta len mobility podľa filtrov.'],
+    mismatch: ['Budget Overview in the sheet shows a different total', 'Budget Overview v tabuľke ukazuje iný súčet'], portal: ['portal', 'portál'], sheet: ['sheet', 'tabuľka'],
+    colMissing: ['Column not found', 'Stĺpec sa nenašiel'], tabMissing: ['Sheet not found', 'Hárok sa nenašiel'], planBad: ['The Plán layout was not recognised', 'Rozloženie hárku Plán sa nerozpoznalo'],
+    help: ['Help', 'Pomoc'], checks: ['Things to check', 'Na kontrolu'], signIn: ['Sign in to ICM Portal', 'Prihlásenie do ICM portálu'], signInBtn: ['Sign in with Google', 'Prihlásiť sa cez Google'], signInNote: ['Use the account that can open the Google Sheets of the projects.', 'Použite účet, ktorý má prístup ku Google Sheets projektov.'], signOut: ['Sign out', 'Odhlásiť'], signOutQ: ['Sign out and delete the saved copy from this browser?', 'Odhlásiť sa a vymazať uloženú kópiu z tohto prehliadača?'], updating: ['Showing the last saved copy, checking Google Sheets for changes…', 'Zobrazuje sa posledná uložená kópia, overujú sa zmeny v Google Sheets…'],
+    h_overview: ['The main numbers. Use the filters above to choose projects, years or faculties – everything updates at once.', 'Hlavné čísla. Filtrami hore vyberiete projekty, roky alebo fakulty – všetko sa hneď prepočíta.'],
+    h_budget: ['Click a region to see its universities. “Details” compares the plan with what really happened. Below are the rates of every year, regular and green travel, and grants to check.', 'Kliknutím na región zobrazíte univerzity. „Detaily“ porovnajú plán so skutočnosťou. Nižšie sú sadzby každého roka, bežné a green cestovné a granty na kontrolu.'],
+    h_stats: ['Click a bar to filter everything by it, click again to undo. “Edit” changes what a chart shows and how it looks. Your charts are remembered in this browser.', 'Kliknutím na stĺpec sa všetko vyfiltruje, ďalším kliknutím sa filter zruší. „Upraviť“ zmení obsah aj vzhľad grafu. Grafy sa pamätajú v tomto prehliadači.'],
+    facts: ['Highlights', 'Zaujímavosti'], insights: ['Insights', 'Prehľady'], charts: ['Charts', 'Grafy'], edit: ['Edit', 'Upraviť'], done: ['Done', 'Hotovo'], type: ['Chart type', 'Typ grafu'], left: ['Move left', 'Posunúť doľava'], right: ['Move right', 'Posunúť doprava'],
+    y_auto: ['Automatic', 'Automaticky'], y_bar: ['Bars', 'Pruhy'], y_share: ['Shares (100 %)', 'Podiely (100 %)'], y_column: ['Columns', 'Stĺpce'], y_line: ['Line', 'Čiara'], y_cumul: ['Running total', 'Kumulatívne'], y_donut: ['Donut', 'Prstenec'], y_heat: ['Heatmap', 'Teplotná mapa'], cumulT: ['running total', 'narastajúco'], chartName: ['Your own title', 'Vlastný názov'], build: ['Make your own chart', 'Vytvorte si vlastný graf'], buildHint: ['Choose what you want to see. The preview changes at once; the filters above apply too.', 'Vyberte, čo chcete vidieť. Ukážka sa mení hneď, platia aj filtre hore.'], added: ['Chart added', 'Graf pridaný'],    b_block: ['Plán: the partner amounts do not add up to the country total; the total is used', 'Plán: sumy partnerov nedávajú súčet za krajinu, použil sa súčet'],
+    ratesH: ['How the money is calculated', 'Ako sa počítajú peniaze'], k_empty: ['Individual support is not filled in yet', 'Individuálna podpora ešte nie je vyplnená'], ratesT: ['Rates by project year', 'Sadzby podľa roku projektu'], ratesHint: ['Daily and monthly amounts are read from the “Grant - sums” list in each Plán. Changed amounts are highlighted.', 'Denné a mesačné sumy sú zo zoznamu „Grant - sums“ v každom Pláne. Zmenené sumy sú zvýraznené.'],
+    perDayW: ['per day', 'na deň'], perMonthW: ['per month', 'na mesiac'], onceW: ['once', 'jednorazovo'], x_staff14: ['Staff, days 1–14', 'Zamestnanci, 1. – 14. deň'], x_staff15: ['Staff, from day 15', 'Zamestnanci, od 15. dňa'], x_long: ['Students', 'Študenti'], x_short14: ['PhD short, days 1–14', 'PhD krátkodobé, 1. – 14. deň'], x_short15: ['PhD short, from day 15', 'PhD krátkodobé, od 15. dňa'], x_incl_month: ['Inclusion, long stay', 'Inklúzia, dlhodobý pobyt'], x_incl_14: ['Inclusion, 5–14 days', 'Inklúzia, 5 – 14 dní'], x_incl_30: ['Inclusion, 15–30 days', 'Inklúzia, 15 – 30 dní'],
+    travelT: ['Travel: regular and green', 'Cestovné: bežné a green'], travelHint: ['Amount per person for the whole return trip, by distance (Erasmus+ Programme Guide). From 4,000 km both are the same. Green travel = bus, train or shared car.', 'Suma na osobu za celú spiatočnú cestu podľa vzdialenosti (Erasmus+ Programme Guide). Od 4 000 km sú rovnaké. Green = autobus, vlak alebo spolujazda.'], distance: ['Distance', 'Vzdialenosť'], regularW: ['Regular', 'Bežné'], greenW: ['Green', 'Green'], diffW: ['Difference', 'Rozdiel'],
+    useT: ['How people really travelled', 'Ako ľudia naozaj cestovali'], peopleW: ['people', 'ľudí'], paidW: ['Travel paid', 'Vyplatené cestovné'], avgW: ['Average', 'Priemer'], unknownW: ['Not filled in', 'Nevyplnené'], extraW: ['Extra paid for green', 'Navyše za green'],
+    checkT: ['Grants that do not match the rates', 'Granty, ktoré nesedia so sadzbami'], checkHint: ['Every mobility with dates is recalculated: days × rate + travel + inclusion. The portal shows the amounts from the sheet and changes nothing. Click a row to correct it.', 'Každá mobilita s dátumami sa prepočíta: dni × sadzba + cestovné + inklúzia. Portál ukazuje sumy z tabuľky a nič nemení. Kliknutím riadok opravíte.'], allFit: ['All grants match the rates.', 'Všetky granty sedia so sadzbami.'], problem: ['What does not fit', 'Čo nesedí'], inSheet: ['In the sheet', 'V tabuľke'], byRates: ['By the rates', 'Podľa sadzieb'],
+    k_grant: ['Individual support', 'Individuálna podpora'], k_incl: ['Inclusion', 'Inklúzia'], k_sum: ['Total is not the sum of its parts', 'Celková suma nie je súčtom častí'], k_travelOdd: ['Travel amount is not in the table of rates', 'Cestovné nie je v tabuľke sadzieb'], k_greenLow: ['Green travel, but the regular amount', 'Green travel, ale bežná suma'], k_greenHigh: ['Not green, but the green amount', 'Nie je green, ale suma za green'],
+    greyBlue: ['Grey = budget in the contract, blue = used and reserved, red = over the budget.', 'Sivá = rozpočet v zmluve, modrá = použité a rezervované, červená = nad rozpočet.'], greyPlan: ['Grey = plan, blue = what really happened, red = more than planned.', 'Sivá = plán, modrá = skutočnosť, červená = viac ako plán.'],
+    basis: ['Counted from', 'Počítané z'], of: ['of', 'z'],
+    f_busy: ['Busiest month', 'Najrušnejší mesiac'], f_country: ['Top country', 'Najčastejšia krajina'], f_uni: ['Top partner', 'Najčastejší partner'], f_long: ['Longest stay', 'Najdlhší pobyt'], f_women: ['Share of women', 'Podiel žien'], f_soon: ['Starting in the next 60 days', 'Začína do 60 dní'], daysW: ['days', 'dní'], atOnce: ['people at once in the month', 'ľudí v mesiaci'],
+    i_plan: ['How much of the plan is done', 'Koľko z plánu je splnené'], i_money: ['Where money is still left', 'Kde ešte zostávajú peniaze'], i_bal: ['Who comes and who leaves', 'Kto prichádza a kto odchádza'], i_scat: ['How the grant depends on the length of stay', 'Ako grant závisí od dĺžky pobytu'], byNo: ['Mobilities', 'Mobility'], byEur: ['Money (€)', 'Peniaze (€)'], leftW: ['left', 'zostáva'], shortStay: ['Up to 31 days', 'Do 31 dní'], longStay: ['Over 31 days', 'Nad 31 dní'], scatHint: ['Bigger dot = more people. Click a dot to see them.', 'Väčší bod = viac ľudí. Kliknutím ich zobrazíte.'], planNote: ['The plan reacts only to project, region, country, university, type and direction filters.', 'Plán reaguje len na filtre projektu, regiónu, krajiny, univerzity, typu a smeru.'],
+    showEmpty: ['Show empty rows', 'Zobraziť prázdne riadky'], hideEmpty: ['Hide empty rows', 'Skryť prázdne riadky'],
+    h_list: ['Click a person to open and edit the record. Changes are saved to Google Sheets.', 'Kliknutím na osobu otvoríte a upravíte záznam. Zmeny sa uložia do Google Sheets.'],
+    h_docs: ['Who is still missing a document. Click a row to fill it in.', 'Komu ešte chýba dokument. Kliknutím na riadok ho doplníte.'],
+    h_sheets: ['The Google Sheets exactly as they are, with the same colours.', 'Google Sheets presne tak, ako sú, s rovnakými farbami.'],
+    h_admin: ['Which projects the portal shows and who can open them.', 'Ktoré projekty portál zobrazuje a kto ich môže otvoriť.'],
+    onlyProject: ['only the project filter applies', 'platí iba filter projektu'], savedPortal: ['Saved', 'Uložené'],
+    addChart: ['Add this chart', 'Pridať tento graf'], resetCharts: ['Restore default charts', 'Obnoviť pôvodné grafy'], rowsBy: ['Group by', 'Zoskupiť podľa'], splitBy: ['Colours by (optional)', 'Farby podľa (nepovinné)'], measure: ['What to count', 'Čo počítať'], remove: ['Remove', 'Odstrániť'], table: ['Table', 'Tabuľka'], chart: ['Chart', 'Graf'], pivot: ['Pivot table', 'Kontingenčná tabuľka'], other: ['Other', 'Ostatné'], sum: ['Total', 'Spolu'], noData: ['Nothing matches the filters.', 'Filtrom nič nezodpovedá.'], reservedOut: ['Reserved places without a name are not counted in statistics.', 'Rezervované miesta bez mena sa do štatistík nepočítajú.'],
+    search: ['Search name, university, number…', 'Hľadať meno, univerzitu, číslo…'], add: ['Add record', 'Pridať záznam'], staff: ['Staff', 'Zamestnanec'], student: ['Student', 'Študent'], exportCsv: ['Export CSV', 'Export CSV'], num: ['No.', 'Č.'], name: ['Name', 'Meno'], start: ['Start', 'Začiatok'], end: ['End', 'Koniec'], showMore: ['Show more', 'Zobraziť viac'],
+    save: ['Save to Google Sheets', 'Uložiť do Google Sheets'], saveShort: ['Save', 'Uložiť'], cancel: ['Cancel', 'Zrušiť'], close: ['Close', 'Zavrieť'], saving: ['Saving…', 'Ukladám…'], saved: ['Saved in Google Sheets', 'Uložené v Google Sheets'], clear: ['Clear record', 'Vymazať záznam'], clearQ: ['Clear all data of this record in Google Sheets? The contract number and formulas stay. It can be brought back only from the version history of the sheet.', 'Vymazať všetky údaje záznamu v Google Sheets? Číslo zmluvy a vzorce zostanú. Obnoviť sa dajú iba z histórie verzií tabuľky.'], formula: ['formula – calculated by the sheet', 'vzorec – počíta tabuľka'], folder: ['Open folder', 'Otvoriť priečinok'], openSheet: ['Open in Google Sheets', 'Otvoriť v Google Sheets'], docsOf: ['Documents', 'Dokumenty'], addDocs: ['Add documents row', 'Pridať riadok dokumentov'], noDocs: ['This record has no row in the documents sheet.', 'Záznam nemá riadok v hárku dokumentov.'],
+    missing: ['Missing', 'Chýba'], missingDocs: ['Records with empty document cells', 'Záznamy s prázdnymi dokumentmi'], complete: ['filled in', 'vyplnené'], clickEdit: ['Click a cell to edit it. Cells with formulas are read-only.', 'Kliknutím bunku upravíte. Bunky so vzorcami sú iba na čítanie.'], readOnly: ['Read-only access.', 'Prístup len na čítanie.'],
+    accounts: ['Coordinators and access', 'Koordinátori a prístup'], accNote: ['The sharing of each Google Sheet decides who can open or edit its project here: share the Sheets with a new coordinator, then send the setup link. To remove access, stop sharing the Sheets.', 'O prístupe rozhoduje zdieľanie jednotlivých Google Sheets: nazdieľajte ich novému koordinátorovi a pošlite odkaz na nastavenie. Prístup odoberiete zrušením zdieľania.'], setupLink: ['Copy setup link', 'Kopírovať odkaz na nastavenie'], copied: ['Copied. Send it only to coordinators.', 'Skopírované. Pošlite ho iba koordinátorom.'], setupQ: ['Use these projects in this browser?', 'Použiť tieto projekty v tomto prehliadači?'], projects: ['Projects (one Google Sheet each)', 'Projekty (každý má jednu tabuľku)'], sheetLink: ['Link to the Google Sheet', 'Odkaz na Google Sheet'], addProject: ['Add project', 'Pridať projekt'], projNote: ['Removing a project only hides it in the portal. The Google Sheet is not touched.', 'Odstránenie projektu ho iba skryje v portáli. Google Sheet sa nezmení.'],
+    e_CONFLICT: ['Someone changed this row in Google Sheets in the meantime. Nothing was saved; the data was reloaded.', 'Niekto medzitým zmenil tento riadok v Google Sheets. Nič sa neuložilo, údaje sa načítali znova.'], e_FORMULA: ['Formulas can be changed only in Google Sheets.', 'Vzorce sa dajú meniť iba v Google Sheets.'], e_NO_ACCESS: ['This Google Sheet is not shared with the account:', 'Táto tabuľka nie je zdieľaná s účtom:'], e_READ_ONLY: ['Your Google account may only view this sheet, so nothing was saved.', 'Váš Google účet môže túto tabuľku iba prezerať, nič sa neuložilo.'], e_EXPIRED: ['The Google sign-in has ended. Press “Refresh” to continue.', 'Prihlásenie do Google vypršalo. Pokračujte tlačidlom „Obnoviť“.'], e_BAD_PROJECT: ['Check the project name and link (each only once):', 'Skontrolujte názov a odkaz projektu (každý len raz):'],
+  };
+  const REG = { 1: ['Western Balkans', 'Západný Balkán'], 2: ['Neighbourhood East', 'Východné susedstvo'], 3: ['Southern Mediterranean', 'Južné Stredomorie'], 4: ['Russian Federation', 'Ruská federácia'], 5: ['Asia', 'Ázia'], 6: ['Central Asia', 'Stredná Ázia'], 7: ['Middle East', 'Blízky východ'], 8: ['Pacific', 'Tichomorie'], 9: ['Sub-Saharan Africa', 'Subsaharská Afrika'], 10: ['Latin America', 'Latinská Amerika'], 11: ['Caribbean', 'Karibik'], 12: ['USA and Canada', 'USA a Kanada'] };
+  /* English captions for the Slovak column names; the sheet itself is never renamed. */
+  const HEAD = { 'c. zmluvy': 'Contract no.', 'c.zmluvy': 'Contract no.', 'fakulta stu': 'STU faculty', 'fakulta stu sj': 'STU faculty (SK)', 'fakulta stu aj': 'STU faculty (EN)', koordinatorka: 'Coordinator', trvanie: 'Duration type', meno: 'First name', priezvisko: 'Surname', 'datum narodenia': 'Date of birth', krajina: 'Country', univerzita: 'University', fakulta: 'Partner faculty', 'fakulta/oddelenie': 'Partner faculty / department', zaciatok: 'Start', koniec: 'End', 'dnesny datum': "Today's date", 'mesiace/dni': 'Months / days', 'dni-c': 'Travel days', 'grant-i': 'Individual support', 'grant cestovne': 'Travel grant', 'grant inkluzia': 'Inclusion grant', celkovy: 'Total', 'platba ubytovania': 'Accommodation payment', 'platba leteniek': 'Flight payment', 'celkovy grant minus letenky': 'Total minus flights', 'statna prislusnost': 'Nationality (SK)', pohlavie: 'Gender', adresa: 'Address', 'miesto narodenia': 'Place of birth', 'cislo pasu': 'Passport no.', telefon: 'Phone', stupen: 'Study level', 'ak. rok': 'Academic year', 'studijny odbor': 'Study field (SK)', 'isced kod': 'ISCED code', 'titul pred': 'Title before', 'titul za': 'Title after', pas: 'Passport', letenka: 'Ticket', platba: 'Payment', 'vypis z uctu': 'Bank statement', 'vyuctovanie cesty': 'Travel settlement', 'kontrola zlozky': 'Folder check', 'domaci ucet': 'Home account', 'ais ukoncenie': 'AIS closing', 'zaciatok pripomienka format': 'Start (reminder format)', 'koniec pripomienka format': 'End (reminder format)', 'kontaktne udaje (pri uraze)': 'Emergency contact' };
+
+  /* Chart titles in plain words: what is counted + by what. */
+  const WHAT = { count: ['Number of mobilities', 'Počet mobilít'], total: ['Total grant money', 'Celková suma grantov'], grant: ['Individual support money', 'Suma individuálnej podpory'], travel: ['Travel grant money', 'Suma cestovných grantov'], incl: ['Inclusion money', 'Suma na inklúziu'], avg: ['Average grant per person', 'Priemerný grant na osobu'], days: ['Average length of stay in days', 'Priemerná dĺžka pobytu v dňoch'], reimb: ['Reimbursed expenses', 'Preplatené výdavky'], visa: ['Number of people with a visa', 'Počet ľudí s vízom'], perDay: ['Average cost of one day', 'Priemerná cena jedného dňa'], unis: ['Number of partner universities', 'Počet partnerských univerzít'], countries: ['Number of countries', 'Počet krajín'] };
+  const BY = { project: ['project', 'projektu'], year: ['academic year', 'akademického roka'], kind: ['type of mobility', 'typu mobility'], flow: ['direction', 'smeru'], fac: ['STU faculty', 'fakulty STU'], region: ['region', 'regiónu'], country: ['country', 'krajiny'], uk: ['partner university', 'partnerskej univerzity'], gender: ['gender', 'pohlavia'], coord: ['coordinator', 'koordinátorky'], level: ['study level', 'stupňa štúdia'], semester: ['semester', 'semestra'], green: ['way of travelling', 'spôsobu cestovania'], status: ['status', 'stavu'], month: ['starting month', 'mesiaca začiatku'], stay: ['month of stay', 'mesiaca pobytu'], calMonth: ['month of the year', 'mesiaca v roku'], len: ['length of stay', 'dĺžky pobytu'], nationality: ['nationality', 'národnosti'] };
+
+  let lang = store.get('lang', 'en');
+  const t = k => (TXT[k] || [k, k])[lang === 'sk' ? 1 : 0];
+  const head = h => { const e = HEAD[Core.norm(h)]; return lang === 'en' && e ? `${e} · ${h}` : h; };
+  const nf = (n, d = 0) => new Intl.NumberFormat(lang === 'sk' ? 'sk-SK' : 'en-GB', { maximumFractionDigits: d }).format(n), eur = n => nf(Math.round(n)) + ' €';
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0, fmtDate = d => d ? d.slice(8) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '';
+  const countryName = c => /^[A-Z]{2}$/.test(c) ? new Intl.DisplayNames([lang], { type: 'region' }).of(c) : c;
+  const uniNames = {};
+  function val(dim, v) {
+    if (v === '' || v == null) return dim === 'region' ? t('unassigned') : '';
+    if (dim === 'region') return `R${v} ${REG[v] ? REG[v][lang === 'sk' ? 1 : 0] : ''}`;
+    if (dim === 'country') return countryName(v);
+    if (dim === 'calMonth') return new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' }).format(new Date(`2024-${v}-01`));
+    if (dim === 'month' || dim === 'stay') return new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(v + '-01'));
+    if (dim === 'uk') return uniNames[v] || v;
+    if (dim === 'green' && v === 'green') return t('green_');
+    return ['kind', 'flow', 'gender', 'semester', 'green', 'status'].includes(dim) ? t(v) : v;
+  }
+  const label = d => t(d === 'uk' ? 'uni' : d);
+
+  /* ---------- state ---------- */
+  let me = null, conf = null, data = {}, view = 'overview', filters = {}, adv = false, query = '', sort = ['', 1], shown = 100, grid = { p: '', gid: null, empty: false }, failed = {};
+  const MAIN = ['project', 'year', 'kind', 'flow', 'fac'], ADV = ['region', 'country', 'uk', 'gender', 'coord', 'level', 'semester', 'green', 'status', 'nationality', 'len', 'calMonth'], DIMS = [...MAIN, ...ADV, 'month', 'stay'];
+  const EUR = ['total', 'grant', 'travel', 'incl', 'avg', 'reimb', 'perDay'], fmtM = (m, v) => EUR.includes(m) ? eur(v) : nf(v, m === 'days' ? 1 : 0);
+  // [show by, split by, measure, chart type]
+  const DEFAULT_CHARTS = [['project', 'flow', 'count'], ['month', 'project', 'total', 'cumul'], ['stay', 'flow', 'count'], ['region', 'kind', 'count', 'heat'], ['calMonth', 'kind', 'count', 'heat'], ['kind', '', 'total', 'donut'], ['project', 'kind', 'total'], ['year', 'kind', 'count'], ['fac', 'kind', 'count'], ['fac', 'gender', 'count', 'share'], ['len', 'kind', 'count'], ['kind', '', 'perDay'], ['country', '', 'perDay'], ['region', 'project', 'total'], ['country', 'flow', 'count'], ['country', '', 'unis'], ['uk', '', 'total'], ['fac', 'region', 'count', 'heat'], ['fac', '', 'avg'], ['green', '', 'count', 'donut'], ['nationality', '', 'count'], ['semester', 'flow', 'count', 'share'], ['level', 'gender', 'count'], ['coord', 'kind', 'count'], ['status', 'project', 'count'], ['project', '', 'reimb']];
+  const TYPES = ['auto', 'bar', 'share', 'column', 'line', 'cumul', 'donut', 'heat'], RATIO = ['avg', 'days', 'perDay', 'unis', 'countries']; // RATIO: parts do not add up to the whole
+  let charts = store.get('charts', DEFAULT_CHARTS).filter(c => DIMS.includes(c[0]) && Core.MEASURES[c[2]]), asTable = {}, editing = null, draft = ['fac', 'gender', 'count', 'auto', ''], pv = store.get('pivot', ['fac', 'kind', 'count']), ins = store.get('ins', { plan: 'no', money: 'region', bal: 'country', scat: 'short' });
+  const canEdit = () => me.role !== 'viewer', isAdmin = () => me.role === 'admin';
+  const projects = () => conf.projects.map(p => data[p.id]).filter(Boolean), all = () => projects().flatMap(p => p.records);
+  const pass = (r, skip) => Object.keys(filters).every(d => d === skip || !filters[d].length || Core.valuesOf(r, d).some(v => filters[d].includes(v)));
+  const recs = () => all().filter(r => pass(r)), named = () => recs().filter(r => r.status !== 'reserved');
+  const planNow = () => projects().flatMap(p => p.plan).filter(u => ['project', 'region', 'country', 'uk'].every(d => !(filters[d] || []).length || filters[d].includes(u[d])));
+
+  /* ---------- loading ---------- */
+  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
+  const seq = {}, running = {};
+  /** The newest read wins: an older answer must not bring back values from before an edit. */
+  const load = id => running[id] = read(id, seq[id] = (seq[id] || 0) + 1);
+  async function read(id, n) {
+    let raw, err; try { raw = await call('load', { project: id }); } catch (e) { err = e; }
+    if (n !== seq[id]) return running[id];
+    if (err) { failed[id] = message(err); if (/NO_ACCESS/.test(err.message)) delete data[id]; // access was taken away: show nothing
+      if (/EXPIRED/.test(err.message)) toast(failed[id], true); } else { delete failed[id]; accept(id, raw); }
+    render();
+  }
+  function accept(id, raw, stale) {
+    const p = conf.projects.find(x => x.id === id), old = data[id]; if (!p) return;
+    if (old && old.raw.listed) { raw.listed = true; raw.sheets.forEach(s => { const o = old.raw.sheets.find(x => x.gid === s.gid); if (o) Object.assign(s, { lists: o.lists }, o.rows.length === s.rows.length && { bg: o.bg, fg: o.fg }); }); }
+    try { data[id] = Object.assign(Core.parse(raw, p.label, today()), { id, stale }); data[id].plan.forEach(u => uniNames[u.uk] = u.name); data[id].records.forEach(r => uniNames[r.uk] = uniNames[r.uk] || r.uni); }
+    catch (e) { failed[id] = message(e); }
+  }
+  /** Colours and drop-down lists come separately. */
+  const styled = p => p.styled = p.styled || call('style', { project: p.id, raw: p.raw }).then(() => { if (view === 'sheets') render(); }, () => {});
+  const withLists = p => p.listing = p.listing || (p.raw.listed ? Promise.resolve() : call('lists', { project: p.id, raw: p.raw }).catch(() => {}));
+  /** Before any editing: waits until the saved copy has been replaced by the current sheet and its drop-down lists. */
+  async function fresh(id) {
+    if (data[id].stale || !data[id].raw.listed) { toast(t('loading'), true); if (data[id].stale) await running[id]; if (!data[id].stale) await withLists(data[id]); $('#toast').hidden = true; }
+    if (data[id].stale) toast(failed[id] || t('e_EXPIRED')); return !data[id].stale;
+  }
+  const loadAll = () => Promise.all(conf.projects.map(p => load(p.id)));
+  function message(e) {
+    const m = String(e && e.message || e).replace(/^(Error|Exception): /, ''), k = Object.keys(TXT).find(x => x.startsWith('e_') && m.startsWith(x.slice(2)));
+    return k ? (t(k) + ' ' + m.slice(k.length - 2)).trim() : m;
+  }
+  let toastT; function toast(s, keep) { const el = $('#toast'); el.textContent = s; el.hidden = false; clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.hidden = true, 6000); }
+  /** Every write goes through here: save, then re-read the sheet so its formulas are current. */
+  async function write(action, args) {
+    toast(t('saving'), true);
+    try { const res = await call(action, args); if (args.project) await load(args.project); toast(t(args.project ? 'saved' : 'savedPortal')); return res || true; }
+    catch (e) { toast(message(e)); if (/CONFLICT/.test(e.message) && args.project) await load(args.project); return false; }
+  }
+
+  /* ---------- filters ---------- */
+  function filterBox(d) {
+    const pool = d === 'project' ? conf.projects.map(p => p.label) : [], n = {};
+    for (const r of all()) if (pass(r, d)) for (const v of Core.valuesOf(r, d)) n[v] = (n[v] || 0) + 1;
+    if (d === 'region' || d === 'country' || d === 'uk') projects().forEach(p => p.plan.forEach(u => pool.push(u[d])));
+    const opts = [...new Set([...pool, ...Object.keys(n), ...(filters[d] || [])])].filter(Boolean).sort((a, b) => SORTED.includes(d) ? String(a).localeCompare(String(b), 'en', { numeric: true }) : val(d, a).localeCompare(val(d, b), lang)), on = filters[d] || [];
+    return `<details data-pop="${d}"><summary class="${on.length ? 'on' : ''}">${esc(label(d))}: <b>${on.length ? on.length === 1 ? esc(val(d, on[0]).slice(0, 28)) : on.length : esc(t('all'))}</b></summary><div class="pop">${opts.map(o => `<label><input type="checkbox" data-f="${d}" value="${esc(o)}" ${on.includes(o) ? 'checked' : ''}>${esc(val(d, o))}<small>${n[o] || 0}</small></label>`).join('')}</div></details>`;
+  }
+
+  /* ---------- pages ---------- */
+  const ICON = { count: 'M16 11a4 4 0 1 0-8 0M4 20c0-3.5 3.5-5 8-5s8 1.5 8 5', IN: 'M12 4v12m-5-5 5 5 5-5M5 20h14', OUT: 'M12 16V4M7 9l5-5 5 5M5 20h14', days: 'M5 6h14v14H5zM5 10h14M9 3v4m6-4v4', visa: 'M6 3h12v18H6zM9 16h6M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6', reimb: 'M17 6.5A7 7 0 1 0 17 17.500M4 10h9M4 14h9', green: 'M5 19C5 9 11 5 20 4c0 10-4 15-12 15M5 21c1-5 4-8 9-10', cancelled: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9 9l6 6m0-6-6 6' };
+  const kpi = (k, c, l, v, s) => `<div class="card kpi"><span class="ico" style="--k:var(--c${c})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg></span><div><div class="mu">${esc(l)}</div><div class="v">${v}</div><div class="mu sm">${s}</div></div></div>`;
+  function hero(B, s, left, partners) {
+    const p = pct(s.used + s.reserved, B), len = 2 * Math.PI * 52, u = B ? Math.min(1, s.used / B) : 0, r = B ? Math.min(1 - u, s.reserved / B) : 0, arc = (f, o, c) => f > 0 ? `<circle class="${c}" cx="60" cy="60" r="52" stroke-dasharray="${f * len} ${len}" stroke-dashoffset="${-o * len}"/>` : '';
+    const n = (c, l, v, x) => `<div><span class="mu"><i class="${c}"></i>${esc(l)}</span><b>${eur(v)}</b><span class="mu sm">${x}</span></div>`;
+    return `<section class="hero"><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="${p} % ${t('used')}"><circle class="tr" cx="60" cy="60" r="52"/>${arc(u, 0, 'us')}${arc(r, u, 're')}</svg><div><b>${p} %</b><span>${t('used').toLowerCase()}</span></div></div><div class="money">${n('', t('contract'), B, `${partners} ${t('partners')}`)}${n('us', t('used'), s.used, pct(s.used, B) + ' %')}${n('re', t('reserved'), s.reserved, pct(s.reserved, B) + ' %')}${n('tr', t('remaining'), left, left < 0 ? t('over') : pct(left, B) + ' %')}</div></section>`;
+  }
+  const meter = (a, b) => `<div class="meter"><i class="${a > b ? 'over' : ''}" style="width:${Math.min(100, pct(a, b))}%"></i></div>`;
+  const otherFilters = () => Object.keys(filters).some(d => filters[d].length && !['project', 'region', 'country', 'uk'].includes(d));
+
+  const notices = () => { const x = noticeList(); return x.length ? `<details class="checks"><summary>⚠ ${t('checks')} (${x.length})</summary>${x.map(n => `<div class="note">${n}</div>`).join('')}</details>` : ''; };
+  function noticeList() {
+    const out = Object.keys(failed).map(id => esc(conf.projects.find(p => p.id === id)?.label + ': ' + failed[id]));
+    for (const p of projects()) {
+      if ((filters.project || []).length && !filters.project.includes(p.label)) continue;
+      p.warnings.forEach(w => out.push(w.type === 'block' ? esc(`${p.label}: ${t('b_block')} (${w.name.split(',').map(countryName).join(', ')}): ${eur(w.sum)} → ${eur(w.total)}`) : esc(`${p.label}: ${w.type === 'plan' ? t('planBad') : t(w.type === 'col' ? 'colMissing' : 'tabMissing') + ' – ' + w.name}${w.sheet ? ' (' + w.sheet + ')' : ''}`)));
+      const s = p.sheetTotals, b = Core.budget(p.plan, p.records), mine = { budget: b.reduce((x, r) => x + r.budget, 0), used: b.reduce((x, r) => x + r.used + r.reserved, 0) };
+      if (s) ['budget', 'used'].forEach(k => { if (s[k] !== null && Math.abs(s[k] - mine[k]) > 1) out.push(esc(`${p.label}: ${t('mismatch')} (${t(k === 'budget' ? 'contract' : 'used')}): ${t('sheet')} ${eur(s[k])}, ${t('portal')} ${eur(mine[k])}`)); });
+    }
+    return out;
+  }
+
+  function vOverview() {
+    const rs = recs(), n = named(), R = Core.budget(planNow(), rs), B = R.reduce((s, r) => s + r.budget, 0), s = Core.sums(rs), left = B - s.used - s.reserved;
+    const cnt = k => n.filter(r => r.status === k).length, canc = projects().filter(p => !(filters.project || []).length || filters.project.includes(p.label)).reduce((x, p) => x + p.cancelled.length, 0);
+    const inn = n.filter(r => r.flow === 'IN'), out = n.filter(r => r.flow === 'OUT'), M = Core.MEASURES;
+    return notices() + hero(B, s, left, R.reduce((x, r) => x + r.unis.length, 0)) + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + `<div class="grid">${[
+      kpi('count', 0, t('count'), nf(n.length), ['completed', 'ongoing', 'upcoming', 'undated'].map(k => `${cnt(k)} ${t(k).toLowerCase()}`).join(' · ')),
+      kpi('IN', 2, t('IN'), nf(inn.length), eur(M.total(inn))), kpi('OUT', 1, t('OUT'), nf(out.length), eur(M.total(out))),
+      kpi('days', 6, t('days'), nf(M.days(n), 1), `${M.countries(n)} ${t('countries').toLowerCase()}`), kpi('visa', 3, t('visa'), nf(M.visa(n)), pct(M.visa(n), n.length) + ' %'),
+      kpi('reimb', 4, t('reimb'), eur(M.reimb(n)), `${n.filter(r => r.reimb).length} ${t('mobs')}`),
+      kpi('green', 5, t('green'), nf(n.filter(r => r.green && r.green !== 'no').length), ['bus', 'train', 'carpool'].map(k => `${t(k)} ${n.filter(r => r.green === k).length}`).join(' · ')), kpi('cancelled', 7, t('cancelled'), nf(canc), t('onlyProject')),
+    ].join('')}</div><h2>${t('stats')}</h2><div class="cards two">${[0, 1, 2, 3].map(i => chartCard(DEFAULT_CHARTS[i], n, 'o' + i)).join('')}</div>`;
+  }
+
+  let open = new Set();
+  function vBudget() {
+    const R = Core.budget(planNow(), recs());
+    return notices() + (otherFilters() ? `<p class="mu">${esc(t('partial'))}</p>` : '') + (R.length ? R.map(r => { const u = r.used + r.reserved, p = pct(u, r.budget); return `<details class="region" data-region="${esc(r.region)}" ${open.has(r.region) ? 'open' : ''}><summary><b>${esc(val('region', r.region))}</b><span class="sp"></span><span>${r.unis.length} ${t('partners')}</span><span><b>${r.count}</b> / ${r.contracted} ${t('mobs')}</span><span class="${p > 100 ? 'bad' : 'ok'}">${p} % ${t('used').toLowerCase()}</span><span>${eur(r.used)}${r.reserved ? ` + ${eur(r.reserved)} ${t('reserved').toLowerCase()}` : ''}</span><b>${eur(r.budget)}</b></summary>${open.has(r.region) ? `<div class="cards">${r.unis.map(uniCard).join('')}</div>` : ''}</details>`; }).join('') : `<p>${t('noData')}</p>`) + vRates();
+  }
+  /** Years with the same values share one column. */
+  function yearCols(ps, get) {
+    const out = []; for (const p of ps) { const v = get(p), k = JSON.stringify(v), last = out[out.length - 1]; if (last && last.k === k) last.names.push(p.label); else out.push({ k, v, names: [p.label] }); }
+    return out.map(c => ({ v: c.v, name: c.names.length > 2 ? c.names[0] + ' – ' + c.names[c.names.length - 1] : c.names.join(', ') }));
+  }
+  function vRates() {
+    const ps = projects().filter(p => !(filters.project || []).length || filters.project.includes(p.label)).sort((a, b) => byKey(a.label, b.label)), rs = recs().filter(r => r.status !== 'reserved');
+    const R = yearCols(ps, p => p.rates), T = yearCols(ps, p => Core.travelOf(p.label)), cell = (v, old) => `<td class="r ${old !== undefined && old !== v ? 'chg' : ''}">${v === undefined ? '–' : eur(v)}</td>`;
+    const row = (l, unit, k) => `<tr><td>${esc(l)} <span class="mu sm">${t(unit)}</span></td>${R.map((c, i) => cell(c.v[k], i ? R[i - 1].v[k] : undefined)).join('')}</tr>`;
+    const flowRows = f => `<tr><th colspan="${R.length + 1}">${t(f)}</th></tr>` + ['staff14', 'staff15', 'long', 'short14', 'short15'].map(k => row(t('x_' + k), k === 'long' ? 'perMonthW' : 'perDayW', f + '_' + k)).join('');
+    const rates = `<div class="card"><h3>${t('ratesT')}</h3><p class="mu sm">${t('ratesHint')}</p><div class="scroll"><table><thead><tr><th></th>${R.map(c => `<th class="r">${esc(c.name)}</th>`).join('')}</tr></thead>${flowRows('OUT')}${flowRows('IN')}<tr><th colspan="${R.length + 1}">${t('k_incl')}</th></tr>${row(t('x_incl_month'), 'perMonthW', 'incl_month')}${row(t('x_incl_14'), 'onceW', 'incl_14')}${row(t('x_incl_30'), 'onceW', 'incl_30')}</table></div></div>`;
+    const travel = `<div class="card"><h3>${t('travelT')}</h3><p class="mu sm">${t('travelHint')}</p><div class="scroll"><table><thead><tr><th>${t('distance')}</th>${T.map(c => `<th class="r" colspan="3">${esc(c.name)}</th>`).join('')}</tr><tr><th>km</th>${T.map(() => `<th class="r">${t('regularW')}</th><th class="r">${t('greenW')}</th><th class="r">${t('diffW')}</th>`).join('')}</tr></thead>${Core.travelOf('').map((b, i, all) => `<tr><td>${all[i + 1] ? nf(b[0]) + ' – ' + nf(all[i + 1][0] - 1) : nf(b[0]) + ' +'}</td>${T.map(c => { const [, a, g] = c.v[i]; return `<td class="r">${eur(a)}</td><td class="r">${eur(g)}</td><td class="r mu">${g > a ? '+' + eur(g - a) : '–'}</td>`; }).join('')}</tr>`).join('')}</table></div></div>`;
+    const use = ps.map(p => { const x = rs.filter(r => r.project === p.label), g = x.filter(Core.isGreen), n = x.filter(r => r.green === 'no'), u = x.length - g.length - n.length, S = a => a.reduce((s, r) => s + r.travel, 0), W = a => { const w = a.filter(r => r.travel); return w.length ? eur(S(w) / w.length) : '–'; };
+      const extra = g.reduce((s, r) => { const b = Core.travelOf(p.label).find(q => q[2] === r.travel); return s + (b ? b[2] - b[1] : 0); }, 0);
+      return `<tr><td><b>${esc(p.label)}</b></td><td class="r">${n.length}</td><td class="r">${eur(S(n))}</td><td class="r">${W(n)}</td><td class="r">${g.length} <span class="mu">(${pct(g.length, g.length + n.length)} %)</span></td><td class="r">${eur(S(g))}</td><td class="r">${W(g)}</td><td class="r">${eur(extra)}</td><td class="r mu">${u}</td></tr>`; }).join('');
+    const usage = `<div class="card wide"><h3>${t('useT')}</h3><div class="scroll"><table><thead><tr><th></th><th class="r" colspan="3">${t('regularW')}</th><th class="r" colspan="4">${t('greenW')}</th><th></th></tr><tr><th>${t('project')}</th>${[0, 1].map(() => `<th class="r">${t('peopleW')}</th><th class="r">${t('paidW')}</th><th class="r">${t('avgW')}</th>`).join('')}<th class="r">${t('extraW')}</th><th class="r">${t('unknownW')}</th></tr></thead>${use}</table></div></div>`;
+    const bad = rs.flatMap(r => Core.check(r, ps.find(p => p.label === r.project)?.rates || {}).map(c => [r, c])).sort((a, b) => Math.abs(b[1].is - b[1].exp) - Math.abs(a[1].is - a[1].exp));
+    const checks = `<h2>${t('checkT')} (${bad.length})</h2><p class="mu">${t('checkHint')}</p>${bad.length ? `<div class="scroll card"><table><thead><tr><th>${t('project')}</th><th>${t('num')}</th><th>${t('name')}</th><th>${t('kind')}</th><th>${t('problem')}</th><th class="r">${t('inSheet')}</th><th class="r">${t('byRates')}</th><th class="r">${t('diffW')}</th></tr></thead>${bad.map(([r, c]) => `<tr class="go" tabindex="0" data-act="rec" data-id="${esc(rid(r))}"><td>${esc(r.project)}</td><td>${esc(r.num)}</td><td>${esc(r.last + ' ' + r.first)}</td><td>${esc(val('kind', r.kind))} · ${t(r.flow)}</td><td>${t('k_' + (c.type === 'grant' && !c.is ? 'empty' : c.type))}</td><td class="r">${eur(c.is)}</td><td class="r">${c.exp === null ? '–' : eur(c.exp)}</td><td class="r bad">${c.exp === null ? '' : (c.is > c.exp ? '+' : '') + eur(c.is - c.exp)}</td></tr>`).join('')}</table></div>` : `<p class="ok">✓ ${t('allFit')}</p>`}`;
+    return `<h2>${t('ratesH')}</h2><div class="cards two">${rates}${travel}${usage}</div>${checks}`;
+  }
+  function groupUse(u) { const rs = recs().filter(r => r.project === u.project && u.group.unis.some(x => x.uk === r.uk)), s = Core.sums(rs); return s.used + s.reserved; }
+  const kinds = ['teaching', 'training', 'long', 'short'];
+  function uniCard(u) {
+    const mates = u.group ? u.group.unis.filter(x => x.uk !== u.uk) : [], fromPlan = u.group && u.group.budget === null, B = !u.group ? 0 : fromPlan ? u.group.unis.reduce((s, x) => s + x.planned, 0) : u.group.budget, mine = u.used + u.reserved, use = mates.length ? groupUse(u) : mine;
+    return `<div class="card"><h3>${esc(u.name)}</h3><span class="chip">${esc(countryName(u.country))}</span><span class="chip">${esc(u.project)}</span>${u.agreed ? `<span class="chip ok">✓ ${t('agreed')}</span>` : ''}${u.plan ? '' : `<span class="chip warn">${t('notPlan')}</span>`}
+      <div class="three"><div class="mu">${t(fromPlan ? 'plannedB' : 'contract')}<b>${eur(B)}</b></div><div class="mu">${t('used')}<b>${eur(mine)}</b></div><div class="mu">${t('remaining')}<b class="${B - use < 0 ? 'bad' : 'ok'}">${eur(B - use)}</b>${B - use < 0 ? t('over') : ''}</div></div>${meter(use, B)}
+      ${mates.length ? `<p class="mu">${t('shared')}: ${esc(mates.map(m => m.name).join('; '))}</p>` : ''}${kinds.map(k => `<span class="chip"><b>${u.recs.filter(r => r.kind === k && r.status !== 'reserved').length}</b> ${t(k)}</span>`).join('')}
+      <p><button data-act="uni" data-p="${esc(u.project)}" data-uk="${esc(u.uk)}">${t('details')}</button></p></div>`;
+  }
+  function uniDialog(p, uk) {
+    const u = projects().flatMap(x => x.plan).find(x => x.project === p && x.uk === uk), rs = recs().filter(r => r.project === p && r.uk === uk);
+    const pl = (f, k) => u && u.plan[f][k] || { no: 0, sum: 0 }, ac = (f, k) => { const x = rs.filter(r => (!f || r.flow === f) && (!k || r.kind === k)); return [x.length, Core.MEASURES.total(x)]; };
+    const row = (l, f, k) => { const a = ac(f, k), q = k ? pl(f, k) : kinds.reduce((s, x) => ({ no: s.no + pl(f, x).no, sum: s.sum + pl(f, x).sum }), { no: 0, sum: 0 }); return `<tr><td>${l}</td><td class="r">${nf(q.no)}</td><td class="r">${eur(q.sum)}</td><td class="r">${a[0]}</td><td class="r">${eur(a[1])}</td></tr>`; };
+    dialog(`<h2>${esc(val('uk', uk))} · ${esc(p)}</h2>${['OUT', 'IN'].map(f => `<h3>${t(f)}</h3><table><thead><tr><th></th><th class="r">${t('planned')}</th><th class="r">€</th><th class="r">${t('actual')}</th><th class="r">€</th></tr></thead>${kinds.map(k => row(t(k), f, k)).join('')}${row('<b>' + t('sum') + '</b>', f, '')}</table><br>`).join('')}<h3>${t('list')}</h3>${table(rs)}`);
+  }
+
+  /* ---------- charts ---------- */
+  const palette = {};
+  /** The colour belongs to the value, not to its rank, so filters never repaint a series. */
+  function colour(dim, v) {
+    if (!palette[dim]) { const n = {}; all().forEach(r => Core.valuesOf(r, dim).forEach(v => n[v] = (n[v] || 0) + 1)); palette[dim] = Object.keys(n).filter(Boolean).sort((a, b) => dim === 'project' || dim === 'year' ? a.localeCompare(b) : n[b] - n[a] || a.localeCompare(b)).slice(0, 8); }
+    const i = palette[dim].indexOf(v); return i < 0 ? 8 : i;
+  }
+  const SORTED = ['project', 'year', 'month', 'stay', 'calMonth', 'len', 'level', 'region'], byKey = (a, b) => String(a).localeCompare(String(b), 'en', { numeric: true });
+  function pivotFor([dim, split, m], rs) {
+    const p = Core.pivot(rs, dim, split, m);
+    p.rows.sort((a, b) => SORTED.includes(dim) ? byKey(a.key, b.key) : b.total - a.total);
+    p.keys.sort((a, b) => SORTED.includes(split) ? byKey(a, b) : colour(split, a) - colour(split, b) || String(a).localeCompare(String(b)));
+    return p;
+  }
+  const chartTitle = ([d, s, m, y]) => { const l = lang === 'sk' ? 1 : 0; return `${WHAT[m][l]} ${['by', 'podľa'][l]} ${BY[d][l]}${s ? [' and ', ' a '][l] + BY[s][l] : ''}${y === 'cumul' ? ` – ${t('cumulT')}` : ''}`; };
+  function pivotTable([d, s, m], p) {
+    return `<div class="scroll"><table><thead><tr><th>${esc(label(d))}</th>${s ? p.keys.map(k => `<th class="r">${esc(val(s, k))}</th>`).join('') : ''}<th class="r">${t('sum')}</th></tr></thead>${p.rows.map(r => `<tr><td>${esc(val(d, r.key))}</td>${s ? p.keys.map(k => `<td class="r">${k in r.cells ? fmtM(m, r.cells[k]) : '–'}</td>`).join('') : ''}<td class="r"><b>${fmtM(m, r.total)}</b></td></tr>`).join('')}<tr><td><b>${t('sum')}</b></td>${s ? p.keys.map(k => `<td></td>`).join('') : ''}<td class="r"><b>${fmtM(m, p.total)}</b></td></tr></table></div>`;
+  }
+  const options = (o, v) => o.map(([k, l]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const select = (name, opts, v, empty) => `<select data-s="${name}">${empty ? '<option value="">–</option>' : ''}${options(opts.map(o => [o, label(o)]), v)}</select>`;
+  const picks = (p, v) => `<label class="fl">${t('measure')}${select(p + 2, Object.keys(Core.MEASURES), v[2])}</label><label class="fl">${t('rowsBy')}${select(p + 0, DIMS, v[0])}</label><label class="fl">${t('splitBy')}${select(p + 1, DIMS, v[1], true)}</label>`;
+  const typePick = (p, v) => `<label class="fl">${t('type')}<select data-s="${p}3">${options(TYPES.map(y => [y, t('y_' + y)]), v[3] || 'auto')}</select></label><label class="fl">${t('chartName')}<input data-s="${p}4" maxlength="90" value="${esc(v[4])}" placeholder="${esc(chartTitle(v))}"></label>`;
+  function chartCard(c, rs, id, own) {
+    let [d, s, m, y = 'auto'] = c; const ratio = RATIO.includes(m); if (s === d) s = '';
+    if (y === 'auto') y = ['year', 'month', 'stay', 'calMonth'].includes(d) ? 'column' : 'bar';
+    if (y === 'cumul' && ratio) y = 'line';
+    if ((y === 'donut' && (ratio || d === 'stay')) || (['share', 'heat'].includes(y) && !s) || (y === 'share' && ratio)) y = 'bar';
+    if (y === 'donut' || (ratio && !['line', 'heat'].includes(y))) s = '';
+    const spec = [d, s, m, y], p = pivotFor(spec, rs), tab = asTable[id], ed = own && editing === id;
+    const body = !p.rows.length ? `<p class="mu">${t('noData')}</p>` : tab ? pivotTable(spec, p) : { bar: bars, share: bars, column: columns, line: lines, cumul: lines, donut, heat }[y](spec, p);
+    const btn = (a, l, txt) => `<button data-act="${a}" data-id="${id}" aria-label="${l}" title="${l}">${txt}</button>`;
+    return `<div class="card"><div class="ch"><h3>${esc(c[4] || chartTitle(spec))}</h3>${own ? btn('editchart', t('edit'), ed ? t('done') : '✎ ' + t('edit')) : ''}<button data-act="tab" data-id="${id}">${t(tab ? 'chart' : 'table')}</button>${own ? btn('rmchart', t('remove'), '✕') : ''}</div>${ed ? `<div class="bar edit">${picks('e', c)}${typePick('e', c)}${btn('chleft', t('left'), '←')}${btn('chright', t('right'), '→')}</div>` : ''}${body}${p.used < rs.length && p.used ? `<p class="mu sm">${t('basis')} ${p.used} ${t('of')} ${rs.length} ${t('mobs')}</p>` : ''}</div>`;
+  }
+  const pick = (d, v) => `data-act="pick" data-d="${d}" data-v="${esc(v)}"`;
+  function parts([d, s, m], p, r) { // values beyond the eight colours share one grey segment
+    const seg = {}; for (const k of s ? p.keys : ['']) if (r.cells[k]) { const i = s ? colour(s, k) : 0, x = seg[i] = seg[i] || { i, v: 0, n: [] }; x.v += r.cells[k]; x.n.push(`${s ? val(s, k) + ': ' : ''}${fmtM(m, r.cells[k])}${s && !RATIO.includes(m) ? ` (${pct(r.cells[k], r.total)} %)` : ''}`); }
+    return Object.values(seg).map(x => ({ i: x.i, v: x.v, tip: `${val(d, r.key)} – ${x.n.join(', ')}` }));
+  }
+  const segs = (c, p, r) => parts(c, p, r).map(x => `<i tabindex="0" role="button" ${pick(c[0], r.key)} style="flex:${x.v} 0 0;background:var(--c${x.i})" data-tip="${esc(x.tip)}" aria-label="${esc(x.tip)}"></i>`).join('');
+  const legend = ([d, s], p) => s && p.keys.length > 1 ? `<div class="leg">${p.keys.filter(k => colour(s, k) < 8).map(k => `<span><i style="background:var(--c${colour(s, k)})"></i>${esc(val(s, k))}</span>`).join('')}${p.keys.some(k => colour(s, k) === 8) ? `<span><i style="background:var(--c8)"></i>${t('other')}</span>` : ''}</div>` : '';
+  const moreRows = n => n > 0 ? `<p class="mu">+ ${n} → ${t('table')}</p>` : '';
+  function bars(c, p) {
+    const max = Math.max(...p.rows.map(r => r.total)) || 1, top = p.rows.slice(0, 12);
+    return `<div class="hb">${top.map(r => `<button class="l" ${pick(c[0], r.key)}>${esc(val(c[0], r.key).slice(0, 60))}</button><div class="t"><div class="stack" style="width:${c[3] === 'share' ? 68 : r.total / max * 68}%">${segs(c, p, r)}</div><span>${fmtM(c[2], r.total)}</span></div>`).join('')}</div>${moreRows(p.rows.length - top.length)}${legend(c, p)}`;
+  }
+  /** Months without any mobility stay on the time axis, otherwise its scale would lie. */
+  function timeline([d], p) {
+    if (d !== 'month' && d !== 'stay') return p.rows;
+    const all = Core.months(p.rows[0].key, p.rows[p.rows.length - 1].key); if (all.length < p.rows.length) return p.rows;
+    return all.map(key => p.rows.find(r => r.key === key) || { key, cells: {}, total: 0 });
+  }
+  const axis = (c, rows) => { const step = Math.ceil(rows.length / 7); return `<div class="vl">${rows.map((r, i) => rows.length <= 14 ? `<span>${esc(val(c[0], r.key))}</span>` : i % step ? '' : `<span style="flex:${Math.min(step, rows.length - i)};text-align:left">${esc(val(c[0], r.key))}</span>`).join('')}</div>`; };
+  function columns(c, p) {
+    const rows = timeline(c, p), max = Math.max(...rows.map(r => r.total)) || 1, many = rows.length > 14;
+    return `<div class="vb" ${many ? 'style="gap:2px"' : ''}>${rows.map(r => `<div>${many ? '' : `<small>${fmtM(c[2], r.total)}</small>`}<div class="vs" style="height:${r.total / max * 84}%">${segs(c, p, r)}</div></div>`).join('')}</div>${axis(c, rows)}${legend(c, p)}`;
+  }
+  function lines(c, p) {
+    const [d, s, m, y] = c, rows = timeline(c, p), keys = s ? p.keys.filter(k => colour(s, k) < 8) : [''], n = rows.length;
+    const series = keys.map(k => { let sum = 0, on = false; return { k, i: s ? colour(s, k) : 0, pts: rows.map((r, x) => { const v = r.cells[k]; on = on || v !== undefined; if (y === 'cumul') { sum += v || 0; return on ? { x, v: sum } : null; } return v === undefined ? RATIO.includes(m) || !on ? null : { x, v: 0 } : { x, v }; }).filter(Boolean) }; });
+    const max = Math.max(...series.flatMap(q => q.pts.map(a => a.v))) || 1, X = a => (a.x + .5) / n * 100, Y = a => 100 - a.v / max * 94;
+    return `<div class="ln"><small style="top:6%">${fmtM(m, max)}</small><small style="top:53%">${fmtM(m, max / 2)}</small><small style="top:100%">0</small><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 6H100M0 53H100M0 100H100"/>${series.map(q => `<path style="stroke:var(--c${q.i})" d="M${q.pts.map(a => X(a).toFixed(2) + ' ' + Y(a).toFixed(2)).join('L')}"/>`).join('')}</svg>${series.map(q => q.pts.map(a => { const l = `${s ? val(s, q.k) + ' · ' : ''}${val(d, rows[a.x].key)}: ${fmtM(m, a.v)}`; return `<i tabindex="0" role="button" ${pick(d, rows[a.x].key)} class="${n > 14 ? 'q' : ''}" style="left:${X(a)}%;top:${Y(a)}%;--k:var(--c${q.i})" data-tip="${esc(l)}" aria-label="${esc(l)}"></i>`; }).join('')).join('')}</div></div><div style="margin-left:62px">${axis(c, rows)}</div>${legend(c, { keys })}`;
+  }
+  const arc = (from, share, tail) => { const len = 2 * Math.PI * 40; return `<circle cx="50" cy="50" r="40" stroke-dasharray="${Math.max(share * len - 1.2, .5)} ${len}" stroke-dashoffset="${-from * len}" ${tail}/>`; };
+  function donut([d, , m], p) {
+    const sum = p.rows.reduce((x, r) => x + r.total, 0) || 1, seg = p.rows.filter(r => colour(d, r.key) < 8).map(r => ({ i: colour(d, r.key), l: val(d, r.key), k: r.key, v: r.total })), rest = p.rows.filter(r => colour(d, r.key) === 8);
+    if (rest.length) seg.push({ i: 8, l: t('other'), k: rest.map(r => r.key).join('|'), v: rest.reduce((x, r) => x + r.total, 0) });
+    let at = 0; const ring = seg.map(x => { const l = `${x.l}: ${fmtM(m, x.v)} (${pct(x.v, sum)} %)`, a = arc(at, x.v / sum, `style="stroke:var(--c${x.i})" ${pick(d, x.k)} data-tip="${esc(l)}"`); at += x.v / sum; return a; }).join('');
+    return `<div class="dn"><div><svg viewBox="0 0 100 100" role="img" aria-label="${esc(chartTitle([d, '', m]))}">${ring}</svg><b>${fmtM(m, p.total)}</b></div><div>${seg.map(x => `<button class="l" ${pick(d, x.k)}><i style="background:var(--c${x.i})"></i>${esc(x.l)} <b>${pct(x.v, sum)} %</b> <span class="mu">${fmtM(m, x.v)}</span></button>`).join('')}</div></div>`;
+  }
+  function heat([d, s, m], p) {
+    const rows = p.rows.slice(0, 14), keys = p.keys.slice(0, 14), max = Math.max(...rows.flatMap(r => keys.map(k => r.cells[k] || 0))) || 1;
+    return `<div class="scroll"><table class="ht"><thead><tr><th></th>${keys.map(k => `<th>${esc(val(s, k))}</th>`).join('')}</tr></thead>${rows.map(r => `<tr><td><button class="l" ${pick(d, r.key)}>${esc(val(d, r.key).slice(0, 50))}</button></td>${keys.map(k => { const v = r.cells[k]; return v ? `<td class="h" style="background:color-mix(in srgb,var(--c0) ${8 + Math.round(v / max * 62)}%,var(--sf))" data-tip="${esc(`${val(d, r.key)} · ${val(s, k)}: ${fmtM(m, v)}`)}">${fmtM(m, v)}</td>` : '<td class="h"></td>'; }).join('')}</tr>`).join('')}</table></div>${moreRows(Math.max(p.rows.length - rows.length, p.keys.length - keys.length))}`;
+  }
+
+  /* ---------- insights ---------- */
+  function facts(n) {
+    const best = (d, m = 'count') => Core.pivot(n, d, '', m).rows.sort((a, b) => b.total - a.total)[0], M = Core.MEASURES, now = today(), soon = new Date(Date.parse(now) + 60 * 864e5).toISOString().slice(0, 10);
+    const busy = best('stay'), c = best('country'), u = best('uk'), long = n.reduce((a, r) => r.days > (a ? a.days : 0) ? r : a, null), g = n.filter(r => r.gender), w = g.filter(r => r.gender === 'F').length, s = n.filter(r => r.start > now && r.start <= soon);
+    return [busy && kpi('days', 6, t('f_busy'), esc(val('stay', busy.key)), `${busy.total} ${t('atOnce')}`), c && kpi('OUT', 0, t('f_country'), esc(val('country', c.key)), `${c.total} ${t('mobs')}`), u && kpi('IN', 2, t('f_uni'), `<span class="fit">${esc(val('uk', u.key))}</span>`, `${u.total} ${t('mobs')}`),
+      n.length && kpi('reimb', 4, t('perDay'), eur(M.perDay(n)), `${t('avg')}: ${eur(M.avg(n))}`), long && kpi('days', 3, t('f_long'), `${long.days} ${t('daysW')}`, esc([val('kind', long.kind), val('country', long.country)].filter(Boolean).join(' · '))), g.length && kpi('count', 1, t('f_women'), pct(w, g.length) + ' %', `${w} ${t('of')} ${g.length}`), kpi('days', 5, t('f_soon'), s.length, s.length ? esc(fmtDate(s.map(r => r.start).sort()[0]) + ' →') : '')].filter(Boolean).join('');
+  }
+  const insight = (k, opts, body, note) => `<div class="card"><div class="ch"><h3>${t('i_' + k)}</h3><select data-s="i_${k}" aria-label="${t('i_' + k)}">${options(opts, ins[k])}</select></div>${body}${note ? `<p class="mu sm">${t(note)}</p>` : ''}</div>`;
+  /** Grey track = plan or contract, blue = what really happened. */
+  function bullets(rows) {
+    const max = Math.max(...rows.map(r => Math.max(r.plan, r.real))) || 1;
+    return rows.length ? `<div class="hb">${rows.map(r => `<${r.pick ? `button ${r.pick}` : 'div'} class="l">${esc(r.l.slice(0, 70))}</${r.pick ? 'button' : 'div'}><div class="t"><div class="bu" tabindex="0" data-tip="${esc(r.tip)}" aria-label="${esc(r.tip)}"><i style="width:${r.plan / max * 100}%"></i><i class="${r.real > r.plan ? 'over' : ''}" style="width:${r.real / max * 100}%"></i></div><span>${r.txt}</span></div>`).join('')}</div>` : `<p class="mu">${t('noData')}</p>`;
+  }
+  function vInsights(n) {
+    const plan = planNow(), ok = (d, v) => !(filters[d] || []).length || filters[d].includes(v), money = ins.plan === 'eur', f = money ? eur : nf;
+    const pr = ['IN', 'OUT'].flatMap(w => kinds.filter(k => ok('flow', w) && ok('kind', k)).map(k => { const a = n.filter(r => r.flow === w && r.kind === k), real = money ? Core.MEASURES.total(a) : a.length, pl = plan.reduce((x, u) => x + ((u.plan[w][k] || {})[money ? 'sum' : 'no'] || 0), 0), l = `${t(w)} · ${t(k)}`; return { l, real, plan: pl, txt: `<b>${pct(real, pl)} %</b>`, tip: `${l}: ${t('actual')} ${f(real)}, ${t('planned')} ${f(pl)}` }; })).filter(r => r.plan || r.real);
+    let ms = Core.money(plan, recs()).map(g => ({ l: g.unis.map(u => u.name).join(' + ') + ' · ' + g.project, plan: g.budget, real: g.used, pick: pick('uk', g.unis.map(u => u.uk).join('|')), region: g.region, project: g.project }));
+    if (ins.money !== 'uk') { const by = {}; for (const g of ms) { const k = g[ins.money], x = by[k] = by[k] || { l: val(ins.money, k), plan: 0, real: 0, pick: pick(ins.money, k) }; x.plan += g.plan; x.real += g.real; } ms = Object.values(by); }
+    ms = ms.sort((a, b) => (b.plan - b.real) - (a.plan - a.real)).slice(0, 12).map(g => Object.assign(g, { txt: g.plan < g.real ? `<b class="bad">${eur(g.plan - g.real)}</b>` : `<b>${eur(g.plan - g.real)}</b> ${t('leftW')}`, tip: `${g.l}: ${t('contract')} ${eur(g.plan)}, ${t('used')} ${eur(g.real)} (${pct(g.real, g.plan)} %)` }));
+    const b = pivotFor([ins.bal, 'flow', 'count'], n), rows = b.rows.slice(0, 12), mx = Math.max(...rows.flatMap(r => [r.cells.IN || 0, r.cells.OUT || 0])) || 1, side = (r, w, i) => { const v = r.cells[w] || 0, l = `${val(ins.bal, r.key)} · ${t(w)}: ${v}`; return `<div class="${w}">${v ? `<i tabindex="0" role="button" ${pick(ins.bal, r.key)} style="width:${v / mx * 80}%;background:var(--c${i})" data-tip="${esc(l)}" aria-label="${esc(l)}"></i>` : ''}<span>${v}</span></div>`; }, cO = colour('flow', 'OUT'), cI = colour('flow', 'IN');
+    const bal = rows.length ? `<div class="ba"><b class="r">${t('OUT')}</b><b></b><b>${t('IN')}</b>${rows.map(r => side(r, 'OUT', cO) + `<button class="l" ${pick(ins.bal, r.key)}>${esc(val(ins.bal, r.key).slice(0, 50))}</button>` + side(r, 'IN', cI)).join('')}</div>${moreRows(b.rows.length - rows.length).replace(` → ${t('table')}`, '')}` : `<p class="mu">${t('noData')}</p>`;
+    return `<div class="cards two">${insight('money', [['region', t('region')], ['uk', t('uni')], ['project', t('project')]], bullets(ms), 'greyBlue')}${insight('plan', [['no', t('byNo')], ['eur', t('byEur')]], bullets(pr), otherFilters() ? 'planNote' : 'greyPlan')}${insight('bal', ['country', 'fac', 'region', 'uk', 'project', 'year', 'kind'].map(d => [d, label(d)]), bal)}${insight('scat', [['short', t('shortStay')], ['long', t('longStay')]], scatter(n), 'scatHint')}</div>`;
+  }
+  const inScat = r => r.days && r.total && (ins.scat === 'long') === (r.days > 31);
+  function scatter(n) {
+    const dots = {}; for (const r of n) if (inScat(r)) { const k = [r.days, Math.round(r.total), r.flow].join('|'); dots[k] = (dots[k] || 0) + 1; }
+    const D = Object.entries(dots).map(([k, c]) => { const [d, e, w] = k.split('|'); return { k, c, d: +d, e: +e, w }; }).sort((a, b) => b.c - a.c); if (!D.length) return `<p class="mu">${t('noData')}</p>`;
+    const mx = Math.max(...D.map(x => x.d)), my = Math.max(...D.map(x => x.e)), x0 = ins.scat === 'long' ? 31 : 0;
+    return `<div class="ln sc"><small style="top:6%">${eur(my)}</small><small style="top:53%">${eur(my / 2)}</small><small style="top:100%">0</small><div class="pl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 6H100M0 53H100M0 100H100"/></svg>${D.map(x => { const l = `${t(x.w)} · ${x.d} ${t('daysW')} · ${eur(x.e)} · ${x.c} ${t('mobs')}`, z = Math.min(34, 7 + Math.sqrt(x.c) * 3.5); return `<i tabindex="0" role="button" data-act="dot" data-id="${x.k}" style="left:${2 + (x.d - x0) / (mx - x0 || 1) * 95}%;top:${100 - x.e / my * 94}%;width:${z}px;height:${z}px;--k:var(--c${colour('flow', x.w)})" data-tip="${esc(l)}" aria-label="${esc(l)}"></i>`; }).join('')}</div></div><div class="vl" style="margin-left:62px"><span style="text-align:left">${x0} ${t('daysW')}</span><span style="text-align:right">${mx} ${t('daysW')}</span></div><div class="leg">${['IN', 'OUT'].map(w => `<span><i style="background:var(--c${colour('flow', w)})"></i>${t(w)}</span>`).join('')}</div>`;
+  }
+  function vStats() {
+    const n = named();
+    return `<h2>${t('facts')}</h2><div class="grid">${facts(n)}</div><h2>${t('insights')}</h2>${vInsights(n)}
+      <h2>${t('charts')}</h2><div class="card"><h3>${t('build')}</h3><p class="mu">${t('buildHint')}</p><div class="build"><div class="edit">${picks('c', draft)}${typePick('c', draft)}<button class="pri" data-act="addchart">+ ${t('addChart')}</button></div>${chartCard(draft, n, 'new')}</div></div><p><button data-act="resetcharts">${t('resetCharts')}</button></p><div class="cards" id="charts">${charts.map((c, i) => chartCard(c, n, i, true)).join('')}</div>
+      <h2>${t('pivot')}</h2><div class="card"><div class="bar">${picks('p', pv)}</div><br>${pivotTable(pv, pivotFor(pv, n))}</div><p class="mu">${t('reservedOut')}</p>`;
+  }
+
+  /* ---------- records ---------- */
+  const COLS = [['project', r => r.project], ['num', r => +r.num || r.num], ['name', r => (r.last + ' ' + r.first).trim()], ['kind', r => val('kind', r.kind)], ['flow', r => val('flow', r.flow)], ['fac', r => r.fac], ['country', r => countryName(r.country)], ['uni', r => r.uni], ['start', r => r.start], ['end', r => r.end], ['total', r => r.total], ['coord', r => r.coord], ['status', r => t(r.status)]];
+  const rid = r => [conf.projects.find(p => p.label === r.project).id, r.tab, r.row].join('|');
+  const show = (c, v) => c === 'start' || c === 'end' ? fmtDate(v) : c === 'total' ? eur(v) : esc(v);
+  function table(rs) {
+    return `<div class="scroll card"><table><thead><tr>${COLS.map(([c]) => `<th class="${c === 'total' ? 'r' : ''}"><button data-act="sort" data-id="${c}">${t(c)}${sort[0] === c ? sort[1] > 0 ? ' ↑' : ' ↓' : ''}</button></th>`).join('')}</tr></thead>${rs.map(r => `<tr class="go" tabindex="0" data-act="rec" data-id="${esc(rid(r))}">${COLS.map(([c, f]) => `<td class="${c === 'total' ? 'r' : ''}">${show(c, f(r))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  }
+  function listed() {
+    const q = Core.norm(query), rs = recs().filter(r => !q || Core.norm([r.num, r.first, r.last, r.first, r.uni, r.country, countryName(r.country), r.fac].join(' ')).includes(q)), f = COLS.find(c => c[0] === sort[0]);
+    return f ? rs.sort((a, b) => { const x = f[1](a), y = f[1](b); return sort[1] * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), lang)); }) : rs;
+  }
+  function listBody() { const rs = listed(); return `<p class="mu">${rs.length} ${t('mobs')} · ${eur(Core.MEASURES.total(rs))}</p>${table(rs.slice(0, shown))}${rs.length > shown ? `<p><button data-act="more">${t('showMore')} (${rs.length - shown})</button></p>` : ''}`; }
+  const vList = () => `<div class="bar"><input id="q" type="search" size="34" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(query)}"><span class="sp"></span>${canEdit() ? `<select id="addp" aria-label="${t('project')}">${projects().map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('')}</select><button data-act="add" data-id="staff">+ ${t('staff')}</button><button data-act="add" data-id="student">+ ${t('student')}</button>` : ''}<button data-act="csv">${t('exportCsv')}</button></div><div id="lb">${listBody()}</div>`;
+  function csv() {
+    const q = s => '"' + String(s).replace(/"/g, '""') + '"', body = [COLS.map(c => q(t(c[0]))).join(';'), ...listed().map(r => COLS.map(([c, f]) => q(c === 'start' || c === 'end' ? fmtDate(f(r)) : c === 'total' ? String(f(r)).replace('.', ',') : f(r))).join(';'))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv' })); a.download = 'icm-mobility.csv'; a.click(); URL.revokeObjectURL(a.href);
+  }
+
+  function dialog(html) { const d = $('#dlg'); d.innerHTML = html + `<div class="bar"><span class="sp"></span><button data-act="close">${t('close')}</button></div>`; if (!d.open) d.showModal(); d.scrollTop = 0; }
+  const colName = c => { let s = ''; for (c++; c; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s; };
+  function fields(sh, row, part) {
+    const w = sh.rows[0].length, cells = sh.rows[row], out = [];
+    for (let c = 0; c < w; c++) {
+      const h = sh.rows[0][c]; if (!h && !cells[c]) continue;
+      const f = sh.formulas[row].includes(c), list = sh.lists[c];
+      out.push(`<label>${esc(head(h || colName(c)).replace(/\s+/g, ' '))}${f ? ' ƒ' : ''}<input data-part="${part}" data-c="${c}" value="${esc(cells[c])}" ${f || !canEdit() ? 'readonly' : ''} ${f ? `title="${t('formula')}"` : ''} ${list ? `list="l${part}${c}"` : ''}></label>${list ? `<datalist id="l${part}${c}">${[...new Set(list)].map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}`);
+    }
+    return `<div class="form">${out.join('')}</div>`;
+  }
+  let cur = null;
+  async function record(id) {
+    let [pid, tab, row] = id.split('|'); const was = data[pid].tabs[tab].rows[row]?.[0]; if (!await fresh(pid)) return;
+    if (was && data[pid].tabs[tab].rows[row]?.[0] !== was) row = data[pid].tabs[tab].rows.findIndex(r => r[0] === was); // rows moved since the saved copy
+    if (!data[pid].tabs[tab].rows[row]) return toast(t('e_CONFLICT')); id = [pid, tab, row].join('|');
+    const p = data[pid], sh = p.tabs[tab], r = p.records.find(x => x.tab === tab && x.row === +row), ds = p.tabs[tab === 'staff' ? 'docStaff' : 'docStudent'], num = sh.rows[row][0];
+    const dr = ds ? ds.rows.findIndex((x, i) => i && x[0] && x[0] === num) : -1;
+    cur = { id, pid, parts: [{ sh, row: +row }] }; if (dr > 0) cur.parts.push({ sh: ds, row: dr }); cur.docs = ds; cur.num = num;
+    const link = r && /^https:\/\//.test(r.folder) ? r.folder : '';
+    dialog(`<h2>${esc(p.label)} · ${t('num')} ${esc(num)} ${r ? esc(r.first + ' ' + r.last) : ''}</h2>${link ? `<a class="btn" target="_blank" rel="noopener" href="${esc(link)}">${t('folder')}</a>` : ''}${fields(sh, row, 0)}<h2>${t('docsOf')}</h2>${dr > 0 ? fields(ds, dr, 1) : `<p class="mu">${t('noDocs')}</p>${ds && canEdit() ? `<button data-act="adddocs">${t('addDocs')}</button>` : ''}`}
+      ${canEdit() ? `<div class="bar"><button class="pri" data-act="save">${t('save')}</button>${isAdmin() ? `<button class="dan" data-act="clear">${t('clear')}</button>` : ''}</div>` : `<p class="mu">${t('readOnly')}</p>`}`);
+  }
+  const target = p => ({ project: cur.pid, gid: p.sh.gid, row: p.row + 1, before: p.sh.rows[p.row] });
+  async function saveRecord(btn) {
+    btn.disabled = true;
+    let ok = true;
+    for (let i = 0; i < cur.parts.length && ok; i++) {
+      const p = cur.parts[i], ch = {}; document.querySelectorAll(`#dlg input[data-part="${i}"]:not([readonly])`).forEach(e => { if (e.value !== p.sh.rows[p.row][e.dataset.c]) ch[e.dataset.c] = e.value; });
+      if (Object.keys(ch).length) { ok = await write('saveRow', Object.assign(target(p), { changes: ch })); if (ok) p.sh = data[cur.pid].tabs[Object.keys(data[cur.pid].tabs).find(k => data[cur.pid].tabs[k]?.gid === p.sh.gid)]; }
+    }
+    btn.disabled = false; if (ok) $('#dlg').close(); // on failure the form stays open so nothing typed is lost
+  }
+
+  function vDocs() {
+    const SKIP = /^(c\. ?zmluvy|sazo|meno|priezvisko|koordinatorka|all|top up|)$/, need = {}, rows = [];
+    for (const r of named()) if (r.docRow !== undefined) {
+      const h = r.docSheet.rows[0], miss = [];
+      h.forEach((x, c) => { if (SKIP.test(Core.norm(x))) return; const k = x.replace(/\s+/g, ' ').trim(), n = need[k] = need[k] || [0, 0]; n[1]++; if (String(r.docSheet.rows[r.docRow][c] || '').trim()) n[0]++; else miss.push(head(k)); });
+      if (miss.length) rows.push([r, miss]);
+    }
+    return `<div class="card"><div class="hb">${Object.entries(need).map(([k, [a, b]]) => `<div class="l">${esc(head(k))}</div><div class="t"><div class="meter" style="flex:1;margin:0"><i style="width:${pct(a, b)}%"></i></div><span>${a} / ${b} ${t('complete')}</span></div>`).join('') || t('noData')}</div></div><h2>${t('missingDocs')} (${rows.length})</h2><div class="scroll card"><table><thead><tr><th>${t('project')}</th><th>${t('num')}</th><th>${t('name')}</th><th>${t('coord')}</th><th>${t('missing')}</th></tr></thead>${rows.map(([r, m]) => `<tr class="go" tabindex="0" data-act="rec" data-id="${esc(rid(r))}"><td>${esc(r.project)}</td><td>${esc(r.num)}</td><td>${esc(r.last + ' ' + r.first)}</td><td>${esc(r.coord)}</td><td>${m.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</td></tr>`).join('')}</table></div>`;
+  }
+
+  /* ---------- raw sheets ---------- */
+  function curSheet() { const p = data[grid.p] || projects()[0]; if (!p) return {}; grid.p = p.id; const sh = p.raw.sheets.find(s => s.gid === grid.gid) || p.raw.sheets[0]; grid.gid = sh.gid; return { p, sh }; }
+  function vSheets() {
+    const { p, sh } = curSheet(); if (!p) return ''; if (p.stale) return `<p class="mu">${t('loading')}</p>`; styled(p); withLists(p);
+    const filled = Core.filledRows(p, sh), hidden = sh.rows.length - filled.length, rows = grid.empty ? sh.rows.map((_, i) => i) : filled;
+    const cols = (sh.rows[0] || []).map((_, c) => c).filter(c => rows.some(i => sh.rows[i][c]));
+    return `<div class="bar"><select id="gp" aria-label="${t('project')}">${projects().map(x => `<option value="${esc(x.id)}" ${x === p ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>${p.raw.sheets.map(s => `<button data-act="gid" data-id="${s.gid}" ${s === sh ? 'class="pri"' : ''}>${esc(s.name)}</button>`).join('')}<span class="sp"></span>${hidden ? `<button data-act="empty">${t(grid.empty ? 'hideEmpty' : 'showEmpty')} (${hidden})</button>` : ''}<a class="btn" target="_blank" rel="noopener" href="${esc(p.raw.url)}">${t('openSheet')}</a></div><p class="mu">${t(canEdit() ? 'clickEdit' : 'readOnly')}</p>
+      <div class="scroll sheet"><table><tr><td class="n"></td>${cols.map(c => `<td class="n" style="position:static">${colName(c)}</td>`).join('')}</tr>${rows.map(i => `<tr><td class="n">${i + 1}</td>${cols.map(c => { const v = sh.rows[i][c], k = i + '_' + c, f = sh.formulas[i].includes(c); return `<td ${f ? 'class="f"' : `data-act="cell" tabindex="0"`} data-r="${i}" data-c="${c}" title="${esc(f ? t('formula') : v)}" style="${sh.bg[k] ? 'background:' + sh.bg[k] + ';' : ''}${sh.fg[k] ? 'color:' + sh.fg[k] : ''}">${esc(v)}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
+  }
+  function editCell(td) {
+    if (!canEdit() || td.querySelector('input')) return;
+    const { p, sh } = curSheet(), r = +td.dataset.r, c = +td.dataset.c, old = sh.rows[r][c], inp = document.createElement('input'); let done = false;
+    inp.value = old; if (sh.lists[c]) { const dl = document.createElement('datalist'); dl.id = 'cellist'; sh.lists[c].forEach(o => dl.append(new Option(o, o))); inp.setAttribute('list', 'cellist'); td.replaceChildren(inp, dl); } else td.replaceChildren(inp);
+    inp.focus(); inp.select();
+    const end = async save => { if (done) return; done = true; const v = inp.value; td.textContent = save ? v : old; if (save && v !== old && !await write('saveRow', { project: p.id, gid: sh.gid, row: r + 1, before: sh.rows[r], changes: { [c]: v } })) td.textContent = old; };
+    inp.onblur = () => end(true); inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); };
+  }
+
+  /* ---------- admin ---------- */
+  function vAdmin() {
+    const inp = (k, v, x = '') => `<input data-k="${k}" value="${esc(v)}" aria-label="${k}" ${x}>`, proj = p => `<tr class="proj"><td>${inp('label', p.label, 'size="10"')}</td><td>${inp('id', p.id, 'size="54"')}</td><td><button class="dan" data-act="rmrow">${t('remove')}</button></td></tr>`;
+    vAdmin.proj = proj;
+    return `<h2>${t('accounts')}</h2><div class="card"><p>${t('accNote')}</p><div class="bar">${conf.projects.map(p => `<a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/${esc(p.id)}/edit">${esc(p.label)} · ${t('openSheet')}</a>`).join('')}${conf.projects.length ? `<button class="pri" data-act="setuplink">${t('setupLink')}</button>` : ''}</div></div>
+      <h2>${t('projects')}</h2><div class="card"><p class="mu">${t('projNote')}</p><div class="scroll"><table><thead><tr><th>${t('project')}</th><th>${t('sheetLink')}</th><th></th></tr></thead><tbody id="projs">${conf.projects.map(proj).join('')}</tbody></table></div><br><div class="bar"><button data-act="addrow" data-id="proj">+ ${t('addProject')}</button><button class="pri" data-act="saveprojects">${t('saveShort')}</button></div></div>`;
+  }
+  const readRows = sel => [...document.querySelectorAll(sel)].map(tr => Object.fromEntries([...tr.querySelectorAll('[data-k]')].map(e => [e.dataset.k, e.value.trim()])));
+
+  /* ---------- frame ---------- */
+  const VIEWS = { overview: vOverview, budget: vBudget, stats: vStats, list: vList, docs: vDocs, sheets: vSheets, admin: vAdmin };
+  function render() {
+    if ($('#app .sheet input') || (view === 'admin' && $('#projs') && Object.keys(data).length < conf.projects.length)) return; // never wipe what is being typed
+    document.documentElement.lang = lang; document.documentElement.dataset.theme = store.get('theme', 'light'); for (const k in palette) delete palette[k];
+    const pop = $('details[data-pop][open]')?.dataset.pop, popY = $('details[data-pop][open] .pop')?.scrollTop, sc = $('main .scroll'), pos = [sc?.scrollTop, sc?.scrollLeft], loading = conf.projects.some(p => !data[p.id] && !failed[p.id]), any = projects().length, f = !['sheets', 'admin'].includes(view), on = Object.values(filters).some(x => x.length);
+    $('#app').innerHTML = `<header><div class="bar"><h1><span class="logo">ICM</span>${t('title').replace('ICM ', '')} <small>STU</small></h1><nav class="bar">${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<button data-act="view" data-id="${v}" ${v === view ? 'aria-current="page"' : ''}>${t(v)}</button>`).join('')}</nav><span class="sp"></span><button data-act="signout" title="${esc(me.email)}">${t('signOut')}</button><button data-act="help">? ${t('help')}</button><button data-act="lang">${lang === 'en' ? 'SK' : 'EN'}</button><button data-act="theme">${store.get('theme', 'light') === 'dark' ? '☀ ' + t('light') : '☾ ' + t('dark')}</button><button data-act="refresh">${t('refresh')}</button></div>
+      ${f && any ? `<div class="bar filters">${MAIN.map(filterBox).join('')}${DIMS.filter(d => !MAIN.includes(d) && (adv && ADV.includes(d) || (filters[d] || []).length)).map(filterBox).join('')}<button data-act="adv">${t(adv ? 'less' : 'more')}</button>${on ? `<button data-act="reset">${t('reset')}</button>` : ''}</div>` : ''}</header><main>${loading || projects().some(p => p.stale) ? `<p class="mu" role="status">${t(loading ? 'loading' : 'updating')}</p>` : ''}<h2 class="pt">${t(view)}</h2><p class="mu">${t('h_' + view)}</p>${any || view === 'admin' ? VIEWS[view]() : notices()}</main>`;
+    if (pop) { const d = $(`details[data-pop="${pop}"]`); if (d) { d.open = true; $('.pop', d).scrollTop = popY; } }
+    pack();
+    const n = $('main .scroll'); if (n) { n.scrollTop = pos[0] || 0; n.scrollLeft = pos[1] || 0; }
+  }
+
+  /** Cards keep the same gap on every side whatever their height: each one spans as many 1px rows as it needs. */
+  function pack() { const all = [...document.querySelectorAll('.cards>.card')], h = all.map(c => c.getBoundingClientRect().height); all.forEach((c, i) => { c.style.gridRowEnd = 'span ' + Math.ceil(h[i] + 16); }); }
+  addEventListener('resize', () => requestAnimationFrame(pack)); document.fonts?.ready.then(pack);
+  function moveChart(i, by) { const j = i + by; if (j < 0 || j >= charts.length) return; [charts[i], charts[j]] = [charts[j], charts[i]]; asTable = {}; editing = j; store.set('charts', charts); render(); }
+  const ACT = {
+    view(e) { view = e.dataset.id; render(); $('main .scroll')?.scrollTo(0, 0); }, lang() { lang = lang === 'en' ? 'sk' : 'en'; store.set('lang', lang); render(); }, theme() { store.set('theme', store.get('theme', 'light') === 'dark' ? 'light' : 'dark'); render(); },
+    async refresh(e) { e.disabled = true; toast(t('loading'), true); if (!Api.signedIn()) try { await Api.popup(); } catch (x) { return Api.signIn(); } await loadAll(); $('#toast').hidden = true; }, adv() { adv = !adv; render(); }, reset() { filters = {}; render(); },
+    help() { dialog(`<h2>${t('help')}</h2>${Object.keys(VIEWS).filter(v => v !== 'admin' || isAdmin()).map(v => `<p><b>${t(v)}</b><br>${t('h_' + v)}</p>`).join('')}<p>${t('clickEdit')}</p>`); },
+    uni(e) { uniDialog(e.dataset.p, e.dataset.uk); }, close() { $('#dlg').close(); }, more() { shown += 200; render(); }, rec(e) { record(e.dataset.id); },
+    sort(e) { sort = [e.dataset.id, sort[0] === e.dataset.id ? -sort[1] : 1]; if (view === 'list') $('#lb').innerHTML = listBody(); }, csv, tab(e) { asTable[e.dataset.id] = !asTable[e.dataset.id]; render(); },
+    empty() { grid.empty = !grid.empty; render(); },
+    pick(e) { const { d, v } = e.dataset, vs = v.split('|'); if ((filters[d] || []).join('|') === v) delete filters[d]; else filters[d] = vs; $('#tip').hidden = true; shown = 100; render(); },
+    dot(e) { dialog(`<h2>${t('i_scat')}</h2>${table(named().filter(r => inScat(r) && [r.days, Math.round(r.total), r.flow].join('|') === e.dataset.id))}`); },
+    editchart(e) { editing = editing === +e.dataset.id ? null : +e.dataset.id; render(); }, chleft(e) { moveChart(+e.dataset.id, -1); }, chright(e) { moveChart(+e.dataset.id, 1); },
+    rmchart(e) { charts.splice(+e.dataset.id, 1); asTable = {}; editing = null; store.set('charts', charts); render(); }, resetcharts() { charts = DEFAULT_CHARTS.slice(); asTable = {}; editing = null; store.set('charts', charts); render(); },
+    addchart() { charts.unshift(draft.slice()); draft[4] = ''; asTable = {}; editing = null; store.set('charts', charts); render(); toast(t('added')); $('#charts .card').scrollIntoView({ block: 'center' }); },
+    async add(e) {
+      const pid = $('#addp').value, tab = e.dataset.id; if (!await fresh(pid)) return;
+      const sh = data[pid].tabs[tab];
+      // The sheets hold numbered empty rows prepared in advance: use the first one without any typed value.
+      const free = sh.rows.findIndex((r, i) => i && Core.num(r[0]) !== null && r.every((v, c) => !c || !v || sh.formulas[i].includes(c)));
+      if (free > 0) return record([pid, tab, free].join('|'));
+      e.disabled = true; const res = await write('addRow', { project: pid, gid: sh.gid }); e.disabled = false; if (res) record([pid, tab, res.row - 1].join('|')); },
+    save(e) { saveRecord(e); }, async clear() { if (confirm(t('clearQ')) && await write('clearRow', target(cur.parts[0]))) $('#dlg').close(); },
+    async adddocs(e) { e.disabled = true; const p = cur.parts[0], h = p.sh.rows[0].map(Core.norm), dh = cur.docs.rows[0].map(Core.norm), values = { 0: cur.num }; ['meno', 'priezvisko', 'koordinatorka'].forEach(k => { if (dh.includes(k)) values[dh.indexOf(k)] = p.sh.rows[p.row][h.indexOf(k)]; }); if (await write('addRow', { project: cur.pid, gid: cur.docs.gid, values })) record(cur.id); else e.disabled = false; },
+    gid(e) { grid.gid = +e.dataset.id; render(); $('main .scroll').scrollTo(0, 0); }, cell: editCell,
+    rmrow(e) { e.closest('tr').remove(); }, addrow(e) { $('#projs').insertAdjacentHTML('beforeend', vAdmin.proj({ label: '', id: '' })); },
+    async setuplink() { await navigator.clipboard.writeText(Api.setupLink()); toast(t('copied')); }, signout() { if (confirm(t('signOutQ'))) Api.signOut(); }, signin() { Api.signIn(); },
+    async saveprojects() { const r = await write('saveProjects', { projects: readRows('.proj') }); if (r) { conf.projects = r; data = {}; failed = {}; filters = {}; await loadAll(); } },
+  };
+  document.addEventListener('click', e => {
+    document.querySelectorAll('details[data-pop][open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+    const a = e.target.closest('[data-act]'); if (a && !e.target.closest('input')) ACT[a.dataset.act](a);
+    const s = e.target.closest('.region>summary'); if (s) { e.preventDefault(); const k = s.parentNode.dataset.region; open.has(k) ? open.delete(k) : open.add(k); render(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-act][tabindex]')) { e.preventDefault(); ACT[e.target.dataset.act](e.target); } });
+  document.addEventListener('change', e => {
+    const x = e.target;
+    if (x.dataset.f) { const s = new Set(filters[x.dataset.f]); x.checked ? s.add(x.value) : s.delete(x.value); filters[x.dataset.f] = [...s]; shown = 100; render(); }
+    else if (x.id === 'gp') { grid.p = x.value; grid.gid = null; render(); }
+    else if (/^c[0-3]$/.test(x.dataset.s || '')) { draft[+x.dataset.s[1]] = x.value; render(); }
+    else if (/^e[0-3]$/.test(x.dataset.s || '')) { const c = charts[editing] = charts[editing].slice(); c[+x.dataset.s[1]] = x.value; store.set('charts', charts); render(); }
+    else if (/^i_/.test(x.dataset.s || '')) { ins[x.dataset.s.slice(2)] = x.value; store.set('ins', ins); render(); }
+    else if (/^p\d$/.test(x.dataset.s || '')) { pv[+x.dataset.s[1]] = x.value; store.set('pivot', pv); render(); }
+  });
+  // The title is saved while typing, without a redraw: a redraw on leaving the field would swallow the click on "Add".
+  document.addEventListener('input', e => {
+    const s = e.target.dataset.s; if (s !== 'c4' && s !== 'e4') return;
+    const c = s === 'c4' ? draft : charts[editing] = charts[editing].slice(); while (c.length < 4) c.push('auto'); c[4] = e.target.value.trim(); if (s === 'e4') store.set('charts', charts);
+    $('h3', s === 'c4' ? $('.build>.card') : e.target.closest('.card')).textContent = c[4] || e.target.placeholder;
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; shown = 100; $('#lb').innerHTML = listBody(); } });
+  const tip = e => { const el = e.target.closest?.('[data-tip]'), b = $('#tip'); b.hidden = !el; if (el) { b.textContent = el.dataset.tip; const r = el.getBoundingClientRect(); b.style.left = Math.max(4, Math.min(r.left, innerWidth - b.offsetWidth - 8)) + 'px'; b.style.top = Math.max(4, r.top - b.offsetHeight - 6) + 'px'; } };
+  document.addEventListener('mouseover', tip); document.addEventListener('focusin', tip);
+
+  document.documentElement.dataset.theme = store.get('theme', 'light');
+  $('#app').innerHTML = `<div class="load">${t('loading')}</div>`;
+  function gate(note) { $('#app').innerHTML = `<div class="load"><div class="card"><h2>${t('signIn')}</h2><p>${esc(note || t('signInNote'))}</p><button class="pri" data-act="signin">${t('signInBtn')}</button></div></div>`; }
+  const answer = Api.arrive(); if (answer === 'popup') return;
+  const given = Api.setup(); if (given && confirm(t('setupQ') + '\n\n' + given.map(p => p.label + ': ' + p.id).join('\n'))) Api.useSetup(given);
+  if (!Api.signedIn()) return Api.known() && !answer ? Api.renew() : gate();
+  call('boot').then(async b => {
+    conf = b; me = b.me; if (!conf.projects.length) view = 'admin';
+    conf.projects.forEach(p => call('copy', { project: p.id }).then(d => { if (d && !data[p.id]) { accept(p.id, d.raw, true); render(); } }));
+    render(); await loadAll(); projects().filter(p => !p.stale).forEach(withLists);
+  }, e => gate(message(e)));
+  // Pick up edits made directly in Google Sheets, but not while someone is typing here.
+  setInterval(() => { if (conf && !document.hidden && !$('#dlg').open && view !== 'admin') loadAll(); }, 5 * 60 * 1000);
+})();
+</script>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 </body>
 </html>

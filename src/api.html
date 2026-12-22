@@ -2,7 +2,8 @@
 /* Talks to Google directly from the browser: sign-in, reading and writing the Sheets, and a local copy for a fast start.
    There is no server. Who may open or edit the data is decided by Google: the sharing of each Google Sheet. */
 var Api = (function () {
-  const CLIENT_ID = '__CLIENT_ID__', SCOPE = 'openid email https://www.googleapis.com/auth/spreadsheets';
+  // A public number, not a secret: Google accepts it only from the addresses registered for this portal.
+  const CLIENT_ID = '557353042261-e86u6qi20mlakg2l4o8hr29rdv549l6f.apps.googleusercontent.com', SCOPE = 'openid email https://www.googleapis.com/auth/spreadsheets';
   const BASE = 'https://sheets.googleapis.com/v4/spreadsheets/', HERE = location.origin + location.pathname.replace(/index\.html$/, '');
   const get = (s, k) => { try { return JSON.parse(s.getItem('icm.' + k)); } catch (e) { return null; } }, set = (s, k, v) => v == null ? s.removeItem('icm.' + k) : s.setItem('icm.' + k, JSON.stringify(v));
 
@@ -47,7 +48,7 @@ var Api = (function () {
   }
 
   /* ---------- reading ---------- */
-  const CELL = 'formattedValue,effectiveValue(numberValue),effectiveFormat(numberFormat(type)),userEnteredValue(formulaValue)';
+  const CELL = 'formattedValue,effectiveValue(numberValue),userEnteredFormat(numberFormat(type)),userEnteredValue(formulaValue)';
   const day = n => new Date(Math.round((n - 25569) * 864e5)).toISOString().slice(0, 10); // Sheets count days from 30 Dec 1899
   /** One sheet of the API answer in the shape the portal works with: display texts, typed values, positions of formulas. */
   function shape(s) {
@@ -55,7 +56,7 @@ var Api = (function () {
     const w = Math.max(0, ...data.map(r => (r.values || []).reduce((n, c, i) => c.formattedValue || c.userEnteredValue ? i + 1 : n, 0)));
     data.forEach((r, i) => {
       const v = r.values || [], f = []; out.rows.push(Array.from({ length: w }, (_, c) => {
-        const x = v[c] || {}, n = (x.effectiveValue || {}).numberValue, type = ((x.effectiveFormat || {}).numberFormat || {}).type;
+        const x = v[c] || {}, n = (x.effectiveValue || {}).numberValue, type = ((x.userEnteredFormat || {}).numberFormat || {}).type;
         if (x.userEnteredValue && x.userEnteredValue.formulaValue) f.push(c);
         if (n !== undefined) out.typed[i + '_' + c] = /^DATE/.test(type) ? day(n) : n;
         return x.formattedValue || '';
@@ -65,27 +66,36 @@ var Api = (function () {
     out.rows.length = out.formulas.length = last; for (const k in out.typed) if (parseInt(k, 10) >= last) delete out.typed[k];
     return out;
   }
-  const sheetsOf = (id, cell, range) => google(BASE + encodeURIComponent(id) + '?' + new URLSearchParams({ ...(range && { ranges: range }), ...(!range && { includeGridData: 'true' }), fields: `properties(title),sheets(properties(sheetId,title,hidden,gridProperties(rowCount)),data(rowData(values(${cell}))))` }));
+  const sheetsOf = (id, cell, ranges = []) => google(BASE + encodeURIComponent(id) + '?' + new URLSearchParams([...ranges.map(r => ['ranges', r]), ['fields', `properties(title),sheets(properties(sheetId,title,hidden,gridProperties(rowCount)),data(rowData(values(${cell}))))`]]));
+  const quoted = name => `'${name.replace(/'/g, "''")}'`;
   async function load({ project }) {
     const d = await sheetsOf(project, CELL).catch(async e => { if (/NO_ACCESS/.test(e.message)) await (await caches.open('icm')).delete(slot(project)); throw e; }), raw = { project, title: d.properties.title, url: `https://docs.google.com/spreadsheets/d/${project}/edit`, sheets: d.sheets.filter(s => !s.properties.hidden).map(shape) };
     keep(project, raw); return raw;
   }
-  /** Colours and drop-down lists: needed only in the raw view and the forms, so they never slow the start down. */
-  async function style({ project, raw }) {
-    const d = await sheetsOf(project, 'effectiveFormat(backgroundColor,textFormat(foregroundColor)),dataValidation(condition)'), hex = c => c && '#' + ['red', 'green', 'blue'].map(k => Math.round((c[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
-    const listOf = ({ type, values = [] }) => {
+  /** Reads one more property for the rows from..to of the loaded sheets and passes every cell on: use(sheet, 'row_column', column, cell). */
+  async function extra({ project, raw }, cell, from, to, use) {
+    const some = raw.sheets.filter(s => s.rows.length >= from); if (!some.length) return;
+    const d = await sheetsOf(project, cell, some.map(s => `${quoted(s.name)}!${from}:${Math.min(to, s.rows.length)}`));
+    for (const s of d.sheets) { const t = raw.sheets.find(x => x.gid === s.properties.sheetId); if (t) (((s.data || [])[0] || {}).rowData || []).forEach((r, i) => (r.values || []).forEach((x, c) => use(t, (i + from - 1) + '_' + c, c, x))); }
+  }
+  /** Colours: only for the raw view. */
+  async function style(a) {
+    const hex = c => c && '#' + ['red', 'green', 'blue'].map(k => Math.round((c[k] || 0) * 255).toString(16).padStart(2, '0')).join('');
+    a.raw.sheets.forEach(t => Object.assign(t, { bg: {}, fg: {} }));
+    await extra(a, 'effectiveFormat(backgroundColor,textFormat(foregroundColor))', 1, Infinity, (t, k, c, x) => {
+      const f = x.effectiveFormat || {}, b = hex(f.backgroundColor), g = hex((f.textFormat || {}).foregroundColor);
+      if (b && b !== '#ffffff') t.bg[k] = b; if (g && g !== '#000000') t.fg[k] = g;
+    });
+  }
+  /** Drop-down lists. shortcut: read from the first 40 rows, because a list is repeated in full in every cell (100 MB per sheet); raise it if a column has its list only further down. */
+  async function lists(a) {
+    const raw = a.raw;
+    const listOf = ({ type, values = [] }, own) => {
       if (type === 'ONE_OF_LIST') return values.map(v => v.userEnteredValue);
-      const m = type === 'ONE_OF_RANGE' && /^=(?:'?(.+?)'?!)?\$?([A-Z]+)\$?(\d+)?(?::\$?[A-Z]+\$?(\d+)?)?$/.exec(values[0].userEnteredValue), src = m && raw.sheets.find(s => s.name === m[1].replace(/''/g, "'")); if (!src) return null;
+      const m = type === 'ONE_OF_RANGE' && /^=(?:'?(.+?)'?!)?\$?([A-Z]+)\$?(\d+)?(?::\$?[A-Z]+\$?(\d+)?)?$/.exec(values[0].userEnteredValue), src = m && (m[1] ? raw.sheets.find(s => s.name === m[1].replace(/''/g, "'")) : own); if (!src) return null;
       const c = [...m[2]].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1; return src.rows.slice((m[3] || 1) - 1, m[4] || undefined).map(r => r[c]).filter(Boolean);
     };
-    for (const s of d.sheets) {
-      const t = raw.sheets.find(x => x.gid === s.properties.sheetId); if (!t) continue; Object.assign(t, { bg: {}, fg: {}, lists: {} });
-      (((s.data || [])[0] || {}).rowData || []).slice(0, t.rows.length).forEach((r, i) => (r.values || []).forEach((x, c) => {
-        const f = x.effectiveFormat || {}, b = hex(f.backgroundColor), g = hex((f.textFormat || {}).foregroundColor || (f.textFormat && {})), k = i + '_' + c;
-        if (b && b !== '#ffffff') t.bg[k] = b; if (g && g !== '#000000') t.fg[k] = g;
-        if (i && x.dataValidation && !t.lists[c]) { const l = listOf(x.dataValidation.condition); if (l) t.lists[c] = l; }
-      }));
-    }
+    await extra(a, 'dataValidation(condition(type,values))', 2, 40, (t, k, c, x) => { if (x.dataValidation && !t.lists[c]) { const l = listOf(x.dataValidation.condition, t); if (l) t.lists[c] = l; } });
     raw.listed = true;
   }
 
@@ -106,14 +116,14 @@ var Api = (function () {
   async function copy({ project }) { try { const r = await (await caches.open('icm')).match(slot(project)), d = r && await r.json(); return d && Date.now() - d.at < DAYS * 864e5 ? d : null; } catch (e) { return null; } }
 
   /* ---------- writing ---------- */
-  const A1 = (name, row, c, c2) => { const L = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; }; return `'${name.replace(/'/g, "''")}'!${L(c)}${row}${c2 === undefined ? '' : ':' + L(c2) + row}`; };
+  const A1 = (name, row, c, c2) => { const L = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; }; return `${quoted(name)}!${L(c)}${row}${c2 === undefined ? '' : ':' + L(c2) + row}`; };
   const nameOf = async (id, gid) => { const s = (await google(BASE + encodeURIComponent(id) + '?fields=sheets(properties(sheetId,title))')).sheets.find(x => x.properties.sheetId === gid); if (!s) throw new Error('CONFLICT'); return s.properties.title; };
   // Phone numbers and codes such as 0903… or +421… would lose their first character; other texts starting with + or - would become formulas.
   const typed = v => { v = String(v); if (/^\s*=/.test(v)) throw new Error('FORMULA'); return /^(\+|0)\d[\d ]*$/.test(v) || /^[+-](?=.)(?![\d\s.,]+$)/.test(v) ? "'" + v : v; };
   /** Refuses the write when someone changed the row in Google Sheets since the page loaded it.
       shortcut: no lock between this check and the write (well under a second), use a server if many people edit the same row. */
   async function check({ project, gid, row, before }) {
-    const name = await nameOf(project, gid), d = await sheetsOf(project, 'formattedValue,userEnteredValue(formulaValue)', A1(name, row, 0, before.length - 1)), v = ((((d.sheets[0].data || [])[0] || {}).rowData || [])[0] || {}).values || [];
+    const name = await nameOf(project, gid), d = await sheetsOf(project, 'formattedValue,userEnteredValue(formulaValue)', [A1(name, row, 0, before.length - 1)]), v = ((((d.sheets[0].data || [])[0] || {}).rowData || [])[0] || {}).values || [];
     const formula = before.map((_, c) => !!((v[c] || {}).userEnteredValue || {}).formulaValue);
     if (before.some((x, c) => !formula[c] && x !== ((v[c] || {}).formattedValue || ''))) throw new Error('CONFLICT');
     return { name, formula };
@@ -128,7 +138,7 @@ var Api = (function () {
   async function clearRow(a) { const { name, formula } = await check(a); await put(a.project, name, a.row, a.before.map((v, c) => [c, '', v]).filter(([c, , v]) => c && v !== '' && !formula[c]).map(([c]) => [c, ''])); }
   /** Adds a record under the last numbered row, repeating that row's format, drop-downs and formulas. All in one step: either everything or nothing. */
   async function addRow(a) {
-    const name = await nameOf(a.project, a.gid), d = await sheetsOf(a.project, CELL, `'${name.replace(/'/g, "''")}'`), s = d.sheets[0], data = ((s.data || [])[0] || {}).rowData || [];
+    const name = await nameOf(a.project, a.gid), d = await sheetsOf(a.project, CELL, [quoted(name)]), s = d.sheets[0], data = ((s.data || [])[0] || {}).rowData || [];
     const num = r => ((((r || {}).values || [])[0] || {}).effectiveValue || {}).numberValue; let from = data.length; while (from && num(data[from - 1]) === undefined) from--; if (!from) throw new Error('NO_TEMPLATE');
     const src = data[from - 1].values, width = Math.max(...data.map(r => (r.values || []).length)), at = (r, c, c2) => ({ sheetId: a.gid, startRowIndex: r, endRowIndex: r + 1, startColumnIndex: c, endColumnIndex: c2 }), req = [];
     const paste = (pasteType, c, c2) => req.push({ copyPaste: { source: at(from - 1, c, c2), destination: at(from, c, c2), pasteType } });
@@ -165,7 +175,7 @@ var Api = (function () {
     if (!me) { me = (await google('https://www.googleapis.com/oauth2/v3/userinfo')).email; await caches.delete('icm').catch(() => 0); set(localStorage, 'me', me); }
     return { me: { email: me, name: me, role: 'admin' }, projects: projects() };
   }
-  const ACTIONS = { boot, load, style, copy, saveRow, addRow, clearRow, saveProjects }, WRITES = ['saveRow', 'addRow', 'clearRow', 'saveProjects'];
+  const ACTIONS = { boot, load, style, lists, copy, saveRow, addRow, clearRow, saveProjects }, WRITES = ['saveRow', 'addRow', 'clearRow', 'saveProjects'];
   /** Only a person's own action may open the sign-in window; background reads report EXPIRED instead. */
   async function call(action, args) {
     if (action !== 'copy' && !(action === 'boot' && get(localStorage, 'me')) && !token()) { if (WRITES.includes(action)) await popup(); else throw new Error('EXPIRED'); }

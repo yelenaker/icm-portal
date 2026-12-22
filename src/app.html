@@ -107,11 +107,12 @@
     try { data[id] = Object.assign(Core.parse(raw, p.label, today()), { id, stale }); data[id].plan.forEach(u => uniNames[u.uk] = u.name); data[id].records.forEach(r => uniNames[r.uk] = uniNames[r.uk] || r.uni); }
     catch (e) { failed[id] = message(e); }
   }
-  /** Colours and drop-down lists come separately, once per loaded version. */
+  /** Colours and drop-down lists come separately. */
   const styled = p => p.styled = p.styled || call('style', { project: p.id, raw: p.raw }).then(() => { if (view === 'sheets') render(); }, () => {});
+  const withLists = p => p.listing = p.listing || (p.raw.listed ? Promise.resolve() : call('lists', { project: p.id, raw: p.raw }).catch(() => {}));
   /** Before any editing: waits until the saved copy has been replaced by the current sheet and its drop-down lists. */
   async function fresh(id) {
-    if (data[id].stale || !data[id].raw.listed) { toast(t('loading'), true); if (data[id].stale) await running[id]; if (!data[id].stale) await styled(data[id]); $('#toast').hidden = true; }
+    if (data[id].stale || !data[id].raw.listed) { toast(t('loading'), true); if (data[id].stale) await running[id]; if (!data[id].stale) await withLists(data[id]); $('#toast').hidden = true; }
     if (data[id].stale) toast(failed[id] || t('e_EXPIRED')); return !data[id].stale;
   }
   const loadAll = () => Promise.all(conf.projects.map(p => load(p.id)));
@@ -389,7 +390,7 @@
   /* ---------- raw sheets ---------- */
   function curSheet() { const p = data[grid.p] || projects()[0]; if (!p) return {}; grid.p = p.id; const sh = p.raw.sheets.find(s => s.gid === grid.gid) || p.raw.sheets[0]; grid.gid = sh.gid; return { p, sh }; }
   function vSheets() {
-    const { p, sh } = curSheet(); if (!p) return ''; if (p.stale) return `<p class="mu">${t('loading')}</p>`; styled(p);
+    const { p, sh } = curSheet(); if (!p) return ''; if (p.stale) return `<p class="mu">${t('loading')}</p>`; styled(p); withLists(p);
     const filled = Core.filledRows(p, sh), hidden = sh.rows.length - filled.length, rows = grid.empty ? sh.rows.map((_, i) => i) : filled;
     const cols = (sh.rows[0] || []).map((_, c) => c).filter(c => rows.some(i => sh.rows[i][c]));
     return `<div class="bar"><select id="gp" aria-label="${t('project')}">${projects().map(x => `<option value="${esc(x.id)}" ${x === p ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>${p.raw.sheets.map(s => `<button data-act="gid" data-id="${s.gid}" ${s === sh ? 'class="pri"' : ''}>${esc(s.name)}</button>`).join('')}<span class="sp"></span>${hidden ? `<button data-act="empty">${t(grid.empty ? 'hideEmpty' : 'showEmpty')} (${hidden})</button>` : ''}<a class="btn" target="_blank" rel="noopener" href="${esc(p.raw.url)}">${t('openSheet')}</a></div><p class="mu">${t(canEdit() ? 'clickEdit' : 'readOnly')}</p>
@@ -490,7 +491,7 @@
   call('boot').then(async b => {
     conf = b; me = b.me; if (!conf.projects.length) view = 'admin';
     conf.projects.forEach(p => call('copy', { project: p.id }).then(d => { if (d && !data[p.id]) { accept(p.id, d.raw, true); render(); } }));
-    render(); await loadAll(); projects().filter(p => !p.stale).forEach(styled);
+    render(); await loadAll(); projects().filter(p => !p.stale).forEach(withLists);
   }, e => gate(message(e)));
   // Pick up edits made directly in Google Sheets, but not while someone is typing here.
   setInterval(() => { if (conf && !document.hidden && !$('#dlg').open && view !== 'admin') loadAll(); }, 5 * 60 * 1000);
